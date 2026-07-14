@@ -1,0 +1,20 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Database (data, large, volatile — written live by collector)
+*.db
+*.db-wal
+*.db-shm
+
+# Editor / OS
+.DS_Store
+*.swp
+
+# Backups created during ad-hoc edits
+*.bak
+*.bak[0-9]
+
+# Node
+node_modules/
