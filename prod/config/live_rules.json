@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "enabled": false,
+  "approved_by": null,
+  "approved_at": null,
+  "change_report": null,
+  "model": {"name": null, "path": null},
+  "rule": {
+    "bet_types": [],
+    "ev_threshold": null,
+    "max_odds": null,
+    "stake_per_bet": null,
+    "max_bets_per_race": null,
+    "daily_cap_yen": null,
+    "stop_after_consecutive_losses": null
+  }
+}

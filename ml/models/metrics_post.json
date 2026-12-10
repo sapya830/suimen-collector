@@ -1,0 +1,20 @@
+{
+  "source": "analysis/wf_post_retrain.py (2026-12-10)",
+  "calibration": "none(identity)",
+  "test": {
+    "train": "2026-01..08",
+    "calib": "2026-09",
+    "test": "2026-10-01..2026-12-09"
+  },
+  "metrics": {
+    "winner_logloss": 1.2125,
+    "brier": 0.09866,
+    "top1_hit": 0.5667,
+    "tie3_rate": 0.0,
+    "n_races": 9703
+  },
+  "market60": {
+    "winner_logloss": 1.1766,
+    "n_races": 9526
+  }
+}

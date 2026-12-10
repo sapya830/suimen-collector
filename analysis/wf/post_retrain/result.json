@@ -1,0 +1,82 @@
+{
+  "period": {
+    "train": "2026-01..08",
+    "calib": "2026-09",
+    "test": "2026-10-01..2026-12-09"
+  },
+  "metrics": {
+    "current_iso": {
+      "winner_logloss": 1.4078,
+      "brier": 0.10085,
+      "top1_hit": 0.5656,
+      "tie3_rate": 0.3951,
+      "n_races": 9703
+    },
+    "current_raw": {
+      "winner_logloss": 1.2337,
+      "brier": 0.09983,
+      "top1_hit": 0.5626,
+      "tie3_rate": 0.0,
+      "n_races": 9703
+    },
+    "new_raw": {
+      "winner_logloss": 1.2125,
+      "brier": 0.09866,
+      "top1_hit": 0.5667,
+      "tie3_rate": 0.0,
+      "n_races": 9703
+    },
+    "new_iso": {
+      "winner_logloss": 1.2221,
+      "brier": 0.09885,
+      "top1_hit": 0.5669,
+      "tie3_rate": 0.0159,
+      "n_races": 9703
+    }
+  },
+  "market60": {
+    "winner_logloss": 1.1766,
+    "n_races": 9526
+  },
+  "ev_rule": "60秒前オッズ, 確率>=2%, オッズ<30, 確率×オッズ>=1.2, 各100円",
+  "roi": {
+    "current_iso": {
+      "bets": 19880,
+      "stake": 1988000,
+      "ret": 1509780,
+      "hits": 1104,
+      "roi": 0.7594,
+      "hit_rate": 0.0555,
+      "max_dd": 481370
+    },
+    "current_raw": {
+      "bets": 15985,
+      "stake": 1598500,
+      "ret": 1334210,
+      "hits": 875,
+      "roi": 0.8347,
+      "hit_rate": 0.0547,
+      "max_dd": 275890
+    },
+    "new_raw": {
+      "bets": 19379,
+      "stake": 1937900,
+      "ret": 1564390,
+      "hits": 1067,
+      "roi": 0.8073,
+      "hit_rate": 0.0551,
+      "max_dd": 396140
+    },
+    "new_iso": {
+      "bets": 19799,
+      "stake": 1979900,
+      "ret": 1619010,
+      "hits": 1096,
+      "roi": 0.8177,
+      "hit_rate": 0.0554,
+      "max_dd": 386420
+    }
+  },
+  "new_iso_steps": 130,
+  "current_iso_steps": 28
+}

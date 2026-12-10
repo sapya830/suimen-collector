@@ -63,15 +63,17 @@ def ingest_k(conn: sqlite3.Connection, race_date: str, raw: bytes) -> int:
                 conn.execute(
                     """INSERT INTO result
                        (race_id,lane,rank,reg_no,name,motor_no,boat_no,
-                        exhibition,entry_course,start_timing,race_time)
-                       VALUES(?,?,?,?,?,?,?,?,?,?,?)
+                        exhibition,entry_course,start_timing,race_time,kimarite)
+                       VALUES(?,?,?,?,?,?,?,?,?,?,?,?)
                        ON CONFLICT(race_id,lane) DO UPDATE SET
                         rank=excluded.rank,reg_no=excluded.reg_no,name=excluded.name,
                         motor_no=excluded.motor_no,boat_no=excluded.boat_no,
                         exhibition=excluded.exhibition,entry_course=excluded.entry_course,
-                        start_timing=excluded.start_timing,race_time=excluded.race_time""",
+                        start_timing=excluded.start_timing,race_time=excluded.race_time,
+                        kimarite=excluded.kimarite""",
                     (rid, res.lane, res.rank, res.reg_no, res.name, res.motor_no, res.boat_no,
-                     res.exhibition, res.entry_course, res.start_timing, res.race_time),
+                     res.exhibition, res.entry_course, res.start_timing, res.race_time,
+                     (r.kimarite if res.rank == "01" else None)),
                 )
             # [払戻金]サマリ由来の確定払戻を投入
             for bt, (combo, amount) in v.payouts.get(r.race_no, {}).items():

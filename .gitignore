@@ -18,3 +18,24 @@ __pycache__/
 
 # Node
 node_modules/
+alert_config.json
+alerts_state.json
+
+# Boatrace Open API 生データ
+data/opendata/
+
+# --- 2026-12-10 追加: 生成データ・ログ・作業用バックアップは管理外 ---
+*.log
+*.bak_*
+*.db.bak*
+.fuse_hidden*
+.watchdog_last
+health_last.json
+monitor/_scratch/
+# 分析の中間データ（スクリプトで再生成できる）
+*.parquet
+*.npz
+*.npy
+analysis/archive/resid_data/
+# Claude のローカル設定（agents 定義は管理する）
+.claude/settings.local.json

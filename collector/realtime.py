@@ -21,6 +21,21 @@ from .parse_before import parse_before
 
 _last_fetch = 0.0
 
+# HTMLパーサ: lxml があれば使う（html.parser より高速）。無ければ標準にフォールバック。
+try:
+    import lxml  # noqa: F401
+    _PARSER = "lxml"
+except ImportError:
+    _PARSER = "html.parser"
+
+# lxmlがXML的な断片をHTMLとして解析する際の警告は実害がないため抑制（ログ汚れ防止）。
+try:
+    import warnings
+    from bs4 import XMLParsedAsHTMLWarning
+    warnings.filterwarnings("ignore", category=XMLParsedAsHTMLWarning)
+except Exception:
+    pass
+
 
 def _polite_get(url: str, timeout: int = 30) -> str:
     """最小間隔を守って取得。"""
@@ -36,7 +51,7 @@ def _polite_get(url: str, timeout: int = 30) -> str:
 
 
 def _odds_tables(html: str):
-    soup = BeautifulSoup(html, "html.parser")
+    soup = BeautifulSoup(html, _PARSER)
     return [t for t in soup.select("table") if t.select("td.oddsPoint")]
 
 

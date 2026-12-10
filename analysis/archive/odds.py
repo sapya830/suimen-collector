@@ -1,0 +1,20 @@
+import sqlite3,collections
+A=sqlite3.connect('file:/mnt/c/Users/saqya/suimen-collector/archive/pckyotei_2011_2025.db?mode=ro',uri=True)
+def P(*a): print(*a,flush=True)
+for t,c in [('brd_o1','odds_tansho'),('brd_o4','odds_nirentan'),('brd_o6','odds_sanrentan')]:
+    rows=A.execute(f"select data_kubun,kaisai_nen,kaisai_tsukihi,kyoteijo_code,race_no,odds_koshinjikan,{c} from {t} where kaisai_nen='2024' and kaisai_tsukihi='0601' order by kyoteijo_code,race_no limit 6").fetchall()
+    for r in rows: P(t,r[:6],len(r[6] or ''),repr(r[6])[:400])
+    P(t,'per-race rows',A.execute(f"select n,count(*) from (select count(*) n from {t} where kaisai_nen='2024' and kaisai_tsukihi between '0601' and '0607' group by kyoteijo_code,race_no,kaisai_tsukihi) group by n").fetchall())
+    P(t,'kubun',A.execute(f"select data_kubun,count(*) from {t} where kaisai_nen='2024' group by 1").fetchall())
+# ki periods
+P('ki',A.execute("select kaisai_nen,ki,count(*),min(sanshutsukikan_min),max(sanshutsukikan_max) from brd_ki group by 1,2 order by 1,2").fetchall())
+P('choihyo',A.execute("select * from apd_choihyo limit 5").fetchall())
+P('choihyo range',A.execute("select min(kaisai_nen||kaisai_tsukihi),max(kaisai_nen||kaisai_tsukihi),count(distinct chiten_code),group_concat(distinct data_kubun) from apd_choihyo").fetchall())
+P('chiten',A.execute("select * from apd_chiten_master").fetchall())
+P('kyoteijo',A.execute("select * from apd_kyoteijo_master").fetchall())
+P('c4',A.execute("select * from brd_c4 where kaisai_nen='2024' limit 6").fetchall())
+P('c4 years',A.execute("select kaisai_nen,count(*) from brd_c4 group by 1").fetchall())
+P('l1 grade',A.execute("select grade_code,count(*) from brd_l1 group by 1").fetchall())
+P('l1 sample',A.execute("select * from brd_l1 where kaisai_nen='2024' limit 3").fetchall())
+P('c2 sample',A.execute("select * from brd_c2 where kaisai_nen='2024' limit 3").fetchall())
+P('DONE')

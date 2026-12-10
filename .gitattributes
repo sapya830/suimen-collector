@@ -1,0 +1,6 @@
+# WSL で動くため改行は LF のまま保つ（CRLF だと .sh が動かない）。2026-12-10
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.vbs text eol=crlf
+*.png binary
+*.pkl binary

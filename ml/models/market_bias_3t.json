@@ -1,0 +1,126 @@
+{
+  "bet_type": "3t",
+  "races": 5177,
+  "bands": [
+    {
+      "range": "1-5",
+      "races": 581,
+      "points": 581,
+      "hits": 118,
+      "roi": 0.8542,
+      "roi_ci95": [
+        0.714,
+        0.9869
+      ],
+      "profitable_95": false
+    },
+    {
+      "range": "5-10",
+      "races": 3776,
+      "points": 3842,
+      "hits": 411,
+      "roi": 0.7746,
+      "roi_ci95": [
+        0.7025,
+        0.8478
+      ],
+      "profitable_95": false
+    },
+    {
+      "range": "10-20",
+      "races": 5130,
+      "points": 7533,
+      "hits": 466,
+      "roi": 0.8419,
+      "roi_ci95": [
+        0.772,
+        0.9123
+      ],
+      "profitable_95": false
+    },
+    {
+      "range": "20-30",
+      "races": 5098,
+      "points": 7229,
+      "hits": 238,
+      "roi": 0.789,
+      "roi_ci95": [
+        0.6936,
+        0.8879
+      ],
+      "profitable_95": false
+    },
+    {
+      "range": "30-50",
+      "races": 5147,
+      "points": 11207,
+      "hits": 217,
+      "roi": 0.7113,
+      "roi_ci95": [
+        0.6206,
+        0.8035
+      ],
+      "profitable_95": false
+    },
+    {
+      "range": "50-100",
+      "races": 5174,
+      "points": 20415,
+      "hits": 222,
+      "roi": 0.7245,
+      "roi_ci95": [
+        0.623,
+        0.818
+      ],
+      "profitable_95": false
+    },
+    {
+      "range": "100-200",
+      "races": 5176,
+      "points": 26707,
+      "hits": 143,
+      "roi": 0.7026,
+      "roi_ci95": [
+        0.5883,
+        0.8156
+      ],
+      "profitable_95": false
+    },
+    {
+      "range": "200-500",
+      "races": 5176,
+      "points": 42033,
+      "hits": 106,
+      "roi": 0.726,
+      "roi_ci95": [
+        0.5928,
+        0.8703
+      ],
+      "profitable_95": false
+    },
+    {
+      "range": "500-1000",
+      "races": 5144,
+      "points": 30690,
+      "hits": 36,
+      "roi": 0.73,
+      "roi_ci95": [
+        0.4854,
+        0.9803
+      ],
+      "profitable_95": false
+    },
+    {
+      "range": "1000-100000",
+      "races": 4863,
+      "points": 38934,
+      "hits": 14,
+      "roi": 0.4371,
+      "roi_ci95": [
+        0.2136,
+        0.6961
+      ],
+      "profitable_95": false
+    }
+  ]
+}

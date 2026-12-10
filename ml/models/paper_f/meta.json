@@ -1,0 +1,58 @@
+{
+ "trained_at": "2026-12-10T03:56:13.791722",
+ "rule": {
+  "odds_cap": 30.0,
+  "ev_threshold": 1.0,
+  "stake_yen": 100,
+  "board_sec_before_close": 60
+ },
+ "variant": "F_funaken",
+ "pre_from": "ml/models/paper",
+ "adj": {
+  "iter": 339,
+  "features": [
+   "lane",
+   "lm60",
+   "rank60",
+   "d_0_60",
+   "d_5_60",
+   "d_15_60",
+   "lmodel_vs_mkt",
+   "lmodel",
+   "ex",
+   "ex_rank",
+   "ex_dbest",
+   "ex_dmean",
+   "tilt",
+   "excourse_diff",
+   "ex_st",
+   "ex_st_dbest",
+   "ex_st_f",
+   "t_in",
+   "t_out",
+   "alert_in",
+   "alert_out",
+   "beat_in",
+   "sum_in",
+   "in_tst",
+   "in_tst_diff",
+   "blocker",
+   "r_res",
+   "r_n",
+   "r_res_tk",
+   "r_res_al",
+   "r_res_cc",
+   "r_react"
+  ]
+ },
+ "combo": {
+  "iter": 68,
+  "train_months": [
+   "2026-08",
+   "2026-09",
+   "2026-10",
+   "2026-11",
+   "2026-12"
+  ]
+ }
+}

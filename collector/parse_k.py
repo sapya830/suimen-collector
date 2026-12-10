@@ -53,6 +53,24 @@ def _norm_time(s: str | None) -> str | None:
     return s
 
 
+# 決まり手(1着行の末尾に付く)。長い語を先に判定（まくり差し→まくり）。
+_KIMARITE = ("まくり差し", "まくり", "逃げ", "差し", "抜き", "恵まれ")
+_RACE_TIME_RE = re.compile(r"\d+\.\d+\.\d+")
+
+
+def _split_time_kimarite(rest: str | None) -> tuple[str | None, str | None]:
+    """結果行末尾(レースタイム＋任意の決まり手)を (race_time, kimarite) に分離。
+
+    決まり手は1着行にのみ付く。無ければ (time, None)。着外(F/L)等は (None, None)。
+    """
+    rest = (rest or "").strip()
+    if not rest:
+        return None, None
+    kim = next((k for k in _KIMARITE if k in rest), None)
+    m = _RACE_TIME_RE.search(rest)
+    return (m.group() if m else None), kim
+
+
 @dataclass
 class KResult:
     rank: str            # 着(01..06 / F / L 等)
@@ -65,6 +83,7 @@ class KResult:
     entry_course: int | None  # 進入コース
     start_timing: str | None  # ST(Fなら'F.xx')
     race_time: str | None     # レースタイム
+    kimarite: str | None = None  # 決まり手(1着のみ)
 
 
 @dataclass
@@ -77,6 +96,7 @@ class KRace:
     wind_dir: str | None
     wind_speed_m: int | None
     wave_cm: int | None
+    kimarite: str | None = None   # 決まり手(レース単位: ヘッダ行末尾)。1着に紐づく。
     results: list[KResult] = field(default_factory=list)
 
 
@@ -118,13 +138,15 @@ def _parse_result(line: str) -> KResult | None:
     m = RESULT.match(line)
     if not m:
         return None
-    rank, lane, reg, name, motor, boat, exhib, course, st, rtime = m.groups()
+    rank, lane, reg, name, motor, boat, exhib, course, st, rest = m.groups()
+    rtime, kim = _split_time_kimarite(rest)
     return KResult(
         rank=rank, lane=int(lane), reg_no=int(reg), name=clean_name(name),
         motor_no=to_int(motor), boat_no=to_int(boat),
         exhibition=to_float(exhib), entry_course=to_int(course),
         start_timing=(st or "").strip() or None,
         race_time=_norm_time(rtime),
+        kimarite=kim,
     )
 
 
@@ -177,6 +199,12 @@ def parse_k_lines(lines: list[str]) -> list[KVenue]:
                 wind_speed_m=to_int(wspd), wave_cm=to_int(wave),
             )
             cur_v.races.append(cur_r)
+            continue
+        # レースのヘッダ2行目(列見出し)の末尾に決まり手が付く: "... ﾚｰｽﾀｲﾑ 逃げ"
+        if cur_r is not None and cur_r.kimarite is None \
+           and "ﾚｰｽﾀｲﾑ" in line and "登番" in line:
+            tail = line.split("ﾚｰｽﾀｲﾑ", 1)[1].replace("　", " ").strip()
+            cur_r.kimarite = next((k for k in _KIMARITE if k in tail), None)
             continue
         if cur_r is not None and len(cur_r.results) < 6:
             res = _parse_result(line)

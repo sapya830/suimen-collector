@@ -19,6 +19,13 @@ from bs4 import BeautifulSoup
 
 from .util import to_float, to_int, clean_name
 
+# lxml があれば高速パーサを使う（無ければ標準へフォールバック）
+try:
+    import lxml  # noqa: F401
+    _PARSER = "lxml"
+except ImportError:
+    _PARSER = "html.parser"
+
 # 風向コード(is-windN) → 概略方位。公式の矢印表現に対応。
 # 厳密な方位定義は運用側で検証・調整可能なように別マップで持つ。
 WIND_DIR = {
@@ -140,7 +147,7 @@ def _parse_start_exhibition(soup) -> dict[int, dict]:
 
 
 def parse_before(html: str) -> BeforeInfo:
-    soup = BeautifulSoup(html, "html.parser")
+    soup = BeautifulSoup(html, _PARSER)
     wx = _parse_weather(soup)
     ex = _parse_exhibition(soup)
     se = _parse_start_exhibition(soup)

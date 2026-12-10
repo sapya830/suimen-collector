@@ -1,0 +1,425 @@
+{
+  "stage": "pre",
+  "test_races": 8290,
+  "payout_races": 8262,
+  "by_n": {
+    "1": {
+      "races": 8262,
+      "bets_yen": 826200,
+      "returns_yen": 686150,
+      "roi": 0.8305,
+      "hit_rate": 0.0882,
+      "hits": 729,
+      "roi_ci95": [
+        0.7564,
+        0.9147
+      ],
+      "profitable_95": false
+    },
+    "2": {
+      "races": 8262,
+      "bets_yen": 1652400,
+      "returns_yen": 1322250,
+      "roi": 0.8002,
+      "hit_rate": 0.1572,
+      "hits": 1299,
+      "roi_ci95": [
+        0.7489,
+        0.8536
+      ],
+      "profitable_95": false
+    },
+    "3": {
+      "races": 8262,
+      "bets_yen": 2478600,
+      "returns_yen": 1978880,
+      "roi": 0.7984,
+      "hit_rate": 0.2141,
+      "hits": 1769,
+      "roi_ci95": [
+        0.7554,
+        0.8433
+      ],
+      "profitable_95": false
+    },
+    "6": {
+      "races": 8262,
+      "bets_yen": 4957200,
+      "returns_yen": 3947350,
+      "roi": 0.7963,
+      "hit_rate": 0.3443,
+      "hits": 2845,
+      "roi_ci95": [
+        0.7621,
+        0.833
+      ],
+      "profitable_95": false
+    },
+    "12": {
+      "races": 8262,
+      "bets_yen": 9914400,
+      "returns_yen": 7700470,
+      "roi": 0.7767,
+      "hit_rate": 0.5134,
+      "hits": 4242,
+      "roi_ci95": [
+        0.7487,
+        0.8056
+      ],
+      "profitable_95": false
+    },
+    "18": {
+      "races": 8262,
+      "bets_yen": 14871600,
+      "returns_yen": 11604910,
+      "roi": 0.7803,
+      "hit_rate": 0.6187,
+      "hits": 5112,
+      "roi_ci95": [
+        0.752,
+        0.8106
+      ],
+      "profitable_95": false
+    },
+    "24": {
+      "races": 8262,
+      "bets_yen": 19828800,
+      "returns_yen": 14783980,
+      "roi": 0.7456,
+      "hit_rate": 0.6924,
+      "hits": 5721,
+      "roi_ci95": [
+        0.7189,
+        0.7741
+      ],
+      "profitable_95": false
+    }
+  },
+  "by_venue": {
+    "1": {
+      "races": 378,
+      "bets_yen": 37800,
+      "returns_yen": 24530,
+      "roi": 0.6489,
+      "hit_rate": 0.0661,
+      "hits": 25,
+      "roi_ci95": [
+        0.3791,
+        0.9736
+      ],
+      "profitable_95": false
+    },
+    "2": {
+      "races": 252,
+      "bets_yen": 25200,
+      "returns_yen": 19190,
+      "roi": 0.7615,
+      "hit_rate": 0.0635,
+      "hits": 16,
+      "roi_ci95": [
+        0.3729,
+        1.2175
+      ],
+      "profitable_95": false
+    },
+    "3": {
+      "races": 315,
+      "bets_yen": 31500,
+      "returns_yen": 23420,
+      "roi": 0.7435,
+      "hit_rate": 0.073,
+      "hits": 23,
+      "roi_ci95": [
+        0.4521,
+        1.0606
+      ],
+      "profitable_95": false
+    },
+    "4": {
+      "races": 216,
+      "bets_yen": 21600,
+      "returns_yen": 12060,
+      "roi": 0.5583,
+      "hit_rate": 0.0509,
+      "hits": 11,
+      "roi_ci95": [
+        0.2287,
+        0.9599
+      ],
+      "profitable_95": false
+    },
+    "5": {
+      "races": 408,
+      "bets_yen": 40800,
+      "returns_yen": 31730,
+      "roi": 0.7777,
+      "hit_rate": 0.1078,
+      "hits": 44,
+      "roi_ci95": [
+        0.5507,
+        1.0167
+      ],
+      "profitable_95": false
+    },
+    "6": {
+      "races": 379,
+      "bets_yen": 37900,
+      "returns_yen": 30540,
+      "roi": 0.8058,
+      "hit_rate": 0.0844,
+      "hits": 32,
+      "roi_ci95": [
+        0.5095,
+        1.1269
+      ],
+      "profitable_95": false
+    },
+    "7": {
+      "races": 407,
+      "bets_yen": 40700,
+      "returns_yen": 31090,
+      "roi": 0.7639,
+      "hit_rate": 0.0811,
+      "hits": 33,
+      "roi_ci95": [
+        0.5002,
+        1.0568
+      ],
+      "profitable_95": false
+    },
+    "8": {
+      "races": 444,
+      "bets_yen": 44400,
+      "returns_yen": 38670,
+      "roi": 0.8709,
+      "hit_rate": 0.0946,
+      "hits": 42,
+      "roi_ci95": [
+        0.5319,
+        1.2949
+      ],
+      "profitable_95": false
+    },
+    "9": {
+      "races": 444,
+      "bets_yen": 44400,
+      "returns_yen": 44600,
+      "roi": 1.0045,
+      "hit_rate": 0.1059,
+      "hits": 47,
+      "roi_ci95": [
+        0.5725,
+        1.5996
+      ],
+      "profitable_95": false
+    },
+    "10": {
+      "races": 384,
+      "bets_yen": 38400,
+      "returns_yen": 34210,
+      "roi": 0.8909,
+      "hit_rate": 0.099,
+      "hits": 38,
+      "roi_ci95": [
+        0.6065,
+        1.2157
+      ],
+      "profitable_95": false
+    },
+    "11": {
+      "races": 396,
+      "bets_yen": 39600,
+      "returns_yen": 33060,
+      "roi": 0.8348,
+      "hit_rate": 0.0859,
+      "hits": 34,
+      "roi_ci95": [
+        0.5391,
+        1.1886
+      ],
+      "profitable_95": false
+    },
+    "12": {
+      "races": 311,
+      "bets_yen": 31100,
+      "returns_yen": 27740,
+      "roi": 0.892,
+      "hit_rate": 0.0868,
+      "hits": 27,
+      "roi_ci95": [
+        0.5267,
+        1.2971
+      ],
+      "profitable_95": false
+    },
+    "13": {
+      "races": 450,
+      "bets_yen": 45000,
+      "returns_yen": 51760,
+      "roi": 1.1502,
+      "hit_rate": 0.1067,
+      "hits": 48,
+      "roi_ci95": [
+        0.7757,
+        1.5625
+      ],
+      "profitable_95": false
+    },
+    "14": {
+      "races": 240,
+      "bets_yen": 24000,
+      "returns_yen": 14510,
+      "roi": 0.6046,
+      "hit_rate": 0.0667,
+      "hits": 16,
+      "roi_ci95": [
+        0.292,
+        0.9613
+      ],
+      "profitable_95": false
+    },
+    "15": {
+      "races": 300,
+      "bets_yen": 30000,
+      "returns_yen": 23470,
+      "roi": 0.7823,
+      "hit_rate": 0.08,
+      "hits": 24,
+      "roi_ci95": [
+        0.4536,
+        1.1787
+      ],
+      "profitable_95": false
+    },
+    "16": {
+      "races": 278,
+      "bets_yen": 27800,
+      "returns_yen": 25690,
+      "roi": 0.9241,
+      "hit_rate": 0.0827,
+      "hits": 23,
+      "roi_ci95": [
+        0.5619,
+        1.3411
+      ],
+      "profitable_95": false
+    },
+    "17": {
+      "races": 284,
+      "bets_yen": 28400,
+      "returns_yen": 27580,
+      "roi": 0.9711,
+      "hit_rate": 0.0915,
+      "hits": 26,
+      "roi_ci95": [
+        0.5848,
+        1.4324
+      ],
+      "profitable_95": false
+    },
+    "18": {
+      "races": 348,
+      "bets_yen": 34800,
+      "returns_yen": 16730,
+      "roi": 0.4807,
+      "hit_rate": 0.0661,
+      "hits": 23,
+      "roi_ci95": [
+        0.2873,
+        0.6925
+      ],
+      "profitable_95": false
+    },
+    "19": {
+      "races": 312,
+      "bets_yen": 31200,
+      "returns_yen": 28830,
+      "roi": 0.924,
+      "hit_rate": 0.0962,
+      "hits": 30,
+      "roi_ci95": [
+        0.5022,
+        1.5145
+      ],
+      "profitable_95": false
+    },
+    "20": {
+      "races": 324,
+      "bets_yen": 32400,
+      "returns_yen": 28700,
+      "roi": 0.8858,
+      "hit_rate": 0.1049,
+      "hits": 34,
+      "roi_ci95": [
+        0.5269,
+        1.3385
+      ],
+      "profitable_95": false
+    },
+    "21": {
+      "races": 335,
+      "bets_yen": 33500,
+      "returns_yen": 34480,
+      "roi": 1.0293,
+      "hit_rate": 0.1104,
+      "hits": 37,
+      "roi_ci95": [
+        0.6003,
+        1.6562
+      ],
+      "profitable_95": false
+    },
+    "22": {
+      "races": 276,
+      "bets_yen": 27600,
+      "returns_yen": 16290,
+      "roi": 0.5902,
+      "hit_rate": 0.0761,
+      "hits": 21,
+      "roi_ci95": [
+        0.3359,
+        0.8924
+      ],
+      "profitable_95": false
+    },
+    "23": {
+      "races": 384,
+      "bets_yen": 38400,
+      "returns_yen": 40480,
+      "roi": 1.0542,
+      "hit_rate": 0.1094,
+      "hits": 42,
+      "roi_ci95": [
+        0.6979,
+        1.4625
+      ],
+      "profitable_95": false
+    },
+    "24": {
+      "races": 397,
+      "bets_yen": 39700,
+      "returns_yen": 26790,
+      "roi": 0.6748,
+      "hit_rate": 0.0831,
+      "hits": 33,
+      "roi_ci95": [
+        0.4201,
+        0.9726
+      ],
+      "profitable_95": false
+    }
+  },
+  "honmei_form20": {
+    "races": 8262,
+    "bets_yen": 16524000,
+    "returns_yen": 11988840,
+    "roi": 0.7255,
+    "hit_rate": 0.5524,
+    "hits": 4564,
+    "roi_ci95": [
+      0.6853,
+      0.767
+    ],
+    "profitable_95": false
+  }
+}

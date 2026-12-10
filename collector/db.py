@@ -24,6 +24,12 @@ def connect() -> sqlite3.Connection:
 
 def init_db(conn: sqlite3.Connection) -> None:
     conn.executescript(SCHEMA.read_text(encoding="utf-8"))
+    # 既存DBへの追加カラム（CREATE TABLE IF NOT EXISTS では足されないため個別に）
+    for stmt in ("ALTER TABLE result ADD COLUMN kimarite TEXT",):
+        try:
+            conn.execute(stmt)
+        except sqlite3.OperationalError:
+            pass  # 既に存在
     conn.executemany(
         "INSERT OR IGNORE INTO venue(jcd, name) VALUES(?, ?)",
         list(VENUES.items()),

@@ -1,0 +1,12 @@
+import sqlite3
+S=sqlite3.connect('file:/mnt/c/Users/saqya/suimen-collector/suimen.db?mode=ro',uri=True)
+q=lambda s:S.execute(s).fetchall()
+print(q('select min(race_date),max(race_date),count(*) from race'))
+print(q('select * from race limit 2'))
+print(q('select rank,count(*) from result group by rank'))
+print(q('select kimarite,count(*) from result group by kimarite'))
+print(q('select substr(race_date,1,4),count(*) from race group by 1'))
+print(q('select bet_type,count(*) from payout group by 1'))
+print(q('select bet_type,count(distinct race_id),min(fetched_at),max(fetched_at) from odds_ts group by 1'))
+print(q('select * from result limit 2'))
+print(q('select start_timing from result where start_timing not glob "0.*" limit 10'))

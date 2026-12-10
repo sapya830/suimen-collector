@@ -51,29 +51,43 @@ def main() -> None:
         print(f"[batch] {date} の競走成績(K)を取込...")
         subprocess.run([PY, "run_batch.py", date, "K"])
 
-    procs: list[subprocess.Popen] = []
+    api_cmd = [PY, "-m", "uvicorn", "api.server:app", "--host", "0.0.0.0", "--port", port]
     print(f"[api] http://localhost:{port}")
-    procs.append(subprocess.Popen(
-        [PY, "-m", "uvicorn", "api.server:app", "--host", "0.0.0.0", "--port", port]))
+    api = subprocess.Popen(api_cmd)
+    sched = None
     if os.environ.get("NO_SCHEDULER") != "1":
         print(f"[scheduler] {date} の締切連動収集を開始（オッズ時系列＋直前情報）")
-        procs.append(subprocess.Popen([PY, "-m", "collector.scheduler", date]))
+        sched = subprocess.Popen([PY, "-m", "collector.scheduler", date])
 
     print("-" * 50)
     print("起動完了。水面読みの連携カードに上記URLを入れてください。")
     print("Ctrl+C で全プロセスを停止します。")
+    print("API だけ再起動するには: pkill -f 'uvicorn api.server:app'（数秒で自動再起動、収集は止まらない）")
     print("-" * 50)
 
+    # 2026-12-10: API が落ちても（または画面更新のため止めても）収集は止めず、API だけ自動で起動し直す。
+    # 全体を畳むのはスケジューラ終了時（NO_SCHEDULER=1 のときは Ctrl+C のみ）。
+    restarts = 0
     try:
         while True:
             time.sleep(1)
-            # いずれかが落ちたら全体を畳む
-            if any(p.poll() is not None for p in procs):
+            if sched is not None and sched.poll() is not None:
                 break
+            if api.poll() is not None:
+                restarts += 1
+                if restarts > 50:
+                    print("[api] 再起動が多すぎるため API の自動再起動を止めます", flush=True)
+                    if sched is None:
+                        break
+                    continue
+                print(f"[api] 終了を検知（code={api.returncode}）。再起動します（{restarts}回目）", flush=True)
+                time.sleep(2)
+                api = subprocess.Popen(api_cmd)
     except KeyboardInterrupt:
         pass
     finally:
         print("\n停止中...")
+        procs = [p for p in (api, sched) if p is not None]
         for p in procs:
             if p.poll() is None:
                 p.terminate()
@@ -83,7 +97,6 @@ def main() -> None:
             except Exception:
                 p.kill()
         print("停止しました。")
-
 
 if __name__ == "__main__":
     main()

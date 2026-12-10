@@ -1,5 +1,14 @@
 beautifulsoup4>=4.12
+lxml>=5.0                # 高速HTMLパーサ(オッズ/直前情報の解析を高速化。無ければ標準にフォールバック)
 fastapi>=0.110
 uvicorn>=0.29
 httpx>=0.27
 # LZH解凍は外部コマンド `lha`(apt: lhasa) を使用（Pythonパッケージ不要）
+
+# --- 機械学習パイプライン（特徴量生成・学習・キャリブレーション） ---
+pandas>=2.0
+numpy>=1.24
+pyarrow>=14.0          # parquet 出力（無い場合は build_features.py が csv にフォールバック）
+scikit-learn>=1.3      # 時系列CV・キャリブレーション
+lightgbm>=4.0          # 1着確率モデル
+tweepy>=4.14            # X(Twitter)自動投稿

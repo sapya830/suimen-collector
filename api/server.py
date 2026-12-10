@@ -33,6 +33,11 @@ app.add_middleware(
 )
 
 
+# スマホ用画面(/m)と軽量API。2026-12-10 追加（表示専用）
+from api.mobile import router as _mobile_router  # noqa: E402
+app.include_router(_mobile_router)
+
+
 def _rows(sql, params=()):
     conn = connect()
     try:
@@ -154,6 +159,80 @@ def _latest_odds(race_id: int, bet_type: str) -> dict:
     return {r["combo"]: r["odds"] for r in rows}
 
 
+def _setsu_ex_rank_avg(jcd: int, race_date: str, current_race_id: int) -> dict[int, float]:
+    """同会場の連続開催(節)における各選手の「展示タイム順位(レース内, 1=最速)」の平均。
+
+    節 = race_date を終端とする連続日ブロック。直前情報(展示タイム)がある
+    レースだけで集計し、当該レース自身は除外。戻り値 reg_no -> 平均順位(小数2)。
+    直前情報が無い期間は歯抜けになる（該当選手が無ければキーも無い）。
+    """
+    from collections import defaultdict
+    from datetime import date, timedelta
+    d0 = date.fromisoformat(race_date)
+    conn = connect()
+    try:
+        dates = [r["race_date"] for r in conn.execute(
+            "SELECT DISTINCT race_date FROM race WHERE jcd=? AND race_date<=? "
+            "AND race_date>=? ORDER BY race_date DESC",
+            (jcd, race_date, (d0 - timedelta(days=14)).isoformat()))]
+        # race_date から連続する日だけを節とみなす（1日でも空けば境界）
+        setsu_start, prev = race_date, d0
+        for ds in dates:
+            dd = date.fromisoformat(ds)
+            if dd == d0:
+                continue
+            if (prev - dd).days == 1:
+                setsu_start, prev = ds, dd
+            else:
+                break
+        rows = conn.execute(
+            """SELECT be.race_id AS rid, pe.reg_no AS reg, be.exhibition AS ex
+               FROM before_entry be
+               JOIN program_entry pe ON pe.race_id=be.race_id AND pe.lane=be.lane
+               JOIN race r ON r.id=be.race_id
+               WHERE r.jcd=? AND r.race_date BETWEEN ? AND ?
+                 AND be.race_id<>? AND be.exhibition IS NOT NULL""",
+            (jcd, setsu_start, race_date, current_race_id)).fetchall()
+    finally:
+        conn.close()
+    by_race: dict[int, list] = defaultdict(list)
+    for row in rows:
+        by_race[row["rid"]].append((row["reg"], row["ex"]))
+    ranks: dict[int, list] = defaultdict(list)
+    for lst in by_race.values():
+        for i, (reg, _t) in enumerate(sorted(lst, key=lambda x: x[1]), 1):
+            ranks[reg].append(i)
+    return {reg: round(sum(v) / len(v), 2) for reg, v in ranks.items()}
+
+
+@app.get("/races/{race_id}/predict")
+def race_predict(race_id: int, stage: str = "pre"):
+    """AI予測: 1着確率(AI評価)・AI3連対率(top1/2/3)・AI展開予想(決まり手 今レース/場平均)。
+
+    stage=pre(締切前) / post(展示後)。モデル未学習や決まり手未取込は
+    レスポンス内の error / kimarite_available で通知する。
+    """
+    from ml.predict import predict_race
+    conn = connect()
+    try:
+        return predict_race(conn, race_id, stage=stage)
+    except FileNotFoundError as e:
+        raise HTTPException(503, f"モデル未整備: {e}")
+    finally:
+        conn.close()
+
+
+@app.get("/forecast/summary")
+def forecast_summary(days: int = 30):
+    """フォワード検証の集計: 直近N日の本命的中率・3連単的中率・回収率＋直近明細。"""
+    from ml.forecast import summary
+    conn = connect()
+    try:
+        return summary(conn, days=days)
+    finally:
+        conn.close()
+
+
 @app.get("/venues/{jcd}/tide")
 def venue_tide(jcd: int, at: str | None = None):
     """会場コード指定で任意時刻(ISO, 省略時は現在時刻)の潮の状態を返す。"""
@@ -256,13 +335,30 @@ def race_for_suimen(race_id: int):
         # コース別1着率(枠なりコース) = 1着数 / 進入回数 * 100
         ce, cf = b.get("course_entries"), b.get("course_firsts")
         b["course_first_rate"] = round(cf / ce * 100, 1) if ce and cf is not None else None
-        # 全国3連対率 = (1着+2着+3着回数) / 出走回数 * 100（ファン手帳のコース別着回数から集計）
+        # ファン手帳のコース別着回数から全国集計（3連対率・安定率・出遅率を1クエリで）
+        #   nat_top3   = (1+2+3着)/出走 *100  … 全国3連対率
+        #   stability  = (1+2着)/出走 *100    … 安定率(=全国2連対率)
+        #   late_rate  = (L0+L1)/出走 *100    … 出遅率(出遅れL回数/出走)
         agg = _rows(
             """SELECT SUM(COALESCE(firsts,0)+COALESCE(seconds,0)+COALESCE(thirds,0)) AS top3,
+                      SUM(COALESCE(firsts,0)+COALESCE(seconds,0)) AS top2,
+                      SUM(COALESCE(l0,0)+COALESCE(l1,0)) AS late,
                       SUM(COALESCE(entries,0)) AS starts
                FROM racer_course_stats WHERE reg_no=?""", (b["reg_no"],))
-        top3, starts = (agg[0]["top3"], agg[0]["starts"]) if agg else (None, None)
-        b["nat_top3"] = round(top3 / starts * 100, 1) if starts else None
+        a0 = agg[0] if agg else {}
+        starts = a0.get("starts")
+        b["nat_top3"] = round(a0["top3"] / starts * 100, 1) if starts else None
+        b["stability_rate"] = round(a0["top2"] / starts * 100, 1) if starts else None
+        b["late_rate"] = round(a0["late"] / starts * 100, 1) if starts else None
+        # 逃げ回数: この選手が1着を決まり手「逃げ」で取った回数（DB蓄積の全K成績から）
+        # kimarite列は init_db 実行後に追加されるため、未マイグレーションDBでは None を返す。
+        try:
+            nige = _rows(
+                "SELECT COUNT(*) AS n FROM result WHERE reg_no=? AND kimarite='逃げ'",
+                (b["reg_no"],))
+            b["nige_count"] = nige[0]["n"] if nige else 0
+        except Exception:
+            b["nige_count"] = None
         # 展示タイム・進入: 直前情報(締切前の実測)を優先し、無ければ確定成績(K)にフォールバック。
         # 過去日・終了レースは直前情報を収集していない期間があり得るため、
         # レース確定後の公式データ(result)があればそちらで補完する。
@@ -277,9 +373,23 @@ def race_for_suimen(race_id: int):
             "exhibition": exhibition,               # 当日展示タイム(直前→確定成績の順で補完)
             "motor_top2": b["motor_top2"],          # モーター2連率
             "nat_top3": b["nat_top3"],              # 全国3連対率(2〜3着予測で効く)
+            "stability_rate": b["stability_rate"],  # 安定率(全国2連対率)
+            "late_rate": b["late_rate"],            # 出遅率(出遅れ/出走)
+            "nige_count": b["nige_count"],          # 逃げ回数(DB蓄積のK成績から)
             "course_first_rate": b["course_first_rate"],  # コース別1着率(本物)
             "entry_course": entry_course,           # 進入(直前→確定成績→枠なりの順で補完)
         }
+
+    # 展示順位: このレース内の展示タイム順位(1=最速)＋節間平均(同会場連続開催の平均順位)
+    ex_order = sorted([(b["lane"], b["exhibition"]) for b in boats
+                       if b.get("exhibition") is not None], key=lambda x: x[1])
+    rank_of = {lane: i for i, (lane, _t) in enumerate(ex_order, 1)}
+    setsu_avg = _setsu_ex_rank_avg(r0["jcd"], r0["race_date"], race_id)
+    for b in boats:
+        b["exhibition_rank"] = rank_of.get(b["lane"])
+        b["ex_rank_setsu_avg"] = setsu_avg.get(b["reg_no"])
+        b["features"]["exhibition_rank"] = b["exhibition_rank"]
+        b["features"]["ex_rank_setsu_avg"] = b["ex_rank_setsu_avg"]
 
     # 潮汐: そのレースの締切時刻(=施行時間帯)における上げ潮/下げ潮・満潮/干潮。
     # 淡水場や締切時刻不明・API不通の場合はNone(フロント側は欄を出さない)。

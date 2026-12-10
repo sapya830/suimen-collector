@@ -58,6 +58,7 @@ CREATE TABLE IF NOT EXISTS result (
   entry_course INTEGER,               -- 進入コース
   start_timing TEXT,                  -- ST
   race_time    TEXT,
+  kimarite     TEXT,                  -- 決まり手(1着のみ: 逃げ/差し/まくり/まくり差し/抜き/恵まれ)
   PRIMARY KEY (race_id, lane)
 );
 

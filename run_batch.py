@@ -41,6 +41,7 @@ def main(argv: list[str]) -> None:
         print(__doc__)
         return
     conn = connect()
+    conn.execute("PRAGMA busy_timeout=120000")  # 収集と同時実行で database is locked になるのを防ぐ(2026-12-10)
     init_db(conn)
     # 期間指定 or 単日
     try:
