@@ -162,6 +162,26 @@ def _add_relative(df: pd.DataFrame, cols: list[str], higher_better: bool) -> pd.
     return df
 
 
+# --- as-of ガード（選手期別成績） -----------------------------------------
+RACER_PUBLISH_LAG_DAYS = 15  # 期別成績(fanファイル)は集計終了の約2週間後に公開されると仮定
+_RACER_PERIOD_COLS = ["racer_win_rate", "racer_top2_rate", "racer_avg_st",
+                      "course_top2_rate", "course_avg_st", "course_avg_start_order",
+                      "excourse_top2_rate", "excourse_avg_st"]
+
+
+def _mask_racer_not_asof(conn: sqlite3.Connection, df: pd.DataFrame) -> pd.DataFrame:
+    """racer.calc_to（集計終了日）+公開遅れ より前のレースでは、選手期別成績が未来情報なので NaN にする。
+    racer_course_stats には期の列が無いため、racer と同じ期（同じ fan ファイル取込）とみなす。相対量の再計算前に呼ぶこと。"""
+    cal = pd.read_sql_query("SELECT reg_no, calc_to FROM racer", conn)
+    pub = (pd.to_datetime(cal.calc_to, format="%Y%m%d", errors="coerce")
+           + pd.Timedelta(days=RACER_PUBLISH_LAG_DAYS)).dt.strftime("%Y-%m-%d")
+    pub = df["reg_no"].map(dict(zip(cal.reg_no, pub)))
+    bad = pub.isna() | (df["race_date"] < pub)
+    cols = [c for c in _RACER_PERIOD_COLS if c in df.columns]
+    df.loc[bad, cols] = np.nan
+    return df
+
+
 # --- メイン ----------------------------------------------------------------
 def build_features(
     conn: sqlite3.Connection,
@@ -170,6 +190,7 @@ def build_features(
     only_full6: bool = True,
     require_before: bool = False,
     race_ids: list[int] | None = None,
+    asof_racer: bool = False,
 ) -> pd.DataFrame:
     """特徴量テーブルを DataFrame で返す。
 
@@ -179,6 +200,9 @@ def build_features(
     require_before=True … stage="post" で直前情報(展示タイム)が6艇そろうレースだけ残す。
                           直前情報はリアルタイム収集分のみのため、postの実効サンプルに限定する。
     race_ids            … 指定すると該当レースだけ（単レース推論を高速化）。
+    asof_racer=True     … 検証用（2026-12-12 レビュー指摘2）。racer / racer_course_stats は最新1期しか持たないため、
+                          その期の公開日（集計終了日+RACER_PUBLISH_LAG_DAYS日と仮定）より前のレースでは選手期別成績・コース別成績を NaN にする。
+                          既定 False（本番・paper の挙動は変えない）。ウォークフォワード検証では True を使う。
     """
     sql, params = _query(stage), ()
     if race_ids:
@@ -222,6 +246,10 @@ def build_features(
         df["ex_st_val"] = parsed.map(lambda x: x[0])
         df["ex_st_is_f"] = parsed.map(lambda x: x[1]).astype("int8")
         df["ex_st_is_l"] = parsed.map(lambda x: x[2]).astype("int8")
+
+    # --- as-of ガード（検証用、既定は無効） ------------------------------
+    if asof_racer:
+        df = _mask_racer_not_asof(conn, df)
 
     # --- レース内相対特徴量 ------------------------------------------------
     df = _add_relative(df, _REL_HIGHER_BETTER, higher_better=True)
