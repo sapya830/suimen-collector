@@ -68,7 +68,7 @@ def stats(b):
             "clv_win_rate": round(float((v["of"] < v.o).mean()), 4), "clv_n": int(len(v))}
 
 
-res = {"period": [str(dates[ok].min()), str(dates[ok].max())], "races_ok": int(ok.sum()),
+res = {"period": [min(dates[ok]), max(dates[ok])], "races_ok": int(ok.sum()),
        "board_coverage": {t: int((have[:, k] & ok).sum()) for k, t in enumerate(TAUS)},
        "board_lead_sec_median": {t: float(np.nanmedian(lead[ok, k])) for k, t in enumerate(TAUS)},
        "rule": "wf_baseline ev_60s t=1.0: 月次WFモデル確率×判断時オッズ>1.0、各100円、オッズ上限なし",
