@@ -67,7 +67,8 @@ for name, key in (("4_by_band", "band"), ("4_by_hour", "hour"), ("4_by_jcd", "jc
     out[name] = {str(k): {"n": len(v), "2f_in_window": sum(x["lead_q"] is not None for x in v), "w150": sum(x["w150"] for x in v),
                           "rate": round(sum(x["w150"] for x in v) / len(v), 2),
                           "lead2f_med": q([x["lead_q"] for x in v], (0.5,)).get("p50"),
-                          "lead3t_med": q([x["lead_3"] for x in v], (0.5,)).get("p50")} for k, v in sorted(g.items())}
+                          "lead3t_med": q([x["lead_3"] for x in v], (0.5,)).get("p50"),
+                          "lead3t_p90": q([x["lead_3"] for x in v], (0.9,)).get("p90")} for k, v in sorted(g.items())}
 s = json.dumps(out, ensure_ascii=False, indent=1)
 if len(sys.argv) > 3: open(sys.argv[3], "w").write(s)
 print(s)

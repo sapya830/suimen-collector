@@ -24,7 +24,7 @@
 - `analysis/opendata/opendata.db`: Boatrace Open API 由来（2020〜、オッズ無し）。生データは `data/opendata/raw/`。採用はユーザー判断待ち。
 
 ## 構成
-- `collector/` 公式データ取得・パース・取込（`scheduler.py` が締切連動オッズ収集。締切2分前以内を最優先、単勝・複勝は締切3分前以降60秒ごと。1ページ約10秒なので10秒間隔は不可。再起動すると当日の締切済みレースが全部バックログになる）
+- `collector/` 公式データ取得・パース・取込（`scheduler.py` が締切連動オッズ収集。締切2分前以内を最優先、単勝・複勝は締切3分前以降60秒ごと。2連単/2連複は締切3.5〜2.5分前に必ず1回（12/14起動分から、変更記録 reports/change_2026-12-13_pre2tf_timing.md）。1ページ約10秒なので10秒間隔は不可。再起動すると当日の締切済みレースが全部バックログになる）
 - `ml/` 特徴量・学習・予測（`predict.py` `trifecta.py` `kimarite.py` `forecast.py` `alerts.py`）、paper 記録（`paper_rule.py` `paper_features.py` `paper_win.py` `paper_rule_f.py` `paper_funaken.py`）。モデルは `ml/models/`（`paper/` `paper_f/`）
 - `api/server.py` FastAPI（`localhost:8000`、外出先は Tailscale serve 経由）
 - `frontend/index.html` SPA の元ソース
