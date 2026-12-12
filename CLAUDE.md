@@ -72,6 +72,7 @@
 | paper | 12/9 | 3連単、60秒前オッズ<30 かつ 補正確率×オッズ>1.0（モデル `ml/models/paper`、`analysis/train_paper.py`） | `paper_decisions` / `paper_bets` |
 | paper_f | 12/10 | paper と同じルールで補正モデルだけ舟券太郎特徴量入り（`ml/models/paper_f`、`analysis/train_paper_f.py`）。paper と並べて比較 | `paper_f_decisions` / `paper_f_bets` |
 | paper_win | 12/10 | 単勝 L1W3（1号艇3倍以上）、XPOOL（3t逆算1着確率×単勝≥1.0、5・6号艇10倍以上除外） | `paper_win_decisions` / `paper_win_bets` |
+| TMQ-150 | 12/13 | 2連複 cross-pool（封印済み事前登録 `reports/prereg_tmq150_2026-12-12.md`）。p_−(ab)×(O^Q−0.1)≥1.08、3t 60秒前×2f 4.5〜2.5分前・時刻差150秒以内。判定は5,000点到達時に1回だけ（途中で回収率を判定しない） | `paper_tmq_decisions` / `paper_tmq_bets` |
 
 - paper_f の読み込み・判断に失敗しても paper / paper_win は止めない作りを維持する。
 - ルール・閾値を変える場合は「役割分担」の承認手順に従う。変更記録は `reports/change_*.md`。
