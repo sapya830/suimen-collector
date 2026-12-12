@@ -39,3 +39,9 @@ monitor/_scratch/
 analysis/archive/resid_data/
 # Claude のローカル設定（agents 定義は管理する）
 .claude/settings.local.json
+
+# 2026-12-12: 実行状態・キャッシュ・取得サンプル
+alerts_paper_state.json
+data/series_cache.json
+analysis/opendata/fill_logs/
+analysis/wf/raceresult_sample_*.html

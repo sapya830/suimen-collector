@@ -13,3 +13,7 @@
 ## ロールバック
 - `Unregister-ScheduledTask -TaskName SuimenAutoPush -Confirm:$false`
 - `auto_push.ps1` を削除し、CLAUDE.md の追記コミット（03152e0）を revert する。
+
+## 追記: .gitignore（ユーザー承認）
+- alerts_paper_state.json、data/series_cache.json、analysis/opendata/fill_logs/、analysis/wf/raceresult_sample_*.html を管理外に追加。
+- ロールバック: `.gitignore.bak_20261212` に戻す。
