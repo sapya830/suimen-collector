@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Edit(/archive/**)",
+      "Edit(/**/*.db)",
+      "Edit(/reports/prereg_*.md)",
+      "Edit(/alert_config.json)",
+      "Edit(/**/.env)",
+      "Edit(/**/*.db-wal)",
+      "Edit(/**/*.db-shm)",
+      "Edit(/reports/seal_*.md)",
+      "Read(/**/.env)"
+    ],
+    "ask": [
+      "Edit(/ml/paper_*.py)",
+      "Edit(/ml/models/**)",
+      "Edit(/prod/**)",
+      "Bash(git push origin master*)",
+      "Bash(git push * master)",
+      "Bash(git push * HEAD:master*)",
+      "Bash(rm -rf *)",
+      "PowerShell(git push origin master*)",
+      "PowerShell(Remove-Item * -Recurse*)",
+      "Edit(/run_paper*.py)",
+      "Bash(git reset --hard*)",
+      "PowerShell(git reset --hard*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.js\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
