@@ -1,6 +1,6 @@
-# 変更記録（案）2026-12-13 UI刷新 第1段階（見た目の土台）
+# 変更記録 2026-12-13 UI刷新 第1段階（見た目の土台）
 
-- 状態：**作業ブランチ `claude/ui-stage1` で実装・localhost 確認済み。本番には未反映。反映は saku の承認後。**
+- 状態：**本番反映済み（2026-12-13 21:59 JST、saku 承認 21:58）。**
 - 依頼：saku（2026-12-13、司令塔経由。根拠：boatrace-site-boaters-gap / boatrace-site-ui-audit 2026-12-13）
 - 実施：Claude
 - 触れていないもの：収集（collector/）、paper（ml/paper_*.py・run_paper.py）、モデル、購入ルール、API の中身（/m/race などの数値）。表示規律（300点未満は回収率・収支・DDを「—」、日次回収率なし、古い板で EV 非表示、TMQ-150 は表示しない）はそのまま。購入・投票の導線は無い。
@@ -36,3 +36,11 @@
 1. master にマージ（画面ファイル4つ＋新規2つ＋api/mobile.py）。
 2. API 再起動（`api/mobile.py` に配信ルートを足したため）：`bash analysis/restart_api.sh`（run_api.sh が数秒で起動し直す。収集・paper は止まらない）。
 3. /m・/pc・/lab をスマホ（Tailscale）と PC で開いて確認。PWA を入れている場合は一度再読み込み。
+
+## 本番反映（2026-12-13 21:59 JST）
+- 承認：saku（2026-12-13 21:58 JST、司令塔経由）
+- master を `claude/ui-stage1`（bfd495d）へ早送り。バックアップ（タグ `site-before-redesign-20261213`、`.bak_20261213ui`）は残したまま。
+- `analysis/restart_api.sh` で uvicorn を停止 → run_api.sh（pid 4363、14:52 起動のまま）が 21:59:28 に起動し直し（127.0.0.1:8000 で待受）。
+- 確認：localhost と Tailscale の両方で `/` `/pc` `/m` `/lab` `/common.css` が 200。/pc と /m が common.css・common.js を読み込んでいる。
+- 収集（start.py）と注目通知（run_alerts.py）は動作継続。paper（run_paper.py --loop）は当日の全レース突合を終えて 21:15 に通常終了済み（毎日の動作どおり）。
+- 別件（反映前に発生、反映とは無関係）：16:01:41〜16:21:39 JST に収集が約20分止まり、SuimenWatchdog が 16:20 に run_daily.sh を再起動して復旧。daily.log は再起動で上書きされ原因は未特定。12/13 の pre2tf 比較（変更前の基準日）はこの20分ぶん件数が少ない。
