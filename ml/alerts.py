@@ -24,13 +24,15 @@ from ml.predict import predict_win_probs
 from ml.trifecta import trifecta_probs
 from ml.ev import latest_odds_board
 
-DISCLAIMER = "※注目レースの通知です。買えば勝てる合図ではありません(乖離狙いの実測ROIは約0.80)。"
+DISCLAIMER = "※注目レースの通知です。買えば勝てる合図ではありません。"
+# 2026-12-11 案A（承認: saku）: 妙味/乖離・本命妙味は既定で止める（過去2か月の1点買いで回収率65%前後）。
+# 大荒れ予感は残し、paperルール該当レースの通知は run_alerts.py の _paper_notify で送る。
 
 
 def compute_signals(conn, race_id: int, stage: str = "pre", models_dir: str = "ml/models",
                     ev_min: float = 3.0, ev_min_prob: float = 0.08,
                     arashi_max_fav: float = 0.30,
-                    honmei_p1: float = 0.60, honmei_ev: float = 1.5) -> dict | None:
+                    honmei_p1: float = 0.60, honmei_ev: float = 1.5, myomi: bool = False) -> dict | None:
     """1レースの3信号を計算。発火した信号のリストを返す。モデル/6艇不成立は None。"""
     wp = predict_win_probs(conn, race_id, stage, models_dir)
     if wp is None:
@@ -45,7 +47,7 @@ def compute_signals(conn, race_id: int, stage: str = "pre", models_dir: str = "m
 
     # 1) 妙味/乖離(EV): モデルが一定以上(ev_min_prob)評価した目に限り EV=確率×オッズ 最大。
     #    確率下限が無いと「極小確率×巨大オッズ」の穴目で名目EVが常に高くなりノイズになる。
-    if odds:
+    if myomi and odds:
         evs = [(c, prob_map[c], odds[c], prob_map[c] * odds[c])
                for c in combos if c in odds and prob_map[c] >= ev_min_prob]
         if evs:
@@ -66,7 +68,7 @@ def compute_signals(conn, race_id: int, stage: str = "pre", models_dir: str = "m
                    + (f" ／ 風{wind}m" if wind else "")})
 
     # 3) 本命高信頼×高オッズ: 本命確率高い＋モデル本線の3連単に配当が残る
-    if odds:
+    if myomi and odds:
         ti = int(np.argmax(tri))
         tc, tp, to = combos[ti], float(tri[ti]), odds.get(combos[ti])
         if to and max_win >= honmei_p1 and tp * to >= honmei_ev:
@@ -80,7 +82,7 @@ def compute_signals(conn, race_id: int, stage: str = "pre", models_dir: str = "m
 
 def build_discord_payload(race_meta: dict, result: dict) -> dict:
     """Discord embed ペイロードを作る。race_meta: {venue,rno,close_at,...}。"""
-    color = {"妙味/乖離": 0x2ecc71, "大荒れ予感": 0xe74c3c, "本命妙味": 0x3498db}
+    color = {"妙味/乖離": 0x2ecc71, "大荒れ予感": 0xe74c3c, "本命妙味": 0x3498db, "paper該当": 0x9b59b6}
     types = [s["type"] for s in result["signals"]]
     head = f"🚨 {race_meta.get('venue','?')} {race_meta.get('rno','?')}R"
     if race_meta.get("close_at"):

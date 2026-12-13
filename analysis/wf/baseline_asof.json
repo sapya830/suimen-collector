@@ -1,0 +1,159 @@
+{
+ "full": {
+  "2026-06": {
+   "races": 4620,
+   "ll_winner": 1.222312658423232,
+   "top1_hit": 0.570995670995671
+  },
+  "2026-07": {
+   "races": 4546,
+   "ll_winner": 1.2434866133352045,
+   "top1_hit": 0.5488341399032116
+  },
+  "2026-08": {
+   "races": 4200,
+   "ll_winner": 1.2397742415839401,
+   "top1_hit": 0.5476190476190477
+  },
+  "2026-09": {
+   "races": 3816,
+   "ll_winner": 1.2218217791771515,
+   "top1_hit": 0.5670859538784067
+  },
+  "2026-10": {
+   "races": 4193,
+   "ll_winner": 1.241812121084921,
+   "top1_hit": 0.548533269735273
+  },
+  "2026-11": {
+   "races": 3193,
+   "ll_winner": 1.211762651998332,
+   "top1_hit": 0.5687441277795177
+  },
+  "2026-12": {
+   "races": 1019,
+   "ll_winner": 1.2151177377355846,
+   "top1_hit": 0.5740922473012757
+  },
+  "all": {
+   "races": 25587,
+   "ll_winner": 1.2304599873538138,
+   "top1_hit": 0.5587993903153945
+  }
+ },
+ "asof": {
+  "2026-06": {
+   "races": 4620,
+   "ll_winner": 1.211448997278866,
+   "top1_hit": 0.5677489177489178
+  },
+  "2026-07": {
+   "races": 4546,
+   "ll_winner": 1.2289813312205053,
+   "top1_hit": 0.5547734271887373
+  },
+  "2026-08": {
+   "races": 4200,
+   "ll_winner": 1.2287100455538675,
+   "top1_hit": 0.5528571428571428
+  },
+  "2026-09": {
+   "races": 3816,
+   "ll_winner": 1.206239454176847,
+   "top1_hit": 0.5754716981132075
+  },
+  "2026-10": {
+   "races": 4193,
+   "ll_winner": 1.2426094753235604,
+   "top1_hit": 0.5513951824469354
+  },
+  "2026-11": {
+   "races": 3193,
+   "ll_winner": 1.2030561914849056,
+   "top1_hit": 0.5706232383338553
+  },
+  "2026-12": {
+   "races": 1019,
+   "ll_winner": 1.2024511749518996,
+   "top1_hit": 0.5760549558390579
+  },
+  "all": {
+   "races": 25587,
+   "ll_winner": 1.220320988953017,
+   "top1_hit": 0.5621604721147457
+  }
+ },
+ "drop": {
+  "2026-06": {
+   "races": 4620,
+   "ll_winner": 1.211448997278866,
+   "top1_hit": 0.5677489177489178
+  },
+  "2026-07": {
+   "races": 4546,
+   "ll_winner": 1.2299442059372425,
+   "top1_hit": 0.5563132424109107
+  },
+  "2026-08": {
+   "races": 4200,
+   "ll_winner": 1.2313417921591396,
+   "top1_hit": 0.5519047619047619
+  },
+  "2026-09": {
+   "races": 3816,
+   "ll_winner": 1.2108746762628806,
+   "top1_hit": 0.5686582809224319
+  },
+  "2026-10": {
+   "races": 4193,
+   "ll_winner": 1.2510493777637492,
+   "top1_hit": 0.5523491533508228
+  },
+  "2026-11": {
+   "races": 3193,
+   "ll_winner": 1.2147826415632441,
+   "top1_hit": 0.5687441277795177
+  },
+  "2026-12": {
+   "races": 1019,
+   "ll_winner": 1.1987740214862745,
+   "top1_hit": 0.5848871442590775
+  },
+  "all": {
+   "races": 25587,
+   "ll_winner": 1.2243153070964146,
+   "top1_hit": 0.5615351545706804
+  }
+ },
+ "meta": {
+  "published_assumed": "2026-05-15",
+  "racer_feats": [
+   "racer_win_rate",
+   "racer_top2_rate",
+   "racer_avg_st",
+   "course_top2_rate",
+   "course_avg_st",
+   "course_avg_start_order",
+   "racer_win_rate_z",
+   "racer_win_rate_dmean",
+   "racer_win_rate_dbest",
+   "racer_win_rate_rank",
+   "racer_top2_rate_z",
+   "racer_top2_rate_dmean",
+   "racer_top2_rate_dbest",
+   "racer_top2_rate_rank",
+   "course_top2_rate_z",
+   "course_top2_rate_dmean",
+   "course_top2_rate_dbest",
+   "course_top2_rate_rank",
+   "racer_avg_st_z",
+   "racer_avg_st_dmean",
+   "racer_avg_st_dbest",
+   "racer_avg_st_rank",
+   "course_avg_st_z",
+   "course_avg_st_dmean",
+   "course_avg_st_dbest",
+   "course_avg_st_rank"
+  ]
+ }
+}

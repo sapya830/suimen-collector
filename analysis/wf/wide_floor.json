@@ -1,0 +1,112 @@
+{
+  "adj_floor0.9": {
+    "races": 8331,
+    "avg_points": 28.4,
+    "avg_synth_odds": 1.0,
+    "hit_rate": 0.798,
+    "roi": 0.7409,
+    "hit_return_min": 0.03,
+    "hit_return_below_0.9": 0.47,
+    "max_dd_units": 2159.6,
+    "max_losing_streak": 6
+  },
+  "adj_floor1.0": {
+    "races": 8331,
+    "avg_points": 24.4,
+    "avg_synth_odds": 1.05,
+    "hit_rate": 0.767,
+    "roi": 0.749,
+    "hit_return_min": 0.04,
+    "hit_return_below_0.9": 0.323,
+    "max_dd_units": 2092.0,
+    "max_losing_streak": 6
+  },
+  "adj_floor1.2": {
+    "races": 8331,
+    "avg_points": 17.0,
+    "avg_synth_odds": 1.22,
+    "hit_rate": 0.661,
+    "roi": 0.7542,
+    "hit_return_min": 0.05,
+    "hit_return_below_0.9": 0.128,
+    "max_dd_units": 2047.6,
+    "max_losing_streak": 8
+  },
+  "adj_floor1.5": {
+    "races": 8331,
+    "avg_points": 10.9,
+    "avg_synth_odds": 1.55,
+    "hit_rate": 0.524,
+    "roi": 0.7543,
+    "hit_return_min": 0.07,
+    "hit_return_below_0.9": 0.032,
+    "max_dd_units": 2048.8,
+    "max_losing_streak": 12
+  },
+  "adj_floor2.0": {
+    "races": 8331,
+    "avg_points": 6.5,
+    "avg_synth_odds": 2.13,
+    "hit_rate": 0.38,
+    "roi": 0.7483,
+    "hit_return_min": 0.48,
+    "hit_return_below_0.9": 0.006,
+    "max_dd_units": 2101.9,
+    "max_losing_streak": 16
+  },
+  "market_floor0.9": {
+    "races": 8331,
+    "avg_points": 28.4,
+    "avg_synth_odds": 1.0,
+    "hit_rate": 0.798,
+    "roi": 0.7404,
+    "hit_return_min": 0.03,
+    "hit_return_below_0.9": 0.472,
+    "max_dd_units": 2163.5,
+    "max_losing_streak": 6
+  },
+  "market_floor1.0": {
+    "races": 8331,
+    "avg_points": 24.3,
+    "avg_synth_odds": 1.05,
+    "hit_rate": 0.763,
+    "roi": 0.7461,
+    "hit_return_min": 0.04,
+    "hit_return_below_0.9": 0.323,
+    "max_dd_units": 2116.0,
+    "max_losing_streak": 6
+  },
+  "market_floor1.2": {
+    "races": 8331,
+    "avg_points": 16.9,
+    "avg_synth_odds": 1.22,
+    "hit_rate": 0.656,
+    "roi": 0.7514,
+    "hit_return_min": 0.05,
+    "hit_return_below_0.9": 0.125,
+    "max_dd_units": 2073.2,
+    "max_losing_streak": 8
+  },
+  "market_floor1.5": {
+    "races": 8331,
+    "avg_points": 10.8,
+    "avg_synth_odds": 1.55,
+    "hit_rate": 0.52,
+    "roi": 0.7524,
+    "hit_return_min": 0.07,
+    "hit_return_below_0.9": 0.031,
+    "max_dd_units": 2065.2,
+    "max_losing_streak": 12
+  },
+  "market_floor2.0": {
+    "races": 8331,
+    "avg_points": 6.5,
+    "avg_synth_odds": 2.13,
+    "hit_rate": 0.375,
+    "roi": 0.7452,
+    "hit_return_min": 0.48,
+    "hit_return_below_0.9": 0.006,
+    "max_dd_units": 2128.1,
+    "max_losing_streak": 16
+  }
+}

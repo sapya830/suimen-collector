@@ -5,6 +5,9 @@ GET /m/board?date=      締切順のレース一覧＋paper/paper_f/paper_win �
 GET /m/signals?ids=     指定レースの注目信号(ml.alerts.compute_signals)。1分キャッシュ
 GET /m/race/{race_id}   出走表＋AI確率＋3連単候補(確率順・最新オッズ・EV)＋paper判断
 GET /m/paper_win?days=  単勝paper記録の集計と明細
+GET /m/manshu?dim=&period=&date=  万舟率(3連単1万円以上)の集計。data/manshu.db を読むだけ
+GET /m/manshu_ai?date=|race_id=   AI万舟率(ml/models_manshu、表示専用)
+GET /m/hitrate?date=    各レースのAI上位N点の推定的中率（ml/hitrate、較正済み、表示専用）。2026-12-11
 """
 from __future__ import annotations
 
@@ -42,6 +45,18 @@ def _warmup():
                         predict_race(conn, rows[0]["id"], stage=st)
                     except Exception:
                         pass
+            # 2026-12-10: PC版の出走表(/races/{id}/suimen)も場ごとの初回集計(節間展示順位・潮汐)を先に済ませる
+            try:
+                import time as _t
+                _t.sleep(2)
+                from api.server import race_for_suimen
+                for r in conn.execute("SELECT MAX(id) AS id FROM race WHERE race_date=? GROUP BY jcd", (today,)).fetchall():
+                    try:
+                        race_for_suimen(r["id"])
+                    except Exception:
+                        pass
+            except Exception:
+                pass
         finally:
             conn.close()
     except Exception:
@@ -66,6 +81,15 @@ def mobile_page():
     return FileResponse(str(M_HTML), media_type="text/html; charset=utf-8", headers=_NO_CACHE)
 
 
+@router.get("/pc", include_in_schema=False)
+def pc_page():
+    """2026-12-10 試作: PC用の1レース1画面（データは /m と同じ API）。"""
+    p = M_HTML.parent / "pc.html"
+    if not p.exists():
+        raise HTTPException(404, "frontend/pc.html がありません")
+    return FileResponse(str(p), media_type="text/html; charset=utf-8", headers=_NO_CACHE)
+
+
 @router.get("/m/board")
 def board(date: str | None = None):
     d = date or _date.today().isoformat()
@@ -83,6 +107,9 @@ def board(date: str | None = None):
         for r in _q(conn, f"SELECT race_id, lane FROM result WHERE rank IN ('01','1') AND race_id IN ({ph})", ids):
             win1[r["race_id"]] = r["lane"]
         ex = {r["race_id"] for r in _q(conn, f"SELECT DISTINCT race_id FROM before_entry WHERE exhibition IS NOT NULL AND race_id IN ({ph})", ids)}
+        cc: dict[int, list] = {}  # 展示で枠番と違うコースに入った艇 [[枠, コース], ...]
+        for r in _q(conn, f"SELECT race_id, lane, ex_course FROM before_entry WHERE ex_course IS NOT NULL AND ex_course<>lane AND race_id IN ({ph}) ORDER BY race_id, ex_course", ids):
+            cc.setdefault(r["race_id"], []).append([r["lane"], r["ex_course"]])
         fc = {r["race_id"]: r for r in _q(conn, f"SELECT race_id, top1_lane, top1_prob, top_combo FROM forecast WHERE race_id IN ({ph})", ids)}
 
         def bets(table, cols):
@@ -101,6 +128,7 @@ def board(date: str | None = None):
             r["payout_3t"] = p3["amount"] if p3 else None
             r["winner"] = win1.get(i)
             r["has_exhibition"] = i in ex
+            r["course_change"] = cc.get(i, [])
             r["forecast"] = fc.get(i)
             r["paper"] = pb.get(i, [])
             r["paper_f"] = pfb.get(i, [])
@@ -146,7 +174,7 @@ def race(race_id: int, top: int = 20):
                            FROM race r JOIN venue v ON v.jcd=r.jcd WHERE r.id=?""", (race_id,))
         if not head:
             raise HTTPException(404, "race not found")
-        prog = _q(conn, """SELECT pe.lane, pe.name, pe.grade, pe.nat_win, pe.loc_win, pe.motor_top2,
+        prog = _q(conn, """SELECT pe.lane, pe.reg_no, pe.name, pe.grade, pe.nat_win, pe.loc_win, pe.motor_top2,
                                   be.exhibition, be.ex_st, be.ex_course
                            FROM program_entry pe LEFT JOIN before_entry be
                              ON be.race_id=pe.race_id AND be.lane=pe.lane
@@ -165,10 +193,16 @@ def race(race_id: int, top: int = 20):
                 combos, tri = trifecta_probs(p)
                 odds = latest_odds_board(conn, race_id)
                 order = np.argsort(-tri)[:max(1, min(top, 120))]
+                try:  # 2026-12-11 推定的中率（較正済み、表示専用）
+                    from ml.hitrate import calibrate
+                    cal = calibrate(tri, stage)
+                except Exception:
+                    cal = None
                 for k in order:
                     c = combos[k]
                     o = odds.get(c)
                     cands.append({"combo": c, "prob": round(float(tri[k]), 4), "odds": o,
+                                  "p_cal": round(float(cal[k]), 4) if cal is not None else None,
                                   "ev": round(float(tri[k]) * o, 3) if o else None})
         except Exception as e:
             err = str(e)
@@ -226,6 +260,67 @@ def paper_win(days: int = 30):
         conn.close()
 
 
+# --- 万舟率 2026-12-10 ------------------------------------------------------
+_MANSHU_DB = Path(__file__).resolve().parent.parent / "data" / "manshu.db"
+_MANSHU_DIMS = {"venue", "grade", "session", "race_no", "race_class", "year", "month", "ym", "all", "venue_session"}
+_MANSHU_PERIODS = {"all", "since2020", "last365", "last90", "last30"}
+
+
+@router.get("/m/manshu")
+def manshu(dim: str = "today", period: str = "last365", date: str | None = None):
+    """万舟率。dim=today は指定日の開催場ごとに 過去実績(場・場×開催区分) と 当日の途中経過 を返す。"""
+    import sqlite3
+    if not _MANSHU_DB.exists():
+        raise HTTPException(503, "data/manshu.db がありません（analysis/manshu/build_manshu.py を実行）")
+    if period not in _MANSHU_PERIODS:
+        raise HTTPException(400, "period")
+    md = sqlite3.connect(f"file:{_MANSHU_DB}?mode=ro", uri=True)
+    md.row_factory = sqlite3.Row
+    try:
+        meta = {r["k"]: r["v"] for r in md.execute("SELECT k, v FROM meta")}
+        base = md.execute("SELECT n, manshu, rate FROM summary WHERE dim='all' AND period=?", (period,)).fetchone()
+        out = {"dim": dim, "period": period, "meta": meta, "base": dict(base) if base else None}
+        if dim != "today":
+            if dim not in _MANSHU_DIMS:
+                raise HTTPException(400, "dim")
+            per = "all" if dim == "ym" else period
+            rows = md.execute("SELECT key, n, manshu, rate, avg_payout FROM summary WHERE dim=? AND period=? ORDER BY key",
+                              (dim, per)).fetchall()
+            out["rows"] = [dict(r) for r in rows]
+            return out
+        d = date or _date.today().isoformat()
+        conn = connect()
+        try:
+            live = _q(conn, """SELECT r.jcd, v.name AS venue, MIN(r.close_at) AS first_close, MAX(r.close_at) AS last_close,
+                                      COUNT(*) AS races, COUNT(p.amount) AS done, SUM(p.amount>=10000) AS manshu,
+                                      MAX(p.amount) AS max_payout
+                               FROM race r JOIN venue v ON v.jcd=r.jcd
+                               LEFT JOIN payout p ON p.race_id=r.id AND p.bet_type='3t' AND p.amount>0
+                               WHERE r.race_date=? GROUP BY r.jcd ORDER BY first_close""", (d,))
+        finally:
+            conn.close()
+        def _sess(f, l):
+            if not l: return None
+            if l >= "22:00": return "ミッドナイト"
+            if l >= "19:30": return "ナイター"
+            if f and f < "09:30" and l < "17:00": return "モーニング"
+            return "デイ"
+        rows = []
+        for x in live:
+            key = f"{x['jcd']:02d} {x['venue']}"
+            ses = _sess(x["first_close"], x["last_close"])
+            v = md.execute("SELECT n, rate FROM summary WHERE dim='venue' AND key=? AND period=?", (key, period)).fetchone()
+            vs = md.execute("SELECT n, rate FROM summary WHERE dim='venue_session' AND key=? AND period=?",
+                            (f"{key}/{ses}", period)).fetchone()
+            rows.append({**x, "session": ses, "venue_rate": v["rate"] if v else None, "venue_n": v["n"] if v else 0,
+                         "vs_rate": vs["rate"] if vs else None, "vs_n": vs["n"] if vs else 0})
+        out["date"] = d
+        out["rows"] = rows
+        return out
+    finally:
+        md.close()
+
+
 # --- ホーム画面に追加（PWA）2026-12-10 -------------------------------------
 _FRONT = Path(__file__).resolve().parent.parent / "frontend"
 _MANIFEST = {
@@ -264,3 +359,204 @@ def icon(size: int):
     if size not in (192, 512) or not p.exists():
         raise HTTPException(404)
     return FileResponse(str(p), media_type="image/png")
+
+
+# ---------- 開催（節）の情報: 大会名・何日目・全何日 ----------
+# 公式の出走表ページ（1R）の見出しと日付タブから読む。場×日付で1回だけ取得し、ファイルにも保存。
+_SERIES_FILE = Path(__file__).resolve().parent.parent / "data" / "series_cache.json"
+_SERIES: dict[str, dict] = {}
+_SERIES_FAIL: dict[str, float] = {}
+
+
+def _series_load():
+    import json
+    if not _SERIES and _SERIES_FILE.exists():
+        try:
+            _SERIES.update(json.loads(_SERIES_FILE.read_text(encoding="utf-8")))
+        except Exception:  # noqa: BLE001
+            pass
+
+
+def _parse_series(html: str, d: str) -> dict | None:
+    import re
+    m = re.search(r'class="heading2_titleName">(.*?)</h2>', html, re.S)
+    tabs = re.findall(r'<li( class="is-active2")?>\s*<(?:a|span) class="tab2_inner"[^>]*>(\d+)月(\d+)日<span>(.*?)</span>', html)
+    if not tabs:
+        return None
+    days = []
+    y = int(d[:4])
+    for act, mo, da, label in tabs:
+        mo, da = int(mo), int(da)
+        yy = y - 1 if (mo == 12 and d[5:7] == "01") else (y + 1 if (mo == 1 and d[5:7] == "12") else y)
+        days.append({"date": f"{yy:04d}-{mo:02d}-{da:02d}", "label": label.strip(), "active": bool(act)})
+    idx = next((i for i, x in enumerate(days) if x["date"] == d), None)
+    if idx is None:
+        idx = next((i for i, x in enumerate(days) if x["active"]), None)
+    return {"title": re.sub(r"\s+", " ", m.group(1)).strip() if m else None,
+            "day": (idx + 1) if idx is not None else None, "total": len(days),
+            "label": days[idx]["label"] if idx is not None else None,
+            "start": days[0]["date"], "end": days[-1]["date"]}
+
+
+@router.get("/m/series")
+def series(jcd: int, date: str):
+    import json
+    import urllib.request
+    from collector.config import RACELIST_URL, USER_AGENT
+    _series_load()
+    key = f"{jcd}:{date}"
+    if key in _SERIES:
+        return _SERIES[key]
+    if time.time() - _SERIES_FAIL.get(key, 0) < 600:
+        return {"error": "取得失敗（10分後に再試行）"}
+    url = RACELIST_URL.format(rno=1, jcd=f"{jcd:02d}", hd=date.replace("-", ""))
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            info = _parse_series(r.read().decode("utf-8", "replace"), date)
+    except Exception as e:  # noqa: BLE001
+        info, err = None, str(e)
+    else:
+        err = "ページから読めませんでした"
+    if not info:
+        _SERIES_FAIL[key] = time.time()
+        return {"error": err}
+    _SERIES[key] = info
+    try:
+        _SERIES_FILE.parent.mkdir(parents=True, exist_ok=True)
+        _SERIES_FILE.write_text(json.dumps(_SERIES, ensure_ascii=False), encoding="utf-8")
+    except Exception:  # noqa: BLE001
+        pass
+    return info
+
+
+# --- /pc をホーム画面アプリにする（PWA）2026-12-10 -------------------------------
+# /m のアプリとは別物（id・名前が別）。/pc と /lab の画面だけ「ネット優先・つながらない時は前回の画面」。
+_PC_MANIFEST = {
+    "id": "/pc", "name": "水面読み", "short_name": "水面読みPC", "lang": "ja",
+    "start_url": "/pc", "scope": "/", "display": "standalone",
+    "background_color": "#f4f6f9", "theme_color": "#0b3d6e",
+    "icons": [{"src": "/m/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+              {"src": "/m/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}],
+}
+_PC_SW = """const C='suimen-pc-v1',PAGES=['/pc','/lab'];
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(PAGES)).catch(()=>{}));});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('suimen-pc-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
+self.addEventListener('fetch',e=>{const u=new URL(e.request.url);
+  if(e.request.method!=='GET'||u.origin!==location.origin||!PAGES.includes(u.pathname)) return;
+  e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(u.pathname,cp));return r;}).catch(()=>caches.match(u.pathname)));});
+"""
+
+
+@router.get("/pc/manifest.webmanifest", include_in_schema=False)
+def pc_manifest():
+    from fastapi.responses import JSONResponse
+    return JSONResponse(_PC_MANIFEST, media_type="application/manifest+json")
+
+
+@router.get("/pc/sw.js", include_in_schema=False)
+def pc_service_worker():
+    from fastapi.responses import Response
+    return Response(_PC_SW, media_type="application/javascript",
+                    headers={"Service-Worker-Allowed": "/", **_NO_CACHE})
+
+
+@router.get("/m/manshu_ai")
+def manshu_ai(date: str | None = None, race_id: int | None = None):
+    """AI万舟率（表示専用。購入ルール・本番モデルとは無関係）。1分キャッシュ。"""
+    from ml import manshu_ai as _mai
+    conn = connect()
+    try:
+        if race_id:
+            races = _q(conn, """SELECT r.id, r.jcd, v.name AS venue, r.race_no, r.close_at FROM race r JOIN venue v ON v.jcd=r.jcd
+                                WHERE r.id=?""", (race_id,))
+        else:
+            races = _q(conn, """SELECT r.id, r.jcd, v.name AS venue, r.race_no, r.close_at FROM race r JOIN venue v ON v.jcd=r.jcd
+                                WHERE r.race_date=? ORDER BY r.close_at""", (date or _date.today().isoformat(),))
+        ids = [r["id"] for r in races]
+        try:
+            pred = _mai.predict(conn, ids) if ids else {}
+        except Exception as e:
+            raise HTTPException(503, f"AI万舟率を計算できません: {e}")
+        pay = {}
+        if ids:
+            q = ",".join("?" * len(ids))
+            for rid, amt in conn.execute(f"SELECT race_id, MAX(amount) FROM payout WHERE bet_type='3t' AND amount>0 AND race_id IN ({q}) GROUP BY race_id", ids):
+                pay[rid] = amt
+        base = None
+        for r in races:
+            x = pred.get(r["id"]) or {}
+            r["p"] = x.get("p"); r["stage"] = x.get("stage"); base = base or x.get("base")
+            r["payout3t"] = pay.get(r["id"])
+        return {"base": base, "rows": races,
+                "note": "出走表(+展示)から3連単1万円以上になる確率を予測。2017-2025のレースで学習・ウォークフォワード検証済み。表示専用。"}
+    finally:
+        conn.close()
+
+
+@router.get("/m/hitrate")
+def hitrate(date: str | None = None):
+    """各レースの「AI上位N点を買ったときの推定的中率」(N=1..20の累積)。表示専用。1分キャッシュ。
+    的中率は analysis/hitrate/ で較正（2026-10学習→11-12月検証）した値。"""
+    from ml import hitrate as _hr
+    from ml.trifecta import COMBOS
+    d = date or _date.today().isoformat()
+    conn = connect()
+    try:
+        races = _q(conn, """SELECT r.id, r.jcd, v.name AS venue, r.race_no, r.close_at, r.grade_class FROM race r JOIN venue v ON v.jcd=r.jcd
+                            WHERE r.race_date=? ORDER BY r.close_at, r.jcd""", (d,))
+        ids = [r["id"] for r in races]
+        try:
+            pred = _hr.day_hitrates(conn, ids) if ids else {}
+        except Exception as e:
+            raise HTTPException(503, f"推定的中率を計算できません: {e}")
+        res3 = {}
+        if ids:
+            ph = ",".join("?" * len(ids))
+            for r in _q(conn, f"SELECT race_id, combo, amount FROM payout WHERE bet_type='3t' AND race_id IN ({ph})", ids):
+                res3.setdefault(r["race_id"], r)
+        rows = []
+        for r in races:
+            x = pred.get(r["id"])
+            p3 = res3.get(r["id"])
+            r["stage"] = x["stage"] if x else None
+            r["cum"] = x["cum"] if x else None
+            r["top"] = [t["combo"] for t in x["top"][:10]] if x else None
+            r["result_3t"] = p3["combo"] if p3 else None
+            r["payout_3t"] = p3["amount"] if p3 else None
+            # 決着した組がAIの何番目だったか（上位20外は None）
+            r["ai_rank"] = (next((i + 1 for i, t in enumerate(x["top"]) if t["combo"] == p3["combo"]), None) if (x and p3) else None)
+            rows.append(r)
+        return {"date": d, "now": datetime.now().strftime("%H:%M:%S"), "rows": rows,
+                "note": "AIの上位N点を買ったときに当たる確率の推定。2026年10月で較正し11〜12月で検証（予測と実際の差はおおむね±3ポイント）。表示専用。"}
+    finally:
+        conn.close()
+
+
+@router.get("/m/manshu_rno")
+def manshu_rno(jcd: int, period: str = "last365"):
+    """場ごとの1〜12R別 万舟率（data/manshu.db の races から集計）。2026-12-10 追加"""
+    import sqlite3
+    if not _MANSHU_DB.exists():
+        raise HTTPException(503, "data/manshu.db がありません")
+    if period not in _MANSHU_PERIODS:
+        raise HTTPException(400, "period")
+    md = sqlite3.connect(f"file:{_MANSHU_DB}?mode=ro", uri=True)
+    md.row_factory = sqlite3.Row
+    try:
+        last = md.execute("SELECT max(date) FROM races").fetchone()[0]
+        w = {"all": "1", "since2020": "date>='2020-01-01'", "last365": f"date>date('{last}','-365 day')",
+             "last90": f"date>date('{last}','-90 day')", "last30": f"date>date('{last}','-30 day')"}[period]
+        rows = [dict(r) for r in md.execute(f"""SELECT race_no, count(*) n, sum(manshu) manshu, round(avg(manshu)*100,2) rate,
+                                                 round(avg(payout3t)) avg_payout, max(payout3t) max_payout
+                                               FROM races WHERE jcd=? AND {w} GROUP BY race_no ORDER BY race_no""", (jcd,))]
+        tot = md.execute(f"SELECT count(*) n, round(avg(manshu)*100,2) rate, max(venue) venue FROM races WHERE jcd=? AND {w}", (jcd,)).fetchone()
+        return {"jcd": jcd, "period": period, "venue": tot["venue"], "n": tot["n"], "rate": tot["rate"], "rows": rows}
+    finally:
+        md.close()
+
+
+@router.get("/notice.js", include_in_schema=False)
+def notice_js():
+    """ご利用にあたって（/pc・/lab 共通の初回同意）。2026-12-10"""
+    return FileResponse(str(_FRONT / "notice.js"), media_type="application/javascript", headers=_NO_CACHE)

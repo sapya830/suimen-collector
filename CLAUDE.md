@@ -37,7 +37,7 @@
 - `racer` / `racer_course_stats` は最新1期のみ（2026後期）。過去レースの特徴量に使うと未来が漏れる。WF・アーカイブ検証では `build_features(asof_racer=True)` を使う（12/12時点で worktree `claude/friendly-blackwell-7098ca` のみ、main 未反映）。
 
 ## 構成
-- `collector/` 公式データ取得・パース・取込（`scheduler.py` が締切連動オッズ収集。締切2分前以内を最優先、単勝・複勝は締切3分前以降60秒ごと。2連単/2連複は締切4.5〜2.5分前に1回、手が空いた巡のみ（12/11追加）。展示は締切25分前から、結果ページ（`parse_result.py`）は締切4〜40分後に取得（当日の K は日中に出ないため）。1ページ約10秒なので10秒間隔は不可。再起動すると当日の締切済みレースが全部バックログになる）
+- `collector/` 公式データ取得・パース・取込（`scheduler.py` が締切連動オッズ収集。締切2分前以内を最優先、単勝・複勝は締切3分前以降60秒ごと。2連単/2連複は締切3.5〜2.5分前に必ず1回（12/14起動分から、変更記録 reports/change_2026-12-13_pre2tf_timing.md）。2連単/2連複は締切4.5〜2.5分前に1回、手が空いた巡のみ（12/11追加）。展示は締切25分前から、結果ページ（`parse_result.py`）は締切4〜40分後に取得（当日の K は日中に出ないため）。1ページ約10秒なので10秒間隔は不可。再起動すると当日の締切済みレースが全部バックログになる）
 - `ml/` 特徴量・学習・予測（`predict.py` `trifecta.py` `kimarite.py` `forecast.py` `alerts.py`）、paper 記録（`paper_rule.py` `paper_win.py` `paper_rule_f.py`、特徴量 `paper_features.py` `paper_funaken.py`）。モデルは `ml/models/`（`model_pre.txt` `model_post.txt` ＝表示・通知用1着確率、`paper/` `paper_f/` ＝paper記録用）。
   `ml/predict.py` は呼ぶたびにモデルを読むので、ファイル差し替えは稼働中のAPI・通知に即反映される。2026-12-10 pre/post を学び直し版に差し替え済み（`reports/change_2026-12-10_post_model.md`、旧版は `.bak_20261210`）。
 - AI万舟率（表示専用）: `ml/models_manshu/manshu_{pre,post}`、特徴 `ml/manshu_feats.py`（学習と本番で共通）、推論 `ml/manshu_ai.py`、`GET /m/manshu_ai`。

@@ -36,6 +36,8 @@ app.add_middleware(
 # スマホ用画面(/m)と軽量API。2026-12-10 追加（表示専用）
 from api.mobile import router as _mobile_router  # noqa: E402
 app.include_router(_mobile_router)
+from api.lab import router as _lab_router  # noqa: E402  分析ページ /lab
+app.include_router(_lab_router)
 
 
 def _rows(sql, params=()):
@@ -159,6 +161,30 @@ def _latest_odds(race_id: int, bet_type: str) -> dict:
     return {r["combo"]: r["odds"] for r in rows}
 
 
+import time as _time  # noqa: E402
+_SETSU_CACHE: dict = {}
+_BEFORE_TRY: dict = {}
+_NIGE_CACHE: dict = {"t": 0.0, "d": {}}
+
+
+def _nige_counts() -> dict:
+    """選手ごとの「逃げ」1着回数（result 全体）。全選手分を1クエリで集計し1時間キャッシュ。
+    2026-12-10: 以前は選手ごとに result を全件走査しており、出走表1回の取得に約20秒かかっていた。"""
+    if _time.time() - _NIGE_CACHE["t"] > 3600 or not _NIGE_CACHE["d"]:
+        conn = connect()
+        try:
+            _NIGE_CACHE["d"] = {r[0]: r[1] for r in conn.execute(
+                "SELECT reg_no, COUNT(*) FROM result WHERE kimarite='逃げ' GROUP BY reg_no")}
+            _NIGE_CACHE["t"] = _time.time()
+        finally:
+            conn.close()
+    return _NIGE_CACHE["d"]
+
+
+import threading as _threading  # noqa: E402
+_threading.Thread(target=lambda: _nige_counts(), daemon=True).start()  # 起動時に先読み
+
+
 def _setsu_ex_rank_avg(jcd: int, race_date: str, current_race_id: int) -> dict[int, float]:
     """同会場の連続開催(節)における各選手の「展示タイム順位(レース内, 1=最速)」の平均。
 
@@ -185,14 +211,21 @@ def _setsu_ex_rank_avg(jcd: int, race_date: str, current_race_id: int) -> dict[i
                 setsu_start, prev = ds, dd
             else:
                 break
-        rows = conn.execute(
-            """SELECT be.race_id AS rid, pe.reg_no AS reg, be.exhibition AS ex
-               FROM before_entry be
-               JOIN program_entry pe ON pe.race_id=be.race_id AND pe.lane=be.lane
-               JOIN race r ON r.id=be.race_id
-               WHERE r.jcd=? AND r.race_date BETWEEN ? AND ?
-                 AND be.race_id<>? AND be.exhibition IS NOT NULL""",
-            (jcd, setsu_start, race_date, current_race_id)).fetchall()
+        key = (jcd, setsu_start, race_date)
+        hit = _SETSU_CACHE.get(key)
+        if hit and _time.time() - hit[0] < 120:
+            all_rows = hit[1]
+        else:
+            all_rows = [dict(r) for r in conn.execute(
+                """SELECT be.race_id AS rid, pe.reg_no AS reg, be.exhibition AS ex
+                   FROM before_entry be
+                   JOIN program_entry pe ON pe.race_id=be.race_id AND pe.lane=be.lane
+                   JOIN race r ON r.id=be.race_id
+                   WHERE r.jcd=? AND r.race_date BETWEEN ? AND ?
+                     AND be.exhibition IS NOT NULL""",
+                (jcd, setsu_start, race_date)).fetchall()]
+            _SETSU_CACHE[key] = (_time.time(), all_rows)
+        rows = [r for r in all_rows if r["rid"] != current_race_id]
     finally:
         conn.close()
     by_race: dict[int, list] = defaultdict(list)
@@ -282,7 +315,21 @@ def race_for_suimen(race_id: int):
     has_before = _rows(
         "SELECT COUNT(*) AS n FROM before_entry WHERE race_id=? AND exhibition IS NOT NULL",
         (race_id,))[0]["n"]
+    # 2026-12-10: 展示前（当日・締切30分より前）は公式にまだ無いので取りに行かない。
+    # 取りに行った直後(60秒以内)の同じレースも再取得しない（1回約9秒かかり、出走表表示が遅くなっていた）。
     if has_before == 0:
+        try:
+            from datetime import datetime as _dt2, timedelta as _td2
+            if r0["close_at"] and r0["race_date"] == _dt2.now().date().isoformat():
+                hh, mm = r0["close_at"].split(":")
+                if _dt2.now() < _dt2.now().replace(hour=int(hh), minute=int(mm), second=0) - _td2(minutes=30):
+                    has_before = -1
+            if has_before == 0 and _time.time() - _BEFORE_TRY.get(race_id, 0) < 60:
+                has_before = -1
+        except Exception:
+            pass
+    if has_before == 0:
+        _BEFORE_TRY[race_id] = _time.time()
         try:
             from collector.realtime import snapshot_before
             conn = connect()
@@ -353,10 +400,7 @@ def race_for_suimen(race_id: int):
         # 逃げ回数: この選手が1着を決まり手「逃げ」で取った回数（DB蓄積の全K成績から）
         # kimarite列は init_db 実行後に追加されるため、未マイグレーションDBでは None を返す。
         try:
-            nige = _rows(
-                "SELECT COUNT(*) AS n FROM result WHERE reg_no=? AND kimarite='逃げ'",
-                (b["reg_no"],))
-            b["nige_count"] = nige[0]["n"] if nige else 0
+            b["nige_count"] = _nige_counts().get(b["reg_no"], 0)
         except Exception:
             b["nige_count"] = None
         # 展示タイム・進入: 直前情報(締切前の実測)を優先し、無ければ確定成績(K)にフォールバック。

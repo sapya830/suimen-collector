@@ -1,0 +1,388 @@
+{
+  "period": "tune 2026-09..11-15 / test 11-16..12-08",
+  "races": 8331,
+  "tune_races": 6042,
+  "test_races": 2289,
+  "n_configs": 50,
+  "baseline_prob_cov40_max6": {
+    "races": 8331,
+    "avg_points": 5.49,
+    "avg_synth_odds": 2.32,
+    "hit_rate": 0.3698,
+    "roi_payout_equal": 0.7497,
+    "roi_equal_stake": 0.755,
+    "max_dd_units": 2090.3,
+    "model_expected": 0.799,
+    "by_month": {
+      "2026-10": 0.727,
+      "2026-11": 0.779,
+      "2026-12": 0.751
+    }
+  },
+  "top10_by_tune": [
+    {
+      "method": "ev",
+      "cov": 0,
+      "maxn": 4,
+      "cap": 100,
+      "ev_min": 0.95,
+      "synth_odds_min": 5.0,
+      "tune": {
+        "races": 514,
+        "avg_points": 4.0,
+        "avg_synth_odds": 8.94,
+        "hit_rate": 0.1518,
+        "roi_payout_equal": 1.0771,
+        "roi_equal_stake": 1.0568,
+        "max_dd_units": 47.9,
+        "model_expected": 0.982,
+        "by_month": {
+          "2026-10": 1.271,
+          "2026-11": 1.013
+        }
+      },
+      "test": {
+        "races": 598,
+        "avg_points": 4.0,
+        "avg_synth_odds": 8.61,
+        "hit_rate": 0.1405,
+        "roi_payout_equal": 0.8643,
+        "roi_equal_stake": 0.741,
+        "max_dd_units": 124.7,
+        "model_expected": 0.999,
+        "by_month": {
+          "2026-11": 0.846,
+          "2026-12": 0.876
+        }
+      }
+    },
+    {
+      "method": "ev",
+      "cov": 0,
+      "maxn": 2,
+      "cap": 30,
+      "ev_min": 0.95,
+      "synth_odds_min": 5.0,
+      "tune": {
+        "races": 486,
+        "avg_points": 2.0,
+        "avg_synth_odds": 10.26,
+        "hit_rate": 0.1255,
+        "roi_payout_equal": 1.06,
+        "roi_equal_stake": 1.0881,
+        "max_dd_units": 42.4,
+        "model_expected": 0.983,
+        "by_month": {
+          "2026-10": 0.783,
+          "2026-11": 1.165
+        }
+      },
+      "test": {
+        "races": 625,
+        "avg_points": 2.0,
+        "avg_synth_odds": 9.98,
+        "hit_rate": 0.1296,
+        "roi_payout_equal": 0.9808,
+        "roi_equal_stake": 0.9983,
+        "max_dd_units": 72.5,
+        "model_expected": 0.996,
+        "by_month": {
+          "2026-11": 1.075,
+          "2026-12": 0.909
+        }
+      }
+    },
+    {
+      "method": "ev",
+      "cov": 0,
+      "maxn": 2,
+      "cap": 50,
+      "ev_min": 1.0,
+      "synth_odds_min": 5.0,
+      "tune": {
+        "races": 286,
+        "avg_points": 2.0,
+        "avg_synth_odds": 14.0,
+        "hit_rate": 0.0944,
+        "roi_payout_equal": 1.0599,
+        "roi_equal_stake": 0.9965,
+        "max_dd_units": 58.5,
+        "model_expected": 1.033,
+        "by_month": {
+          "2026-10": 1.877,
+          "2026-11": 0.975
+        }
+      },
+      "test": {
+        "races": 462,
+        "avg_points": 2.0,
+        "avg_synth_odds": 13.86,
+        "hit_rate": 0.0866,
+        "roi_payout_equal": 0.8059,
+        "roi_equal_stake": 0.7594,
+        "max_dd_units": 133.4,
+        "model_expected": 1.048,
+        "by_month": {
+          "2026-11": 0.71,
+          "2026-12": 0.858
+        }
+      }
+    },
+    {
+      "method": "ev",
+      "cov": 0,
+      "maxn": 2,
+      "cap": 50,
+      "ev_min": 1.0,
+      "synth_odds_min": 1.5,
+      "tune": {
+        "races": 287,
+        "avg_points": 2.0,
+        "avg_synth_odds": 13.96,
+        "hit_rate": 0.0941,
+        "roi_payout_equal": 1.0562,
+        "roi_equal_stake": 0.993,
+        "max_dd_units": 59.5,
+        "model_expected": 1.033,
+        "by_month": {
+          "2026-10": 1.877,
+          "2026-11": 0.971
+        }
+      },
+      "test": {
+        "races": 467,
+        "avg_points": 2.0,
+        "avg_synth_odds": 13.77,
+        "hit_rate": 0.0857,
+        "roi_payout_equal": 0.7972,
+        "roi_equal_stake": 0.7513,
+        "max_dd_units": 135.4,
+        "model_expected": 1.048,
+        "by_month": {
+          "2026-11": 0.71,
+          "2026-12": 0.844
+        }
+      }
+    },
+    {
+      "method": "ev",
+      "cov": 0,
+      "maxn": 2,
+      "cap": 50,
+      "ev_min": 1.0,
+      "synth_odds_min": 2.0,
+      "tune": {
+        "races": 287,
+        "avg_points": 2.0,
+        "avg_synth_odds": 13.96,
+        "hit_rate": 0.0941,
+        "roi_payout_equal": 1.0562,
+        "roi_equal_stake": 0.993,
+        "max_dd_units": 59.5,
+        "model_expected": 1.033,
+        "by_month": {
+          "2026-10": 1.877,
+          "2026-11": 0.971
+        }
+      },
+      "test": {
+        "races": 467,
+        "avg_points": 2.0,
+        "avg_synth_odds": 13.77,
+        "hit_rate": 0.0857,
+        "roi_payout_equal": 0.7972,
+        "roi_equal_stake": 0.7513,
+        "max_dd_units": 135.4,
+        "model_expected": 1.048,
+        "by_month": {
+          "2026-11": 0.71,
+          "2026-12": 0.844
+        }
+      }
+    },
+    {
+      "method": "ev",
+      "cov": 0,
+      "maxn": 2,
+      "cap": 50,
+      "ev_min": 1.0,
+      "synth_odds_min": 3.0,
+      "tune": {
+        "races": 287,
+        "avg_points": 2.0,
+        "avg_synth_odds": 13.96,
+        "hit_rate": 0.0941,
+        "roi_payout_equal": 1.0562,
+        "roi_equal_stake": 0.993,
+        "max_dd_units": 59.5,
+        "model_expected": 1.033,
+        "by_month": {
+          "2026-10": 1.877,
+          "2026-11": 0.971
+        }
+      },
+      "test": {
+        "races": 467,
+        "avg_points": 2.0,
+        "avg_synth_odds": 13.77,
+        "hit_rate": 0.0857,
+        "roi_payout_equal": 0.7972,
+        "roi_equal_stake": 0.7513,
+        "max_dd_units": 135.4,
+        "model_expected": 1.048,
+        "by_month": {
+          "2026-11": 0.71,
+          "2026-12": 0.844
+        }
+      }
+    },
+    {
+      "method": "ev",
+      "cov": 0,
+      "maxn": 2,
+      "cap": 30,
+      "ev_min": 0.95,
+      "synth_odds_min": 1.5,
+      "tune": {
+        "races": 497,
+        "avg_points": 2.0,
+        "avg_synth_odds": 10.14,
+        "hit_rate": 0.1268,
+        "roi_payout_equal": 1.0541,
+        "roi_equal_stake": 1.0814,
+        "max_dd_units": 44.4,
+        "model_expected": 0.983,
+        "by_month": {
+          "2026-10": 0.766,
+          "2026-11": 1.164
+        }
+      },
+      "test": {
+        "races": 646,
+        "avg_points": 2.0,
+        "avg_synth_odds": 9.8,
+        "hit_rate": 0.13,
+        "roi_payout_equal": 0.9634,
+        "roi_equal_stake": 0.9796,
+        "max_dd_units": 75.2,
+        "model_expected": 0.995,
+        "by_month": {
+          "2026-11": 1.055,
+          "2026-12": 0.895
+        }
+      }
+    },
+    {
+      "method": "ev",
+      "cov": 0,
+      "maxn": 2,
+      "cap": 30,
+      "ev_min": 0.95,
+      "synth_odds_min": 2.0,
+      "tune": {
+        "races": 497,
+        "avg_points": 2.0,
+        "avg_synth_odds": 10.14,
+        "hit_rate": 0.1268,
+        "roi_payout_equal": 1.0541,
+        "roi_equal_stake": 1.0814,
+        "max_dd_units": 44.4,
+        "model_expected": 0.983,
+        "by_month": {
+          "2026-10": 0.766,
+          "2026-11": 1.164
+        }
+      },
+      "test": {
+        "races": 646,
+        "avg_points": 2.0,
+        "avg_synth_odds": 9.8,
+        "hit_rate": 0.13,
+        "roi_payout_equal": 0.9634,
+        "roi_equal_stake": 0.9796,
+        "max_dd_units": 75.2,
+        "model_expected": 0.995,
+        "by_month": {
+          "2026-11": 1.055,
+          "2026-12": 0.895
+        }
+      }
+    },
+    {
+      "method": "ev",
+      "cov": 0,
+      "maxn": 2,
+      "cap": 30,
+      "ev_min": 0.95,
+      "synth_odds_min": 3.0,
+      "tune": {
+        "races": 497,
+        "avg_points": 2.0,
+        "avg_synth_odds": 10.14,
+        "hit_rate": 0.1268,
+        "roi_payout_equal": 1.0541,
+        "roi_equal_stake": 1.0814,
+        "max_dd_units": 44.4,
+        "model_expected": 0.983,
+        "by_month": {
+          "2026-10": 0.766,
+          "2026-11": 1.164
+        }
+      },
+      "test": {
+        "races": 644,
+        "avg_points": 2.0,
+        "avg_synth_odds": 9.82,
+        "hit_rate": 0.1289,
+        "roi_payout_equal": 0.963,
+        "roi_equal_stake": 0.9796,
+        "max_dd_units": 75.4,
+        "model_expected": 0.995,
+        "by_month": {
+          "2026-11": 1.055,
+          "2026-12": 0.894
+        }
+      }
+    },
+    {
+      "method": "ev",
+      "cov": 0,
+      "maxn": 4,
+      "cap": 100,
+      "ev_min": 0.95,
+      "synth_odds_min": 1.5,
+      "tune": {
+        "races": 592,
+        "avg_points": 4.0,
+        "avg_synth_odds": 8.33,
+        "hit_rate": 0.1639,
+        "roi_payout_equal": 1.0471,
+        "roi_equal_stake": 1.0249,
+        "max_dd_units": 55.5,
+        "model_expected": 0.981,
+        "by_month": {
+          "2026-10": 1.215,
+          "2026-11": 0.997
+        }
+      },
+      "test": {
+        "races": 736,
+        "avg_points": 4.0,
+        "avg_synth_odds": 7.77,
+        "hit_rate": 0.1535,
+        "roi_payout_equal": 0.8349,
+        "roi_equal_stake": 0.7284,
+        "max_dd_units": 165.3,
+        "model_expected": 0.996,
+        "by_month": {
+          "2026-11": 0.843,
+          "2026-12": 0.829
+        }
+      }
+    }
+  ],
+  "top10_test_mean": 0.8767,
+  "top10_test_over_100": 0,
+  "configs_test_over_100_with_tune_over_100": 0,
+  "configs_tune_over_100": 13
+}

@@ -1,0 +1,47 @@
+{
+ "paper_bets:all": {
+  "bets": 42,
+  "races": 36,
+  "roi": 1.0524,
+  "ci95": [
+   0.0,
+   2.305
+  ]
+ },
+ "paper_f_bets:all": {
+  "bets": 135,
+  "races": 69,
+  "roi": 1.1985,
+  "ci95": [
+   0.504,
+   2.067
+  ]
+ },
+ "paper_win_bets:all": {
+  "bets": 300,
+  "races": 162,
+  "roi": 0.6947,
+  "ci95": [
+   0.5,
+   0.894
+  ]
+ },
+ "paper_win_bets:L1W3": {
+  "bets": 19,
+  "races": 19,
+  "roi": 0.5526,
+  "ci95": [
+   0.147,
+   1.063
+  ]
+ },
+ "paper_win_bets:XPOOL": {
+  "bets": 281,
+  "races": 162,
+  "roi": 0.7043,
+  "ci95": [
+   0.496,
+   0.915
+  ]
+ }
+}

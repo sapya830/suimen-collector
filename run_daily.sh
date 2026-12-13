@@ -10,8 +10,8 @@ for n in 1 2 3; do
   timeout 120 ./.venv/bin/python3 run_batch.py "$d" K >> daily.log 2>&1
   sleep 5
 done
-# 収集: B/K取込 → API → 締切連動オッズ収集
-./.venv/bin/python3 start.py >> daily.log 2>&1 &
+# 収集: B/K取込 → 締切連動オッズ収集
+NO_API=1 ./.venv/bin/python3 start.py >> daily.log 2>&1 &   # API は run_api.sh が24時間動かす(2026-12-10)
 COL=$!
 
 sleep 45   # B/K取込と scheduler の起動を待つ

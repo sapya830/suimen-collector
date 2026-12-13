@@ -1,0 +1,249 @@
+{
+  "period": "2026-10-01..2026-12-09",
+  "races": 9537,
+  "myomi_grid": [
+    {
+      "n": 9381,
+      "hits": 172,
+      "hit_rate": 0.0183,
+      "roi": 0.6911,
+      "max_dd": 291940,
+      "ev_min": 1.2,
+      "ev_min_prob": 0.03
+    },
+    {
+      "n": 8249,
+      "hits": 273,
+      "hit_rate": 0.0331,
+      "roi": 0.8129,
+      "max_dd": 165260,
+      "ev_min": 1.2,
+      "ev_min_prob": 0.05
+    },
+    {
+      "n": 5516,
+      "hits": 285,
+      "hit_rate": 0.0517,
+      "roi": 0.7791,
+      "max_dd": 124470,
+      "ev_min": 1.2,
+      "ev_min_prob": 0.08
+    },
+    {
+      "n": 2657,
+      "hits": 196,
+      "hit_rate": 0.0738,
+      "roi": 0.704,
+      "max_dd": 81970,
+      "ev_min": 1.2,
+      "ev_min_prob": 0.12
+    },
+    {
+      "n": 8900,
+      "hits": 149,
+      "hit_rate": 0.0167,
+      "roi": 0.6815,
+      "max_dd": 284440,
+      "ev_min": 1.5,
+      "ev_min_prob": 0.03
+    },
+    {
+      "n": 6988,
+      "hits": 210,
+      "hit_rate": 0.0301,
+      "roi": 0.8253,
+      "max_dd": 137170,
+      "ev_min": 1.5,
+      "ev_min_prob": 0.05
+    },
+    {
+      "n": 4123,
+      "hits": 186,
+      "hit_rate": 0.0451,
+      "roi": 0.7882,
+      "max_dd": 89470,
+      "ev_min": 1.5,
+      "ev_min_prob": 0.08
+    },
+    {
+      "n": 1825,
+      "hits": 111,
+      "hit_rate": 0.0608,
+      "roi": 0.6824,
+      "max_dd": 59060,
+      "ev_min": 1.5,
+      "ev_min_prob": 0.12
+    },
+    {
+      "n": 7075,
+      "hits": 103,
+      "hit_rate": 0.0146,
+      "roi": 0.6792,
+      "max_dd": 227410,
+      "ev_min": 2.0,
+      "ev_min_prob": 0.03
+    },
+    {
+      "n": 4643,
+      "hits": 115,
+      "hit_rate": 0.0248,
+      "roi": 0.8081,
+      "max_dd": 95990,
+      "ev_min": 2.0,
+      "ev_min_prob": 0.05
+    },
+    {
+      "n": 2335,
+      "hits": 80,
+      "hit_rate": 0.0343,
+      "roi": 0.7467,
+      "max_dd": 62410,
+      "ev_min": 2.0,
+      "ev_min_prob": 0.08
+    },
+    {
+      "n": 904,
+      "hits": 42,
+      "hit_rate": 0.0465,
+      "roi": 0.6601,
+      "max_dd": 32090,
+      "ev_min": 2.0,
+      "ev_min_prob": 0.12
+    },
+    {
+      "n": 3463,
+      "hits": 32,
+      "hit_rate": 0.0092,
+      "roi": 0.5698,
+      "max_dd": 155090,
+      "ev_min": 3.0,
+      "ev_min_prob": 0.03
+    },
+    {
+      "n": 1763,
+      "hits": 29,
+      "hit_rate": 0.0164,
+      "roi": 0.6881,
+      "max_dd": 54980,
+      "ev_min": 3.0,
+      "ev_min_prob": 0.05
+    },
+    {
+      "n": 735,
+      "hits": 14,
+      "hit_rate": 0.019,
+      "roi": 0.6464,
+      "max_dd": 29780,
+      "ev_min": 3.0,
+      "ev_min_prob": 0.08
+    },
+    {
+      "n": 221,
+      "hits": 4,
+      "hit_rate": 0.0181,
+      "roi": 0.3584,
+      "max_dd": 14180,
+      "ev_min": 3.0,
+      "ev_min_prob": 0.12
+    },
+    {
+      "n": 1632,
+      "hits": 8,
+      "hit_rate": 0.0049,
+      "roi": 0.3575,
+      "max_dd": 104860,
+      "ev_min": 4.0,
+      "ev_min_prob": 0.03
+    },
+    {
+      "n": 694,
+      "hits": 5,
+      "hit_rate": 0.0072,
+      "roi": 0.3494,
+      "max_dd": 50400,
+      "ev_min": 4.0,
+      "ev_min_prob": 0.05
+    },
+    {
+      "n": 261,
+      "hits": 3,
+      "hit_rate": 0.0115,
+      "roi": 0.5736,
+      "max_dd": 18340,
+      "ev_min": 4.0,
+      "ev_min_prob": 0.08
+    },
+    {
+      "n": 72,
+      "hits": 1,
+      "hit_rate": 0.0139,
+      "roi": 0.4528,
+      "max_dd": 4400,
+      "ev_min": 4.0,
+      "ev_min_prob": 0.12
+    }
+  ],
+  "notes": "60秒前オッズで判定、払戻は確定配当",
+  "myomi_current": {
+    "n": 735,
+    "hits": 14,
+    "hit_rate": 0.019,
+    "roi": 0.6464,
+    "max_dd": 29780,
+    "ev_min": 3.0,
+    "ev_min_prob": 0.08
+  },
+  "honmei_current": {
+    "n": 1183,
+    "hits": 72,
+    "hit_rate": 0.0609,
+    "roi": 0.671,
+    "max_dd": 41450
+  },
+  "honmei_grid": [
+    {
+      "n": 2958,
+      "hits": 222,
+      "hit_rate": 0.0751,
+      "roi": 0.7665,
+      "max_dd": 77040,
+      "p1_min": 0.5,
+      "ev_min": 1.2
+    },
+    {
+      "n": 1940,
+      "hits": 157,
+      "hit_rate": 0.0809,
+      "roi": 0.7624,
+      "max_dd": 50290,
+      "p1_min": 0.6,
+      "ev_min": 1.2
+    },
+    {
+      "n": 430,
+      "hits": 27,
+      "hit_rate": 0.0628,
+      "roi": 0.6267,
+      "max_dd": 17300,
+      "p1_min": 0.7,
+      "ev_min": 1.5
+    },
+    {
+      "n": 168,
+      "hits": 4,
+      "hit_rate": 0.0238,
+      "roi": 0.3589,
+      "max_dd": 10770,
+      "p1_min": 0.7,
+      "ev_min": 2.0
+    }
+  ],
+  "arashi": {
+    "n": 1568,
+    "share": 0.1644,
+    "median_pay_flag": 3455,
+    "median_pay_all": 2480,
+    "pay_ge_10000_flag": 0.1869,
+    "pay_ge_10000_all": 0.163
+  }
+}

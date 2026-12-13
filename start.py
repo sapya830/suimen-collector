@@ -52,8 +52,13 @@ def main() -> None:
         subprocess.run([PY, "run_batch.py", date, "K"])
 
     api_cmd = [PY, "-m", "uvicorn", "api.server:app", "--host", "0.0.0.0", "--port", port]
-    print(f"[api] http://localhost:{port}")
-    api = subprocess.Popen(api_cmd)
+    api = None
+    if os.environ.get("NO_API") == "1":
+        # 2026-12-10: 表示用サーバーは run_api.sh が24時間動かす（SuimenApi）。ここでは起動しない
+        print("[api] NO_API=1: API は run_api.sh 側で動かす（起動しない）")
+    else:
+        print(f"[api] http://localhost:{port}")
+        api = subprocess.Popen(api_cmd)
     sched = None
     if os.environ.get("NO_SCHEDULER") != "1":
         print(f"[scheduler] {date} の締切連動収集を開始（オッズ時系列＋直前情報）")
@@ -73,7 +78,7 @@ def main() -> None:
             time.sleep(1)
             if sched is not None and sched.poll() is not None:
                 break
-            if api.poll() is not None:
+            if api is not None and api.poll() is not None:
                 restarts += 1
                 if restarts > 50:
                     print("[api] 再起動が多すぎるため API の自動再起動を止めます", flush=True)

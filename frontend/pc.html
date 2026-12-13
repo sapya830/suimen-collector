@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3d6e">
+<link rel="manifest" href="/pc/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/m/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="水面読み">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<title>水面読み</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#1d2733;--sub:#5f6b7a;--line:#e3e8ef;--navy:#0b3d6e;--accent:#e8f1fb;--warn:#b45309;--good:#047857;--bad:#b91c1c;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif}
+.l1{background:#fff;color:#111}.l2{background:#222;color:#fff}.l3{background:#e53935;color:#fff}.l4{background:#1e63d6;color:#fff}.l5{background:#f5c400;color:#111}.l6{background:#2e9d4a;color:#fff}
+.lane{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:4px;font-weight:700;border:1px solid #c9d1db;font-size:13px}
+header{position:sticky;top:0;z-index:10;background:var(--navy);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.bar{display:flex;align-items:center;gap:12px;padding:8px 16px;flex-wrap:wrap}
+.bar.top{padding:6px 16px;gap:10px;border-bottom:1px solid rgba(255,255,255,.12)}
+.hnav{margin-left:auto;display:flex;gap:6px;align-items:center}
+.hb{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;border-radius:6px;padding:3px 10px;font-size:13px;text-decoration:none;white-space:nowrap;line-height:1.5}
+.hb:hover{background:rgba(255,255,255,.2)}
+.hb.info{border-radius:50%;width:28px;height:28px;padding:0;text-align:center}
+.bar.race{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 16px;padding:8px 16px}
+.rhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bar.race .series{grid-column:1;grid-row:2}
+.bar.race .verdict{grid-column:2;grid-row:1/3;justify-self:end;text-align:right;min-width:0}
+#oddsAt{color:#cbd5e1;font-size:12px}
+.bar h1{font-size:16px;margin:0 8px 0 0;white-space:nowrap}
+.bar input[type=date]{border:0;border-radius:6px;padding:4px 6px;font:inherit}
+.title{font-size:18px;font-weight:700;white-space:nowrap}
+.series{font-size:12px;color:#cbd5e1;line-height:1.3}
+.series b{color:#fff;font-size:13px;background:rgba(255,255,255,.15);border-radius:4px;padding:0 5px;margin-right:4px}
+.cd{font-variant-numeric:tabular-nums;background:rgba(255,255,255,.15);border-radius:6px;padding:2px 10px;white-space:nowrap}
+.cd.near{background:#fbbf24;color:#111}.cd.done{background:rgba(255,255,255,.08);color:#cbd5e1}
+.verdict{flex:1;min-width:240px;font-weight:600}
+.verdict .tag{display:inline-block;border-radius:999px;padding:1px 10px;margin-right:6px;font-size:12px;background:#fff;color:var(--navy)}
+.verdict .tag,.verdict .vline{white-space:nowrap}
+.verdict .tag.hot{background:#fbbf24;color:#111}
+button{font:inherit;cursor:pointer}
+.btn{border:1px solid #c9d1db;background:#fff;border-radius:6px;padding:4px 12px}
+.btn.primary{background:#fff;color:var(--navy);border-color:#fff;font-weight:700}
+.btn.info{background:transparent;color:#fff;border-color:rgba(255,255,255,.5);border-radius:50%;width:28px;height:28px;padding:0;line-height:1}
+.venues{display:flex;gap:6px;overflow-x:auto;padding:6px 16px 8px;background:#0e4a83}
+.venue{flex:0 0 auto;border:0;border-radius:6px;padding:4px 10px;background:rgba(255,255,255,.12);color:#fff;text-align:left;line-height:1.25}
+.venue small{display:block;font-size:11px;color:#cbd5e1}
+.venue.on{background:#fff;color:var(--navy)}.venue.on small{color:var(--sub)}
+.venue.done{opacity:.45}
+.races{display:flex;gap:4px;padding:6px 16px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.races button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:2px 8px;min-width:46px;line-height:1.2}
+.races button small{display:block;font-size:10px;color:var(--sub)}
+.races button.on{background:var(--navy);color:#fff;border-color:var(--navy)}.races button.on small{color:#cbd5e1}
+.races button.fin{color:#9aa5b1}
+.races button .cc{display:inline-block;font-size:10px;font-weight:700;color:#fff;background:#dc2626;border-radius:4px;padding:0 3px;margin-left:3px;vertical-align:middle}
+.venue .cc{color:#fca5a5;font-weight:700}
+td.ccx{background:#fee2e2;color:#b91c1c;font-weight:700}
+.tag.cc{background:#dc2626;color:#fff}
+#ccBanner{display:none;background:#fef2f2;border-bottom:2px solid #dc2626;padding:6px 16px;font-size:13px;color:#7f1d1d;align-items:center;gap:8px;flex-wrap:wrap}
+#ccBanner.show{display:flex}
+#ccBanner button.lk{border:1px solid #fca5a5;background:#fff;border-radius:6px;padding:1px 8px;color:#b91c1c;font-weight:700}
+main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;padding:16px;max-width:1500px;margin:0 auto}
+@media (max-width:1000px){main{grid-template-columns:1fr}}
+main>div{min-width:0}
+br.sm{display:none}
+.card{overflow-x:auto}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:16px}
+.card h2{font-size:14px;margin:0 0 8px;color:var(--navy);display:flex;align-items:center;gap:8px}
+.card h2 .note{font-weight:400;color:var(--sub);font-size:12px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:12px;color:var(--sub);font-weight:600;background:#fafbfc}
+td.l,th.l{text-align:left}
+.best{font-weight:700;color:var(--good)}
+.worst{color:var(--bad)}
+.bar-cell{position:relative}
+.bar-cell i{position:absolute;left:0;top:20%;height:60%;background:#dbeafe;border-radius:3px;z-index:0}
+.bar-cell span{position:relative;z-index:1}
+.muted{color:var(--sub);font-size:12px}
+.warn{color:var(--warn);font-size:12px}
+.pill{display:inline-block;border-radius:999px;padding:0 8px;font-size:12px;background:var(--accent);color:var(--navy)}
+.pill.hit{background:#d1fae5;color:var(--good)}.pill.miss{background:#fee2e2;color:var(--bad)}
+.combo{font-weight:700;letter-spacing:.5px}
+.ev-hi{color:var(--warn);font-weight:700}.ev-lo{color:#9aa5b1}
+.otabs{display:flex;gap:4px;margin-bottom:6px}
+.otabs button{border:1px solid #c9d1db;border-radius:6px;padding:1px 12px;font-weight:700;opacity:.55}
+.otabs button.on{opacity:1}
+.otabs button.on{outline:2px solid var(--navy);outline-offset:1px}
+.ogrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.ogrid div{border:1px solid var(--line);border-radius:6px;padding:3px 6px;display:flex;justify-content:space-between}
+.empty{padding:40px;text-align:center;color:var(--sub)}
+footer{text-align:center;color:var(--sub);font-size:12px;padding:8px 0 24px}
+footer a{color:var(--navy)}
+details summary{cursor:pointer;color:var(--navy);font-size:12px}
+.seg{display:inline-flex;border:1px solid #c9d1db;border-radius:8px;overflow:hidden;margin:2px 0}
+.seg button{border:0;background:#fff;padding:3px 12px;border-right:1px solid #e3e8ef}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--navy);color:#fff}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pick{display:flex;align-items:center;gap:4px;margin:3px 0}
+.pick .lb{width:32px;color:var(--sub);font-size:12px}
+.pick button{width:30px;height:28px;border-radius:6px;border:1px solid #c9d1db;font-weight:700;opacity:.35}
+.pick button.on{opacity:1;outline:2px solid var(--navy);outline-offset:1px}
+input.num{width:80px;padding:3px 6px;border:1px solid #c9d1db;border-radius:6px;font:inherit}
+input.sm{width:52px}
+.btn.sm{padding:1px 8px;font-size:12px}
+.btn.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
+.miss{color:var(--bad)}
+#myBtn{position:relative}
+#myBtn b,#myCount{display:inline-block;min-width:18px;border-radius:9px;background:#fbbf24;color:#111;font-size:11px;margin-left:4px;padding:0 4px}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:#fff;box-shadow:-4px 0 16px rgba(0,0,0,.18);z-index:30;display:none;flex-direction:column}
+#drawer.open{display:flex}
+#drawer .dh{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--navy);color:#fff}
+#drawer .db{overflow:auto;padding:12px 14px;flex:1}
+/* 2026-12-11 的中率で絞る */
+#hrCount{display:inline-block;min-width:18px;border-radius:9px;background:#34d399;color:#06281c;font-size:11px;margin-left:4px;padding:0 4px}
+#hrDrawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:#fff;box-shadow:-4px 0 16px rgba(0,0,0,.18);z-index:31;display:none;flex-direction:column}
+#hrDrawer.open{display:flex}
+#hrDrawer .dh{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--navy);color:#fff}
+#hrDrawer .db{overflow:auto;padding:12px 14px;flex:1}
+#hrDrawer tr.go{cursor:pointer}#hrDrawer tr.go:hover{background:#f0f7ff}
+#hrDrawer tr.fin td{color:#9aa5b1}
+.hrbar{position:relative;min-width:90px}.hrbar i{position:absolute;left:0;top:22%;height:56%;background:#bbf7d0;border-radius:3px}.hrbar span{position:relative;font-weight:700}
+.races button.hr{box-shadow:inset 0 -3px 0 #10b981}
+.races button .hrm{display:inline-block;font-size:10px;font-weight:700;color:#fff;background:#059669;border-radius:4px;padding:0 3px;margin-left:3px;vertical-align:middle}
+.hrsum{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:6px 8px;margin:8px 0;font-size:13px}
+.ms{border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-top:6px}
+.ms .k{display:inline-block;color:var(--sub);font-size:12px;width:40px}
+a.rname{color:var(--navy);text-decoration:underline;text-decoration-color:#c9d1db;text-underline-offset:3px}
+.pv .pvsec{margin:4px 0 8px}.pv .pvsec>b{display:block;color:var(--navy);font-size:12px;margin-bottom:2px}
+.pv ul{margin:0;padding-left:18px}.pv li{margin:1px 0}
+.toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);background:#14202b;color:#fff;padding:8px 14px;border-radius:8px;z-index:40}
+/* スマホ幅（後ろに置いて上書き） */
+@media (max-width:700px){
+  #hrDrawer{width:100%}
+  main{padding:8px;gap:0}
+  .card{padding:10px 8px;margin-bottom:10px}
+  th,td{padding:4px 3px;font-size:12px}
+  .card table{min-width:max-content}
+  .card th,.card td{white-space:nowrap}
+  br.sm{display:inline}
+  .bar{padding:6px 10px;gap:6px}
+  .bar h1 span{display:none}
+  .title{font-size:15px}
+  .bar.top{padding:5px 10px;gap:6px}
+  .bar.top h1{display:none}
+  .hb{padding:3px 8px}.hb .lbl,.hb .lbl2{display:none}
+  .bar.race{grid-template-columns:1fr;padding:6px 10px}
+  .bar.race .verdict{grid-column:1;grid-row:auto;justify-self:start;text-align:left;font-size:12px}
+  #oddsAt{display:none}
+  .venues{padding:4px 10px 6px}
+  .races{padding:4px 8px;gap:3px}
+  .races button{min-width:40px;padding:2px 4px}
+  .ogrid{grid-template-columns:repeat(2,1fr)}
+  .lane{width:20px;height:20px;font-size:12px}
+  #drawer{width:100%}
+  .seg{display:flex;flex-wrap:wrap;width:100%}
+  .seg button{flex:1 1 auto;padding:4px 6px;font-size:12px}
+  .bar input[type=date]{width:128px;font-size:13px;padding:2px 4px}
+  .btn{padding:3px 8px}
+  header{position:static}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar top">
+    <h1>水面読み</h1>
+    <input type="date" id="date">
+    <nav class="hnav">
+      <a class="hb" href="/lab">分析</a>
+      <button class="hb" id="hrBtn" title="AIの上位N点の推定的中率でレースを絞り込む">的中率<span class="lbl2">で絞る</span><b id="hrCount">–</b></button>
+      <button class="hb" id="myBtn"><span class="lbl2">マイ</span>買い目<b id="myCount">0</b></button>
+      <button class="hb" id="reload" title="最新の情報に更新" aria-label="更新">⟳<span class="lbl"> 更新</span></button>
+      <button class="hb info" onclick="showNotice()" title="ご利用にあたって" aria-label="ご利用にあたって">ⓘ</button>
+    </nav>
+  </div>
+  <div class="bar race">
+    <div class="rhead"><span class="title" id="title">レースを選んでください</span><span class="cd" id="cd" style="display:none"></span><span class="muted" id="oddsAt"></span></div>
+    <span class="series" id="series"></span>
+    <span class="verdict" id="verdict"></span>
+  </div>
+  <div class="venues" id="venues"></div>
+<div id="ccBanner"></div>
+</header>
+<div class="races" id="races"></div>
+<main id="main"><div class="empty" style="grid-column:1/-1">上の場を選ぶと、次のレースを開きます。</div></main>
+<script src="/notice.js"></script>
+<aside id="hrDrawer"><div class="dh"><b>的中率で絞る</b><span class="muted" style="color:#cbd5e1" id="hrDate"></span><button class="btn sm" id="hrClose" style="margin-left:auto">閉じる</button></div><div class="db" id="hrBody"></div></aside>
+<aside id="drawer"><div class="dh"><b>マイ買い目</b><span class="muted" style="color:#cbd5e1" id="myDate"></span><button class="btn sm" id="myClose" style="margin-left:auto">閉じる</button></div><div class="db" id="myBody"></div></aside>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pct=(x,d=1)=>x==null?'—':(x*100).toFixed(d)+'%';
+const num=(x,d=2)=>x==null||x===''?'—':Number(x).toFixed(d);
+const lane=n=>`<span class="lane l${n}">${n}</span>`;
+const st={date:null,board:null,jcd:null,raceId:null,race:null,firstLane:1,timer:null};
+async function getJSON(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json();}
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function nowHM(){const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+function isToday(){return st.date===today();}
+
+async function loadBoard(){
+  st.board=await getJSON('/m/board?date='+st.date);
+  renderVenues();
+  if(st.jcd) renderRaces();
+  renderCC();
+  loadHR().then(()=>{ if(st.jcd) renderRaces(); updateHRCount(); if($('#hrDrawer').classList.contains('open')) renderHR(); });
+}
+/* 展示の進入変更を知らせる帯（締切前のレースだけ。閉じたものはこの日の間は再表示しない） */
+const CC_KEY='suimen:pc:ccDismiss';
+st.ccSeen=null;
+function ccText(r){return r.course_change.map(x=>x[0]+'→'+x[1]+'コース').join('・');}
+function renderCC(){
+  if(!isToday()){$('#ccBanner').classList.remove('show');return;}
+  let dis={};try{dis=JSON.parse(localStorage.getItem(CC_KEY)||'{}');}catch(e){}
+  if(dis.date!==st.date) dis={date:st.date,ids:[]};
+  const t=nowHM();
+  const list=(st.board.races||[]).filter(r=>(r.course_change||[]).length&&r.close_at&&r.close_at>=t&&!dis.ids.includes(r.id));
+  const fresh=st.ccSeen?list.filter(r=>!st.ccSeen.has(r.id)):[];
+  st.ccSeen=new Set([...(st.ccSeen||[]),...list.map(r=>r.id)]);
+  if(fresh.length) toast('進入変更：'+fresh.map(r=>r.venue+' '+r.race_no+'R').join('、'));
+  const b=$('#ccBanner');
+  if(!list.length){b.classList.remove('show');b.innerHTML='';return;}
+  b.innerHTML='<b>展示で進入変更</b>'+list.map(r=>`<button class="lk" data-cc="${r.id}">${esc(r.venue)} ${r.race_no}R ${r.close_at}（${ccText(r)}）</button>`).join('')+'<button class="btn sm" id="ccClose" style="margin-left:auto">閉じる</button>';
+  b.classList.add('show');
+}
+$('#ccBanner').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.cc){const r=(st.board.races||[]).find(x=>x.id==t.dataset.cc);if(r){st.jcd=r.jcd;renderVenues();openRace(r.id);}}
+  else if(t.id==='ccClose'){let dis={};try{dis=JSON.parse(localStorage.getItem(CC_KEY)||'{}');}catch(e){}
+    if(dis.date!==st.date) dis={date:st.date,ids:[]};
+    const t2=nowHM();(st.board.races||[]).forEach(r=>{if((r.course_change||[]).length&&r.close_at>=t2&&!dis.ids.includes(r.id))dis.ids.push(r.id);});
+    localStorage.setItem(CC_KEY,JSON.stringify(dis));renderCC();}
+});
+function venueGroups(){
+  const g={};
+  (st.board.races||[]).forEach(r=>{(g[r.jcd]=g[r.jcd]||{jcd:r.jcd,venue:r.venue,races:[]}).races.push(r);});
+  const vs=Object.values(g);
+  return vs.sort((a,b)=>{const na=nextRace(a),nb=nextRace(b);
+    if(na&&nb) return na.close_at.localeCompare(nb.close_at)||a.jcd-b.jcd;
+    if(na) return -1; if(nb) return 1; return a.jcd-b.jcd;});
+}
+function nextRace(v){const t=nowHM();return isToday()?(v.races.find(r=>r.close_at&&r.close_at>=t)||null):v.races[0];}
+function renderVenues(){
+  const vs=venueGroups();
+  $('#venues').innerHTML=vs.map(v=>{const n=nextRace(v);return `<button class="venue ${v.jcd==st.jcd?'on':''} ${n?'':'done'}" data-j="${v.jcd}">${esc(v.venue)}<small>${n?n.race_no+'R '+n.close_at+((n.course_change||[]).length?' <span class="cc">進入変更</span>':''):'終了'}</small></button>`;}).join('')||'<span class="muted" style="color:#cbd5e1">この日の開催はありません</span>';
+  document.querySelectorAll('.venue').forEach(b=>b.onclick=()=>{st.jcd=+b.dataset.j;const v=venueGroups().find(x=>x.jcd==st.jcd);const n=nextRace(v)||v.races[v.races.length-1];renderVenues();openRace(n.id);});
+}
+function renderRaces(){
+  const v=venueGroups().find(x=>x.jcd==st.jcd); if(!v){$('#races').innerHTML='';return;}
+  const t=nowHM();
+  const hm=hrMap();
+  $('#races').innerHTML=v.races.map(r=>{const fin=isToday()?(r.close_at<t):true;const cc=(r.course_change||[]).length;const hv=hrOf(hm[r.id]),hp=hv!=null&&hv>=hrc.min/100;
+    const tt=[cc?'展示で進入変更あり':'',hv!=null?`AI上位${hrc.n}点の推定的中率 ${pct(hv,0)}`:''].filter(Boolean).join(' ／ ');
+    return `<button data-id="${r.id}" class="${r.id==st.raceId?'on':''} ${fin?'fin':''} ${hp?'hr':''}" title="${tt}">${r.race_no}R${cc?'<span class="cc">進</span>':''}${hp?'<span class="hrm">的</span>':''}<small>${r.close_at||''}</small></button>`;}).join('');
+  document.querySelectorAll('#races button').forEach(b=>b.onclick=()=>openRace(+b.dataset.id));
+}
+
+async function openRace(id){
+  if(st.raceId!==id) st.pick={1:[],2:[],3:[]};
+  st.raceId=id; renderRaces();
+  $('#main').innerHTML='<div class="empty" style="grid-column:1/-1">読み込み中…</div>';
+  await refreshRace();
+}
+async function refreshRace(){
+  if(!st.raceId) return;
+  try{ st.race=await getJSON('/m/race/'+st.raceId+'?top=120'); }catch(e){ $('#main').innerHTML='<div class="empty" style="grid-column:1/-1">取得できませんでした（'+esc(e.message)+'）</div>'; return; }
+  const d=st.race; st.jcd=d.race.jcd;
+  if(!st.firstLane) st.firstLane=1;
+  renderHeader(d); renderMain(d);
+}
+
+// 3連単オッズから市場の1着確率（投票率）を逆算
+function marketWin(odds){
+  const q=[0,0,0,0,0,0,0]; let s=0;
+  for(const [c,o] of Object.entries(odds||{})){ if(!o) continue; const v=1/o; q[+c[0]]+=v; s+=v; }
+  return s? q.map(x=>x/s):null;
+}
+function analyze(d){
+  const boats=((d.ai||{}).boats||[]).slice().sort((a,b)=>a.lane-b.lane);
+  const m=marketWin(d.odds_3t);
+  const rows=boats.map(b=>{const mk=m?m[b.lane]:null;const ratio=mk?b.win_prob/mk:null;return {...b,mk,ratio,ev:ratio!=null?ratio*0.75:null};});
+  return {rows,hasOdds:!!m};
+}
+function renderHeader(d){
+  const r=d.race; $('#title').textContent=`${r.venue} ${r.race_no}R`+(r.grade_class?'　'+r.grade_class:'');
+  startCountdown(r.close_at); renderSeries(r);
+  const a=analyze(d); const tags=[];
+  const ccs=(d.entries||[]).filter(e=>e.ex_course!=null&&e.ex_course!=e.lane);
+  if(ccs.length) tags.push('<span class="tag cc">進入変更 '+ccs.sort((a,b)=>a.ex_course-b.ex_course).map(e=>e.lane+'号艇→'+e.ex_course+'コース').join('、')+'</span>');
+  ((d.signals||{}).signals||[]).forEach(s=>tags.push(`<span class="tag">${esc(s.type)}${s.combo?' '+esc(s.combo):''}</span>`));
+  let line='';
+  if(d.result&&d.result.length>=3){ const p=(d.payout||[]).find(x=>x.bet_type==='3t'); line=`結果 ${d.result.slice(0,3).map(x=>x.lane).join('-')}`+(p?`　3連単 ${p.amount.toLocaleString()}円`:''); }
+  else if(a.hasOdds&&a.rows.length){ const top=a.rows.reduce((x,y)=>(y.ratio>x.ratio?y:x)); line=top.ratio>=1.33?`AIと市場の見立てが割れている艇：${top.lane}号艇（AI ${pct(top.win_prob)} ／ 市場 ${pct(top.mk)}）`:'AIと市場はほぼ同じ見立て（数字上の優位性なし）'; }
+  else line=a.rows.length?'オッズ未取得':'AI予測なし';
+  $('#verdict').innerHTML=tags.join('')+(line?'<span class="vline">'+esc(line)+'</span>':'');
+  msaiTag(r.id);
+  $('#oddsAt').textContent=d.odds_at?'オッズ '+new Date(d.odds_at).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})+' 時点':'';
+}
+st.series={};
+async function renderSeries(r){
+  const key=r.jcd+':'+r.race_date, el=$('#series');
+  const show=x=>{ if(!x||x.error||!x.day){el.textContent='';return;}
+    const md=d=>+d.slice(5,7)+'/'+ +d.slice(8,10), left=x.total-x.day;
+    el.innerHTML='<b>'+(x.day===x.total?'最終日':x.day+'日目')+' ／ 全'+x.total+'日</b>'+(left?'あと'+left+'日':'今日で終わり')+'（'+md(x.start)+'〜'+md(x.end)+'）'+(x.title?'　'+esc(x.title):''); };
+  if(st.series[key]){show(st.series[key]);return;}
+  el.textContent='';
+  try{const x=await getJSON('/m/series?jcd='+r.jcd+'&date='+r.race_date); if(!x.error) st.series[key]=x; if(st.race&&st.race.race.jcd===r.jcd) show(x);}catch(e){}
+}
+function startCountdown(closeAt){
+  const el=$('#cd'); clearInterval(st.timer);
+  if(!closeAt||!isToday()){el.style.display='none';return;}
+  const [h,m]=closeAt.split(':').map(Number); const t=new Date(); t.setHours(h,m,0,0); el.style.display='';
+  const tick=()=>{const s=Math.floor((t-new Date())/1000); if(s<=0){el.textContent='締切済み';el.className='cd done';return;} el.textContent='締切まで '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); el.className='cd'+(s<=180?' near':'');};
+  tick(); st.timer=setInterval(tick,1000);
+}
+
+function renderMain(d){
+  const a=analyze(d);
+  const ex=d.entries.map(e=>e.exhibition).filter(x=>x!=null).sort((x,y)=>x-y);
+  const exRank=v=>v==null?null:ex.indexOf(v)+1;
+  const col=(k,hi)=>{const v=d.entries.map(e=>e[k]).filter(x=>x!=null);return {max:Math.max(...v),min:Math.min(...v)};};
+  const nw=col('nat_win'),lw=col('loc_win'),mt=col('motor_top2');
+  const cls=(v,c,lowBest)=>v==null||c.max===c.min?'':(v===(lowBest?c.min:c.max)?'best':'');
+  const left=`
+  <section class="card pv" id="pvCard">${pvHTML(d)}</section>
+  <section class="card"><h2>出走表 <span class="note">${d.stage==='post'?'展示あり（展示後の予測）':'展示前'}</span></h2>
+  <table><thead><tr><th class="l">枠</th><th class="l">選手</th><th class="l hide-sm">級</th><th>全国<br class="sm">勝率</th><th class="hide-sm">当地勝率</th><th>モーター<br class="sm">2連</th><th>展示T</th><th class="hide-sm">展示順</th><th>展示<br class="sm">ST</th><th>進入</th></tr></thead><tbody>
+  ${d.entries.map(e=>{const rk=exRank(e.exhibition);return `<tr><td class="l">${lane(e.lane)}</td><td class="l">${e.reg_no?`<a class="rname" href="/lab#tab=racer&reg=${e.reg_no}&rj=${d.race&&d.race.jcd?d.race.jcd:''}" title="分析ページでこの選手の成績を見る">${esc(e.name)}</a>`:esc(e.name)}</td><td class="l hide-sm">${esc(e.grade||'')}</td>
+    <td class="${cls(e.nat_win,nw)}">${num(e.nat_win)}</td><td class="hide-sm ${cls(e.loc_win,lw)}">${num(e.loc_win)}</td><td class="${cls(e.motor_top2,mt)}">${num(e.motor_top2,1)}</td>
+    <td class="${rk===1?'best':''}">${num(e.exhibition)}</td><td class="hide-sm">${rk||'—'}</td><td>${esc(e.ex_st||'—')}</td><td class="${e.ex_course!=null&&e.ex_course!=e.lane?'ccx':''}">${e.ex_course||'—'}</td></tr>`;}).join('')}
+  </tbody></table>
+  <div class="muted" style="margin-top:6px">緑字＝その列で一番良い値。進入は展示での進入コース（赤＝枠番と違うコース）。</div></section>
+  ${renderOdds(d)}`;
+  const right=`
+  <section class="card"><h2>AI評価 <span class="note">AIの1着確率と、3連単オッズから逆算した市場の見立て</span></h2>
+  ${a.rows.length?`<table><thead><tr><th class="l">枠</th><th>AI 1着</th><th>市場 1着</th><th>妙味比</th><th>AI 2着内</th><th class="hide-sm">AI 3着内</th></tr></thead><tbody>
+  ${a.rows.map(b=>`<tr><td class="l">${lane(b.lane)}</td><td class="bar-cell"><i style="width:${(b.win_prob*100).toFixed(0)}%"></i><span>${pct(b.win_prob)}</span></td><td>${pct(b.mk)}</td>
+    <td class="${b.ratio>=1.33?'ev-hi':(b.ratio!=null&&b.ratio<0.8?'ev-lo':'')}">${b.ratio==null?'—':b.ratio.toFixed(2)}</td><td>${pct(b.top2_prob,0)}</td><td class="hide-sm">${pct(b.top3_prob,0)}</td></tr>`).join('')}
+  </tbody></table>
+  <div class="muted" style="margin-top:6px">妙味比＝AI÷市場。橙＝1.33以上（AIと市場の見立てが割れている艇）。</div>`
+  :`<div class="muted">${esc(d.ai_error||'AI予測がありません')}</div>`}
+  </section>
+  ${renderSecond(d)}
+  ${renderCands(d)}
+  ${renderBuy(d)}`;
+  $('#main').innerHTML=`<div>${left}</div><div>${right}</div>`;
+  loadPreview(d); loadSecond(d);
+  document.querySelectorAll('.otabs button').forEach(b=>b.onclick=()=>{st.firstLane=+b.dataset.l;renderMain(st.race);});
+}
+/* ===== 見どころ（ルール型の解説。生成AIは使わない） ===== */
+st.pv={};
+function pvHTML(d){
+  const id=d.race.id, p=st.pv[id];
+  const ai=((d.ai||{}).boats||[]).slice().sort((a,b)=>b.win_prob-a.win_prob);
+  const aiLine=ai.length?`AIの1着確率は ${ai.slice(0,3).map(b=>b.lane+'号艇 '+pct(b.win_prob)).join('、')}。`:'';
+  const head='<h2>レースの見どころ <span class="note">データからの自動解説</span></h2>';
+  if(!p) return head+'<div class="muted">解説を作成中…</div>';
+  if(p.error) return head+'<div class="muted">解説を作れませんでした（'+esc(p.error)+'）</div>';
+  const lev=p.in_score==null?'':p.in_score>=0.6?'<span class="pill hit">イン有力</span>':p.in_score>=0.45?'<span class="pill">イン中心・波乱も</span>':'<span class="pill miss">波乱含み</span>';
+  return head+`<div class="pvsec"><b>解説</b><div>${p.summary.map(esc).join(' ')}</div></div>
+   <div class="pvsec"><b>ポイント</b><ul>${p.points.map(x=>'<li>'+esc(x)+'</li>').join('')||'<li class="muted">特記事項なし</li>'}</ul></div>
+   <div class="pvsec"><b>展開予想 ${lev}</b><div>${p.scenario.map(esc).join(' ')} ${esc(aiLine)}</div></div>
+   <div class="muted">場は直近1年、選手は直近2年の実績。</div>`;
+}
+async function loadPreview(d){
+  const id=d.race.id, p=st.pv[id];
+  if(p&&Date.now()-p._t<120000) return;
+  try{const x=await getJSON('/lab/api/preview/'+id); x._t=Date.now(); st.pv[id]=x;}
+  catch(e){ st.pv[id]={error:e.message,_t:Date.now()}; }
+  if(st.race&&st.race.race.id===id){const el=$('#pvCard'); if(el) el.innerHTML=pvHTML(st.race);}
+}
+/* ===== 1着を決めたときの2着候補（AI・市場・この場の実績） 2026-12-11 ===== */
+st.second={};
+function renderSecond(d){
+  const cs=d.candidates||[]; if(cs.length<60) return '';
+  const L=st.firstLane||1, pm={}, om=d.odds_3t||{};
+  cs.forEach(c=>pm[c.combo]=c.prob);
+  const crs={}; (d.entries||[]).forEach(e=>crs[e.lane]=e.ex_course||e.lane);
+  const p1=cs.filter(c=>c.combo[0]==L).reduce((a,c)=>a+c.prob,0);
+  const inv=Object.entries(om).reduce((a,[c,v])=>v>0?a+1/v:a,0), mk1=Object.entries(om).filter(([c,v])=>c[0]==L&&v>0).reduce((a,[c,v])=>a+1/v,0);
+  const hist=st.second[d.race.jcd], hc=hist&&hist.venue[crs[L]], ha=hist&&hist.all[crs[L]];
+  const rows=[1,2,3,4,5,6].filter(j=>j!==L).map(j=>{
+    const ai=cs.filter(c=>c.combo[0]==L&&c.combo[2]==j).reduce((a,c)=>a+c.prob,0)/(p1||1);
+    const mk=mk1?Object.entries(om).filter(([c,v])=>c[0]==L&&c[2]==j&&v>0).reduce((a,[c,v])=>a+1/v,0)/mk1:null;
+    const thirds=[1,2,3,4,5,6].filter(k=>k!==L&&k!==j).map(k=>({k,p:pm[L+'-'+j+'-'+k]||0})).sort((a,b)=>b.p-a.p);
+    const hv=hc&&hc.n>=30?hc.rate[crs[j]]||0:null;
+    return {j,ai,mk,thirds,hv};
+  }).sort((a,b)=>b.ai-a.ai);
+  const mx=Math.max(...rows.map(r=>r.ai),0.01);
+  return `<section class="card" id="secCard"><h2>2着候補 <span class="note">1着を決めたとき、2着に来そうな艇</span></h2>
+  <div class="otabs">${[1,2,3,4,5,6].map(n=>`<button data-l="${n}" class="l${n} ${n==L?'on':''}">${n}</button>`).join('')}</div>
+  <div class="muted" style="margin:4px 0 6px">${L}号艇が1着になる確率：AI ${pct(p1)}${mk1&&inv?' ／ 市場 '+pct(mk1/inv):''}</div>
+  <table><thead><tr><th class="l">2着</th><th>AI</th><th class="hide-sm">市場</th><th>この場の実績</th><th class="l">3着の本線（AI）</th></tr></thead><tbody>
+  ${rows.map((r,i)=>`<tr><td class="l">${lane(r.j)}${crs[r.j]!=r.j?`<span class="muted">（${crs[r.j]}コース）</span>`:''}</td><td class="bar-cell"><i style="width:${(r.ai/mx*100).toFixed(0)}%"></i><span class="${i===0?'best':''}">${pct(r.ai,0)}</span></td><td class="hide-sm">${r.mk!=null?pct(r.mk,0):'—'}</td><td>${r.hv!=null?pct(r.hv,0):'—'}</td><td class="l">${r.thirds.slice(0,2).map(t=>`${lane(t.k)}<span class="muted">${pct(t.p/(r.ai*p1||1),0)}</span>`).join(' ')}</td></tr>`).join('')}
+  </tbody></table>
+  <div class="muted" style="margin-top:6px">AI・市場＝${L}号艇が1着だったとしたときの2着の割合（AIの3連単確率と、3連単オッズから計算）。この場の実績＝直近1年でこの場の${crs[L]}コースが1着だったレースで、その艇のコースが2着だった割合${hc?'（'+hc.n.toLocaleString()+'R）':''}${ha?'。全国では'+[...Object.entries(ha.rate)].sort((a,b)=>b[1]-a[1]).slice(0,2).map(([c,v])=>c+'コース'+pct(v,0)).join('・')+'が多い':''}。3着の数字は1・2着を決めたときの3着の割合。</div></section>`;
+}
+async function loadSecond(d){
+  const j=d.race.jcd; if(st.second[j]!==undefined) return;
+  st.second[j]=null;
+  try{ st.second[j]=await getJSON('/lab/api/second?jcd='+j); }catch(e){ delete st.second[j]; return; }
+  if(st.race&&st.race.race.jcd===j) renderMain(st.race);
+}
+const pc=x=>x.p_cal!=null?x.p_cal:x.prob;  // 推定的中率（較正済み）。無ければAI確率
+function renderCands(d){
+  const c=(d.candidates||[]).slice(0,10); if(!c.length) return '';
+  let cum=0; const all=(d.candidates||[]), nN=Math.min(hrc.n,all.length), hN=all.slice(0,nN).reduce((a,x)=>a+pc(x),0);
+  return `<section class="card"><h2>3連単 AIの上位10点 <span class="note">AIの評価順。上位${nN}点で推定的中率 <b style="color:var(--good)">${pct(hN,0)}</b></span></h2>
+  <table><thead><tr><th class="l">組番</th><th>的中率</th><th>累計</th><th class="hide-sm">AI確率</th><th>オッズ</th><th>AI期待値</th><th></th></tr></thead><tbody>
+  ${c.map(x=>{cum+=pc(x);return `<tr><td class="l combo">${esc(x.combo)}</td><td>${pct(pc(x))}</td><td class="best">${pct(cum,0)}</td><td class="muted hide-sm">${pct(x.prob)}</td><td>${x.odds??'—'}</td><td class="${x.ev>=1.2?'ev-hi':(x.ev!=null&&x.ev<0.8?'ev-lo':'')}">${num(x.ev)}</td><td><button class="btn sm" data-add="${x.combo}" title="マイ買い目に追加">＋</button></td></tr>`;}).join('')}
+  </tbody></table>
+  <details style="margin-top:6px"><summary>的中率とAI確率の違い</summary><div class="muted">AI確率はモデルの生の値で、上位の目ほど高く出すぎます（検証期間で上位6点の合計 予測46%→実際35%）。的中率は過去の結果で補正した「実際に当たる確率」の推定です（2026年10月で補正、11〜12月で検証して差はおおむね±3ポイント）。累計＝上から順に全部買ったときの的中率。</div></details>
+  <details style="margin-top:6px"><summary>AI期待値の見方</summary><div class="muted">AIの確率×オッズ。高い目は「AIと市場の意見が割れている目」で、勝てる目という意味ではありません。</div></details></section>`;
+}
+function renderOdds(d){
+  const o=d.odds_3t||{}; if(!Object.keys(o).length) return `<section class="card"><h2>3連単オッズ</h2><div class="muted">まだオッズがありません（締切30分前から取得）</div></section>`;
+  const L=st.firstLane||1;
+  const list=Object.entries(o).filter(([c])=>c[0]==String(L)).sort((a,b)=>a[1]-b[1]);
+  return `<section class="card"><h2>3連単オッズ <span class="note">1着艇を選ぶと20通りを人気順に表示</span></h2>
+  <div class="otabs">${[1,2,3,4,5,6].map(n=>`<button data-l="${n}" class="l${n} ${n==L?'on':''}">${n}</button>`).join('')}</div>
+  <div class="ogrid">${list.map(([c,v])=>`<div><span class="combo">${c}</span><span>${v}</span></div>`).join('')}</div></section>`;
+}
+
+/* ===== 買い目づくり（/m と同じ設定・保存先を共有） ===== */
+const LS_KEY='suimen:m:tickets', CFG_KEY='suimen:m:cfg';
+const cfg=Object.assign({cov:40,maxn:6,evThr:1.2,evMinP:2,evMaxOdds:30,budget:1000,method:'payout',bsrc:'rec'},(()=>{try{return JSON.parse(localStorage.getItem(CFG_KEY)||'{}');}catch(e){return {};}})());
+const saveCfg=()=>localStorage.setItem(CFG_KEY,JSON.stringify(cfg));
+st.pick={1:[],2:[],3:[]};
+const cmp=(a,b)=>a<b?-1:a>b?1:0;
+function recList(){const cs=(st.race&&st.race.candidates)||[],out=[];let cum=0;for(const c of cs){if(out.length>=cfg.maxn||cum>=cfg.cov/100)break;out.push(c);cum+=pc(c);}return out;}
+function evList(){return ((st.race&&st.race.candidates)||[]).filter(c=>c.odds&&c.prob>=cfg.evMinP/100&&c.odds<cfg.evMaxOdds&&c.ev>=cfg.evThr).sort((a,b)=>b.ev-a.ev);}
+function formation(p){const out=[];p[1].forEach(a=>p[2].forEach(b=>{if(b===a)return;p[3].forEach(c=>{if(c===a||c===b)return;out.push(a+'-'+b+'-'+c);});}));return out.sort();}
+function srcList(){const d=st.race,pm={};d.candidates.forEach(c=>pm[c.combo]=c);
+  if(cfg.bsrc==='mine') return formation(st.pick).map(c=>pm[c]||{combo:c,prob:null,odds:d.odds_3t[c]||null});
+  return recList();}
+function allocate(list,budget,method){
+  budget=Math.floor((+budget||0)/100)*100;
+  const items=list.filter(c=>method==='payout'?!!c.odds:true),skipped=list.length-items.length;
+  if(!items.length) return {rows:[],total:0,skipped};
+  const units=budget/100;
+  if(units<items.length) return {error:'予算が足りません（'+items.length+'点なら最低'+(items.length*100).toLocaleString()+'円）',rows:[]};
+  const w=items.map(c=>method==='payout'?1/c.odds:method==='prob'?(c.prob||0):1);
+  const ws=w.reduce((a,b)=>a+b,0)||1;
+  const u=items.map((_,i)=>Math.max(1,Math.floor(units*w[i]/ws)));
+  let left=units-u.reduce((a,b)=>a+b,0);
+  while(left>0){let k=0,best=Infinity;items.forEach((c,i)=>{const v=method==='payout'?u[i]*c.odds:u[i]/(w[i]||1e-9);if(v<best){best=v;k=i;}});u[k]++;left--;}
+  while(left<0){let j=-1,mx=-Infinity;u.forEach((x,i)=>{if(x>1&&x/(w[i]||1e-9)>mx){mx=x/(w[i]||1e-9);j=i;}});if(j<0)break;u[j]--;left++;}
+  const rows=items.map((c,i)=>({combo:c.combo,odds:c.odds,prob:c.prob!=null?pc(c):null,amt:u[i]*100})).sort((a,b)=>cmp(a.combo,b.combo));
+  return {rows,total:rows.reduce((a,b)=>a+b.amt,0),skipped};
+}
+function synth(list){let s=0,n=0;list.forEach(c=>{if(c.odds){s+=1/c.odds;n++;}});return n?1/s:null;}
+function renderBuy(d){
+  if(!(d.candidates||[]).length) return '';
+  const mine=formation(st.pick), list=srcList(), al=allocate(list,cfg.budget,cfg.method);
+  const cnt={rec:recList().length,ev:evList().length,mine:mine.length};
+  let h=`<section class="card" id="buyCard"><h2>買い目をつくる</h2>
+  <div class="row"><span class="seg" data-seg="bsrc">${[['rec','おすすめ'],['mine','自分で選ぶ']].map(x=>`<button data-v="${x[0]}" class="${(cfg.bsrc==='mine'?'mine':'rec')===x[0]?'on':''}">${x[1]}（${cnt[x[0]]}点）</button>`).join('')}</span></div>`;
+  if(cfg.bsrc!=='mine') h+=`<div class="row muted" style="margin:6px 0">AIの上位から、推定的中率の合計<input class="num sm cfg" data-k="cov" type="number" value="${cfg.cov}">%まで・最大<input class="num sm cfg" data-k="maxn" type="number" value="${cfg.maxn}">点</div>`;
+  if(cfg.bsrc==='mine'){ h+='<div style="margin:6px 0">'+[1,2,3].map(k=>`<div class="pick"><span class="lb">${k}着</span>${[1,2,3,4,5,6].map(i=>`<button class="l${i} ${st.pick[k].includes(i)?'on':''}" data-p="${k}" data-l="${i}">${i}</button>`).join('')}</div>`).join('')+`<div class="row"><span class="muted">${mine.length}点（フォーメーション）</span><button class="btn sm" id="pickClear">クリア</button><button class="btn sm" id="pickSave" ${mine.length?'':'disabled'}>この形のまま保存（各100円）</button></div></div>`; }
+  const so=synth(list), ps=list.reduce((a,c)=>a+(c.prob!=null?pc(c):0),0);
+  h+=`<div class="row" style="margin:8px 0 4px"><span>予算</span><input class="num" id="cfgBudget" type="number" step="100" min="100" value="${cfg.budget}">円
+    <span class="seg" data-seg="method">${[['payout','払戻均等'],['equal','均等'],['prob','確率比例']].map(x=>`<button data-v="${x[0]}" class="${cfg.method===x[0]?'on':''}">${x[1]}</button>`).join('')}</span></div>`;
+  if(al.error) h+=`<div class="miss">${esc(al.error)}</div>`;
+  else if(al.rows.length){
+    h+=`<table><thead><tr><th class="l">組番</th><th>的中率</th><th>オッズ</th><th>金額</th><th>的中時</th></tr></thead><tbody>${al.rows.map(x=>{const pay=x.odds?Math.floor(x.amt*x.odds/10)*10:null;return `<tr><td class="l combo">${x.combo}</td><td>${pct(x.prob)}</td><td>${x.odds??'—'}</td><td>${x.amt.toLocaleString()}円</td><td class="${pay!=null&&pay<al.total?'miss':''}">${pay!=null?pay.toLocaleString()+'円':'—'}</td></tr>`;}).join('')}</tbody></table>
+    <div class="row" style="margin-top:6px"><span class="muted">合計 ${al.total.toLocaleString()}円 / ${al.rows.length}点 / 推定的中率 ${pct(ps)} / 合成オッズ ${so?so.toFixed(2)+'倍':'—'}${al.skipped?'（オッズ未取得'+al.skipped+'点は除外）':''}</span>
+    ${al.rows.some(x=>x.odds&&x.amt*x.odds<al.total)?'<span class="miss" style="font-size:12px">赤＝当たっても予算割れ（トリガミ）</span>':''}
+    <button class="btn pri sm" id="budgetSave" style="margin-left:auto">この配分をマイ買い目に保存</button></div>`;
+  } else h+='<div class="muted">対象の買い目がありません。</div>';
+  h+='<div class="muted" style="margin-top:4px">払戻均等＝どれが当たっても払戻がほぼ同じになる配分。</div></section>';
+  return h;
+}
+function loadTickets(){try{return JSON.parse(localStorage.getItem(LS_KEY)||'[]');}catch(e){return [];}}
+function storeTickets(t){localStorage.setItem(LS_KEY,JSON.stringify(t));updateMyCount();}
+function toast(m){const b=document.createElement('div');b.className='toast';b.textContent=m;document.body.appendChild(b);setTimeout(()=>b.remove(),1600);}
+function saveTicket(src,combos,form,amounts){
+  if(!combos.length) return; const r=st.race.race, ts=loadTickets();
+  ts.push({id:Date.now()+''+Math.random().toString(36).slice(2,6),date:r.race_date,race_id:r.id,venue:r.venue,jcd:r.jcd,race_no:r.race_no,close_at:r.close_at,src,combos,form,unit:100,amounts:amounts||null});
+  storeTickets(ts); toast('マイ買い目に保存しました（'+combos.length+'点'+(amounts?' / '+Object.values(amounts).reduce((a,b)=>a+b,0).toLocaleString()+'円':'')+'）');
+  if($('#drawer').classList.contains('open')) renderMy();
+}
+function updateMyCount(){const n=loadTickets().filter(t=>t.date===st.date).length;$('#myCount').textContent=n;}
+function renderMy(){
+  const ts=loadTickets().filter(t=>t.date===st.date); $('#myDate').textContent=st.date;
+  let h='<div class="muted">マークシートに書く順（締切順）に並べています。</div>';
+  if(!ts.length){$('#myBody').innerHTML=h+'<div class="empty">この日の保存はありません。</div>';return;}
+  const by={};ts.forEach(t=>{(by[t.race_id]=by[t.race_id]||{race:t,list:[]}).list.push(t);});
+  const groups=Object.values(by).sort((a,b)=>cmp(a.race.close_at||'',b.race.close_at||'')||a.race.jcd-b.race.jcd||a.race.race_no-b.race.race_no);
+  const res={};(st.board&&st.board.races||[]).forEach(r=>res[r.id]=r);
+  let total=0,yen=0,body='',pl={done:0,ret:0,pend:0,hits:0,races:0};
+  const settle=(rr,combos,amtOf)=>{let spend=0,ret=0;combos.forEach(c=>{const a=amtOf(c);spend+=a;if(rr&&rr.result_3t===c&&rr.payout_3t){ret+=Math.floor(a/100)*rr.payout_3t;pl.hits++;}});if(rr&&rr.result_3t){pl.done+=spend;pl.ret+=ret;}else pl.pend+=spend;return ret;};
+  groups.forEach(g=>{const r=g.race,rr=res[r.race_id];
+    body+=`<div class="card" style="margin:8px 0;padding:8px 10px"><div class="row"><b style="font-size:16px">${esc(r.close_at||'')}</b><b>${esc(r.venue)} ${r.race_no}R</b>${rr&&rr.result_3t?'<span class="pill">結果 '+esc(rr.result_3t)+(rr.payout_3t?' '+Number(rr.payout_3t).toLocaleString()+'円':'')+'</span>':''}<button class="btn sm" data-open="${r.race_id}" style="margin-left:auto">開く</button></div>`;
+    const normal=[];
+    g.list.forEach(t=>{ if(t.form&&t.combos.length>1){ const hit=rr&&rr.result_3t&&t.combos.includes(rr.result_3t);
+        body+=`<div class="ms"><div><span class="k">式別</span>3連単　<span class="k">方式</span>フォーメーション</div>${[1,2,3].map(k=>`<div><span class="k">${k}着</span>${t.form[k].map(lane).join(' ')}</div>`).join('')}<div class="row"><span class="k">金額</span>各100円 × ${t.combos.length}点 = ${(t.combos.length*100).toLocaleString()}円 ${hit?'<span class="pill hit">的中</span>':''}<button class="btn sm" data-del="${t.id}" style="margin-left:auto">削除</button></div></div>`;
+        total+=t.combos.length; yen+=t.combos.length*100; settle(rr,t.combos,()=>100);
+      } else t.combos.forEach(c=>normal.push({c,amt:(t.amounts&&t.amounts[c])||100})); });
+    if(normal.length){ const mg={}; normal.forEach(n=>{mg[n.c]?mg[n.c].amt+=n.amt:mg[n.c]={c:n.c,amt:n.amt};});
+      const arr=Object.values(mg).sort((a,b)=>cmp(a.c,b.c));
+      body+=`<div class="ms"><div><span class="k">式別</span>3連単　<span class="k">方式</span>通常（1点ずつ）</div>${arr.map((n,i)=>{const hit=rr&&rr.result_3t===n.c;return `<div class="row" style="margin:2px 0"><span class="k">${i+1}.</span>${n.c.split('-').map(lane).join(' ')}<span>${n.amt.toLocaleString()}円</span>${hit?'<span class="pill hit">的中</span>':''}<button class="btn sm" data-delc="${n.c}" data-rid="${r.race_id}" style="margin-left:auto">削除</button></div>`;}).join('')}</div>`;
+      arr.forEach(n=>yen+=n.amt); total+=arr.length; settle(rr,arr.map(n=>n.c),c=>mg[c].amt); }
+    body+='</div>'; });
+  const bal=pl.ret-pl.done, roi=pl.done?Math.round(pl.ret/pl.done*100):null;
+  const plHTML=`<div class="card" style="margin:8px 0;padding:8px 10px;background:#f8fafc"><div class="row" style="gap:14px"><span>購入 <b>${pl.done.toLocaleString()}円</b></span><span>払戻 <b>${pl.ret.toLocaleString()}円</b></span><span>収支 <b style="font-size:17px;color:${bal>0?'var(--good)':bal<0?'var(--bad)':'inherit'}">${bal>0?'+':''}${bal.toLocaleString()}円</b></span><span class="muted">回収率 ${roi!=null?roi+'%':'—'}・的中 ${pl.hits}点</span></div>${pl.pend?`<div class="muted" style="margin-top:2px">結果待ち ${pl.pend.toLocaleString()}円は含めていません。</div>`:''}<div class="muted">保存した買い目をすべて買った場合の計算です。</div></div>`;
+  $('#myBody').innerHTML=h+plHTML+`<div class="row" style="margin:8px 0"><b>合計 ${total}点 / ${yen.toLocaleString()}円</b><button class="btn sm" id="myClear" style="margin-left:auto">この日を全消去</button></div>`+body;
+}
+/* ===== AI万舟率（/m/manshu_ai、表示専用） ===== */
+st.msai={};
+const msaiPct=v=>v!=null?(v*100).toFixed(0)+'%':'—';
+async function msaiTag(id){
+  try{
+    let x=st.msai[id];
+    if(!x||Date.now()-x._t>60000){ const d=await getJSON('/m/manshu_ai?race_id='+id); x=(d.rows||[])[0]||{}; x.base=d.base; x._t=Date.now(); st.msai[id]=x; }
+    if(st.raceId!==id||x.p==null) return;
+    const hot=x.base&&x.p>=x.base*1.3, cold=x.base&&x.p<=x.base*0.7;
+    const el=document.createElement('span'); el.className='tag'+(hot?' hot':''); el.title='3連単1万円以上になる確率（AI予測、'+(x.stage==='post'?'展示込み':'出走表のみ')+'）。全体平均 '+msaiPct(x.base);
+    el.textContent='AI万舟率 '+msaiPct(x.p)+(hot?' 荒れ気味':cold?' 堅め':'');
+    const v=$('#verdict'); v.querySelectorAll('.tag.msai').forEach(e=>e.remove()); el.classList.add('msai'); v.prepend(el);
+  }catch(e){}
+}
+
+/* ===== 的中率で絞る（2026-12-11。表示専用） ===== */
+const HR_KEY='suimen:pc:hr';
+const hrc=Object.assign({n:6,min:40,upcoming:true},(()=>{try{return JSON.parse(localStorage.getItem(HR_KEY)||'{}');}catch(e){return {};}})());
+st.hr=null; st.hrAt=0;
+async function loadHR(force){
+  if(!force&&st.hr&&st.hr.date===st.date&&Date.now()-st.hrAt<60000) return st.hr;
+  try{ const x=await getJSON('/m/hitrate?date='+st.date); x.date=st.date; st.hr=x; st.hrAt=Date.now(); }
+  catch(e){ st.hr={date:st.date,rows:[],error:e.message}; }
+  return st.hr;
+}
+function hrMap(){const m={};((st.hr&&st.hr.date===st.date&&st.hr.rows)||[]).forEach(r=>m[r.id]=r);return m;}
+function hrOf(r){return r&&r.cum&&r.cum.length>=hrc.n?r.cum[hrc.n-1]:null;}
+function hrPass(r){const v=hrOf(r);return v!=null&&v>=hrc.min/100;}
+function updateHRCount(){const t=nowHM();const n=((st.hr&&st.hr.rows)||[]).filter(r=>hrPass(r)&&(!isToday()||r.close_at>=t)).length;$('#hrCount').textContent=st.hr?n:'–';}
+function renderHR(){
+  const x=st.hr||{rows:[]}, rows=x.rows||[], t=nowHM();
+  $('#hrDate').textContent=st.date;
+  const pass=rows.filter(hrPass), list=pass.filter(r=>!hrc.upcoming||!isToday()||r.close_at>=t);
+  const done=pass.filter(r=>r.result_3t), hits=done.filter(r=>r.ai_rank!=null&&r.ai_rank<=hrc.n).length;
+  const avg=done.length?done.reduce((a,r)=>a+hrOf(r),0)/done.length:null;
+  const ok=rows.filter(r=>r.cum).length;
+  let h=`<div class="row"><span>AIの上位</span><span class="seg" data-hseg="n">${[1,2,3,4,6,8,10].map(n=>`<button data-v="${n}" class="${hrc.n===n?'on':''}">${n}点</button>`).join('')}</span></div>
+  <div class="row" style="margin-top:6px"><span>推定的中率</span><input class="num sm" id="hrMin" type="number" min="0" max="100" step="5" value="${hrc.min}">%以上
+  <label class="muted" style="margin-left:8px"><input type="checkbox" id="hrUp" ${hrc.upcoming?'checked':''}> 締切前だけ</label></div>`;
+  if(x.error) h+=`<div class="miss" style="margin-top:8px">取得できませんでした（${esc(x.error)}）</div>`;
+  h+=`<div class="hrsum">条件に合うレース <b>${pass.length}</b>件（予測できた${ok}件中）${hrc.upcoming&&isToday()?`、うち締切前 <b>${list.length}</b>件`:''}`;
+  if(done.length) h+=`<br>答え合わせ（締切済み${done.length}件）：上位${hrc.n}点で的中 <b>${hits}</b>件 ＝ 実際 <b>${pct(hits/done.length,0)}</b> ／ 推定の平均 ${pct(avg,0)}`;
+  h+='</div>';
+  if(!list.length) h+='<div class="muted">条件に合うレースがありません。的中率を下げるか、点数を増やしてください。</div>';
+  else h+=`<table><thead><tr><th class="l">締切</th><th class="l">レース</th><th class="l">推定的中率</th><th class="l">AI上位${hrc.n}点</th><th>結果</th></tr></thead><tbody>${list.map(r=>{const v=hrOf(r),fin=!!r.result_3t,hit=fin&&r.ai_rank!=null&&r.ai_rank<=hrc.n;
+    const tops=r.top.slice(0,Math.min(hrc.n,3)).join(' ')+(hrc.n>3?` ほか${hrc.n-3}点`:'');
+    return `<tr class="go ${isToday()&&r.close_at<t&&!fin?'fin':''}" data-hr="${r.id}"><td class="l">${esc(r.close_at||'')}</td><td class="l">${esc(r.venue)} ${r.race_no}R${r.stage==='post'?' <span class="pill" title="展示を反映した予測">展示後</span>':''}</td>
+      <td class="l hrbar"><i style="width:${Math.min(100,v*100).toFixed(0)}%"></i><span>${pct(v,0)}</span></td><td class="l combo" style="font-size:12px">${esc(tops)}</td>
+      <td>${fin?`<span class="pill ${hit?'hit':'miss'}" title="${esc(r.result_3t)} ${r.payout_3t?r.payout_3t.toLocaleString()+'円':''}">${hit?'的中':'外れ'}</span>`:'—'}</td></tr>`;}).join('')}</tbody></table>`;
+  h+=`<details style="margin-top:8px"><summary>推定的中率とは</summary><div class="muted">AIの評価が高い順にN点を全部買ったとき、そのどれかが当たる確率の推定です。AIの生の確率は高く出すぎるため、2026年10月の結果で補正し、11〜12月（約1万レース）で予測と実際の差がおおむね±3ポイントに収まることを確かめています。<br>的中率が高いレースほど配当は低くなり、検証期間ではどの絞り方でも回収率は約75〜90%でした（もうかる条件ではありません）。</div></details>`;
+  $('#hrBody').innerHTML=h;
+}
+$('#hrBtn').onclick=async()=>{$('#hrDrawer').classList.add('open');$('#drawer').classList.remove('open');if(!st.hr||st.hr.date!==st.date)$('#hrBody').innerHTML='<div class="muted">計算中…（初回は数十秒かかることがあります）</div>';await loadHR();renderHR();};
+$('#hrClose').onclick=()=>$('#hrDrawer').classList.remove('open');
+const hrSave=()=>{localStorage.setItem(HR_KEY,JSON.stringify(hrc));renderHR();updateHRCount();if(st.jcd)renderRaces();if(st.race)renderMain(st.race);};
+$('#hrBody').addEventListener('click',e=>{const b=e.target.closest('[data-hseg] button');if(b){hrc.n=+b.dataset.v;hrSave();return;}
+  const tr=e.target.closest('tr[data-hr]');if(tr){const id=+tr.dataset.hr;$('#hrDrawer').classList.remove('open');const r=(st.board.races||[]).find(x=>x.id==id);if(r){st.jcd=r.jcd;renderVenues();}openRace(id);}});
+$('#hrBody').addEventListener('change',e=>{const t=e.target;if(t.id==='hrMin'){const v=parseFloat(t.value);if(!isNaN(v)&&v>=0){hrc.min=v;hrSave();}}else if(t.id==='hrUp'){hrc.upcoming=t.checked;hrSave();}});
+$('#myBtn').onclick=()=>{$('#drawer').classList.add('open');$('#hrDrawer').classList.remove('open');renderMy();};
+$('#myClose').onclick=()=>$('#drawer').classList.remove('open');
+$('#myBody').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.open){$('#drawer').classList.remove('open');const r=(st.board.races||[]).find(x=>x.id==t.dataset.open);if(r){st.jcd=r.jcd;renderVenues();}openRace(+t.dataset.open);}
+  else if(t.dataset.delc){const rid=+t.dataset.rid,c0=t.dataset.delc,ts=loadTickets();ts.forEach(x=>{if(x.race_id===rid&&!(x.form&&x.combos.length>1)){x.combos=x.combos.filter(c=>c!==c0);if(x.amounts)delete x.amounts[c0];}});storeTickets(ts.filter(x=>x.combos.length));renderMy();}
+  else if(t.dataset.del){storeTickets(loadTickets().filter(x=>x.id!==t.dataset.del));renderMy();}
+  else if(t.id==='myClear'){if(confirm('この日のマイ買い目を全部消しますか？')){storeTickets(loadTickets().filter(x=>x.date!==st.date));renderMy();}}
+});
+$('#main').addEventListener('click',e=>{const t=e.target.closest('button');if(!t||!st.race)return;
+  if(t.dataset.add){saveTicket('AI',[t.dataset.add],null);}
+  else if(t.dataset.p){const k=+t.dataset.p,l=+t.dataset.l,a=st.pick[k],i=a.indexOf(l);if(i>=0)a.splice(i,1);else{a.push(l);a.sort();}renderMain(st.race);}
+  else if(t.id==='pickClear'){st.pick={1:[],2:[],3:[]};renderMain(st.race);}
+  else if(t.id==='pickSave'){saveTicket('自分',formation(st.pick),{1:st.pick[1].slice(),2:st.pick[2].slice(),3:st.pick[3].slice()});}
+  else if(t.closest('[data-seg]')&&t.dataset.v){cfg[t.closest('[data-seg]').dataset.seg]=t.dataset.v;saveCfg();renderMain(st.race);}
+  else if(t.id==='budgetSave'){const al=allocate(srcList(),cfg.budget,cfg.method);if(al.rows.length){const am={};al.rows.forEach(x=>am[x.combo]=x.amt);saveTicket('予算',al.rows.map(x=>x.combo),null,am);}}
+});
+$('#main').addEventListener('change',e=>{const t=e.target;
+  if(t.classList.contains('cfg')){const v=parseFloat(t.value);if(!isNaN(v)&&v>0){cfg[t.dataset.k]=v;saveCfg();}renderMain(st.race);}
+  else if(t.id==='cfgBudget'){const b=parseInt(t.value,10);if(b>0){cfg.budget=b;saveCfg();}renderMain(st.race);}
+});
+
+$('#reload').onclick=async()=>{await loadBoard();await refreshRace();};
+$('#date').onchange=async e=>{st.date=e.target.value;updateMyCount();st.jcd=null;st.raceId=null;$('#races').innerHTML='';$('#main').innerHTML='<div class="empty" style="grid-column:1/-1">上の場を選んでください。</div>';await loadBoard();};
+(async()=>{
+  st.date=today(); $('#date').value=st.date; updateMyCount();
+  await loadBoard();
+  // 一番近い締切のレースを自動で開く
+  const t=nowHM(), hr=+(new URLSearchParams(location.hash.slice(1)).get('race')||0);
+  const up=(st.board.races||[]).find(r=>r.id===hr)||(st.board.races||[]).filter(r=>r.close_at&&r.close_at>=t).sort((a,b)=>a.close_at.localeCompare(b.close_at))[0];
+  if(hr) history.replaceState(null,'','/pc');
+  if(up){st.jcd=up.jcd;renderVenues();openRace(up.id);}
+  // 60秒ごとに更新（締切30分以内のレースを開いているときはレースも更新）
+  setInterval(async()=>{ if(document.visibilityState!=='visible') return; await loadBoard();
+    const r=st.race&&st.race.race; if(r&&isToday()&&r.close_at){const [h,m]=r.close_at.split(':').map(Number);const t=new Date();t.setHours(h,m,0,0);const mins=(t-new Date())/60000; if(mins<30&&mins>-40) refreshRace();}
+  },60000);
+})();
+</script>
+<script>if('serviceWorker' in navigator&&/^https:|^http:\/\/localhost/.test(location.href)){navigator.serviceWorker.register('/pc/sw.js',{scope:'/'}).catch(()=>{});}</script>
+</body>
+</html>

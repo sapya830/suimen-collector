@@ -1,0 +1,627 @@
+{
+ "target_races": 22080,
+ "with_T60_board": 20998,
+ "missing_rate": 0.049,
+ "missing_breakdown": {
+  "no_snapshot_at_all": 0,
+  "snap_only_after_T60": 1082
+ },
+ "fresh_sec_pctl": {
+  "1": 60.0,
+  "5": 63.0,
+  "10": 66.0,
+  "25": 76.0,
+  "50": 90.0,
+  "75": 117.0,
+  "90": 149.0,
+  "95": 169.0,
+  "99": 279.0
+ },
+ "fresh_by_month_median": {
+  "2026-07": 92.0,
+  "2026-08": 90.0,
+  "2026-09": 91.0,
+  "2026-10": 90.0,
+  "2026-11": 91.0,
+  "2026-12": 86.0
+ },
+ "n_snap_pre60_median_by_month": {
+  "2026-07": 7.0,
+  "2026-08": 8.0,
+  "2026-09": 8.0,
+  "2026-10": 8.0,
+  "2026-11": 8.0,
+  "2026-12": 9.0
+ },
+ "by_jcd": [
+  {
+   "jcd": 23,
+   "n": 852,
+   "missing": 0.085,
+   "fresh_med": 85.5
+  },
+  {
+   "jcd": 10,
+   "n": 957,
+   "missing": 0.084,
+   "fresh_med": 87.0
+  },
+  {
+   "jcd": 18,
+   "n": 984,
+   "missing": 0.082,
+   "fresh_med": 91.0
+  },
+  {
+   "jcd": 11,
+   "n": 947,
+   "missing": 0.065,
+   "fresh_med": 101.0
+  },
+  {
+   "jcd": 5,
+   "n": 912,
+   "missing": 0.064,
+   "fresh_med": 101.0
+  },
+  {
+   "jcd": 21,
+   "n": 868,
+   "missing": 0.063,
+   "fresh_med": 88.0
+  },
+  {
+   "jcd": 17,
+   "n": 876,
+   "missing": 0.061,
+   "fresh_med": 95.0
+  },
+  {
+   "jcd": 9,
+   "n": 984,
+   "missing": 0.054,
+   "fresh_med": 105.0
+  },
+  {
+   "jcd": 8,
+   "n": 972,
+   "missing": 0.053,
+   "fresh_med": 99.0
+  },
+  {
+   "jcd": 3,
+   "n": 868,
+   "missing": 0.051,
+   "fresh_med": 99.0
+  },
+  {
+   "jcd": 22,
+   "n": 1031,
+   "missing": 0.051,
+   "fresh_med": 100.0
+  },
+  {
+   "jcd": 13,
+   "n": 1104,
+   "missing": 0.049,
+   "fresh_med": 97.0
+  },
+  {
+   "jcd": 16,
+   "n": 852,
+   "missing": 0.048,
+   "fresh_med": 96.0
+  },
+  {
+   "jcd": 6,
+   "n": 827,
+   "missing": 0.045,
+   "fresh_med": 100.5
+  },
+  {
+   "jcd": 7,
+   "n": 780,
+   "missing": 0.044,
+   "fresh_med": 86.0
+  },
+  {
+   "jcd": 2,
+   "n": 923,
+   "missing": 0.038,
+   "fresh_med": 102.0
+  },
+  {
+   "jcd": 12,
+   "n": 900,
+   "missing": 0.036,
+   "fresh_med": 85.0
+  },
+  {
+   "jcd": 4,
+   "n": 942,
+   "missing": 0.036,
+   "fresh_med": 102.0
+  },
+  {
+   "jcd": 14,
+   "n": 922,
+   "missing": 0.035,
+   "fresh_med": 87.0
+  },
+  {
+   "jcd": 1,
+   "n": 874,
+   "missing": 0.034,
+   "fresh_med": 85.0
+  },
+  {
+   "jcd": 15,
+   "n": 841,
+   "missing": 0.03,
+   "fresh_med": 85.0
+  },
+  {
+   "jcd": 24,
+   "n": 1005,
+   "missing": 0.03,
+   "fresh_med": 83.0
+  },
+  {
+   "jcd": 20,
+   "n": 875,
+   "missing": 0.024,
+   "fresh_med": 85.0
+  },
+  {
+   "jcd": 19,
+   "n": 984,
+   "missing": 0.014,
+   "fresh_med": 83.0
+  }
+ ],
+ "by_grade_class": [
+  {
+   "grade_class": "一般戦",
+   "n": 1143,
+   "missing": 0.057,
+   "fresh_med": 93.0
+  },
+  {
+   "grade_class": "一般",
+   "n": 3267,
+   "missing": 0.056,
+   "fresh_med": 94.0
+  },
+  {
+   "grade_class": "予選",
+   "n": 7966,
+   "missing": 0.053,
+   "fresh_med": 95.0
+  },
+  {
+   "grade_class": "選抜戦",
+   "n": 465,
+   "missing": 0.043,
+   "fresh_med": 93.0
+  },
+  {
+   "grade_class": "一般特選",
+   "n": 181,
+   "missing": 0.039,
+   "fresh_med": 87.0
+  },
+  {
+   "grade_class": "優勝戦",
+   "n": 336,
+   "missing": 0.036,
+   "fresh_med": 89.0
+  },
+  {
+   "grade_class": "予選特賞",
+   "n": 1343,
+   "missing": 0.034,
+   "fresh_med": 91.0
+  },
+  {
+   "grade_class": "ランチタイム",
+   "n": 100,
+   "missing": 0.03,
+   "fresh_med": 100.0
+  },
+  {
+   "grade_class": "記者選抜戦",
+   "n": 144,
+   "missing": 0.028,
+   "fresh_med": 96.5
+  },
+  {
+   "grade_class": "予選特選",
+   "n": 895,
+   "missing": 0.025,
+   "fresh_med": 89.0
+  },
+  {
+   "grade_class": "準優勝戦",
+   "n": 935,
+   "missing": 0.024,
+   "fresh_med": 89.0
+  },
+  {
+   "grade_class": "ウインウイン",
+   "n": 137,
+   "missing": 0.022,
+   "fresh_med": 99.5
+  },
+  {
+   "grade_class": "特別選抜戦",
+   "n": 132,
+   "missing": 0.015,
+   "fresh_med": 86.5
+  },
+  {
+   "grade_class": "ドリーム戦",
+   "n": 131,
+   "missing": 0.008,
+   "fresh_med": 89.0
+  }
+ ],
+ "by_hour": [
+  {
+   "hour": "08",
+   "n": 426,
+   "missing": 0.103,
+   "fresh_med": 74.0
+  },
+  {
+   "hour": "09",
+   "n": 794,
+   "missing": 0.089,
+   "fresh_med": 73.0
+  },
+  {
+   "hour": "10",
+   "n": 1654,
+   "missing": 0.076,
+   "fresh_med": 87.0
+  },
+  {
+   "hour": "12",
+   "n": 2580,
+   "missing": 0.075,
+   "fresh_med": 103.0
+  },
+  {
+   "hour": "11",
+   "n": 2501,
+   "missing": 0.064,
+   "fresh_med": 102.0
+  },
+  {
+   "hour": "13",
+   "n": 2548,
+   "missing": 0.046,
+   "fresh_med": 101.0
+  },
+  {
+   "hour": "17",
+   "n": 1361,
+   "missing": 0.04,
+   "fresh_med": 84.0
+  },
+  {
+   "hour": "18",
+   "n": 1092,
+   "missing": 0.038,
+   "fresh_med": 84.0
+  },
+  {
+   "hour": "14",
+   "n": 2190,
+   "missing": 0.033,
+   "fresh_med": 93.0
+  },
+  {
+   "hour": "15",
+   "n": 2611,
+   "missing": 0.033,
+   "fresh_med": 105.5
+  },
+  {
+   "hour": "19",
+   "n": 1032,
+   "missing": 0.029,
+   "fresh_med": 83.0
+  },
+  {
+   "hour": "16",
+   "n": 2078,
+   "missing": 0.028,
+   "fresh_med": 96.0
+  },
+  {
+   "hour": "20",
+   "n": 960,
+   "missing": 0.02,
+   "fresh_med": 83.0
+  },
+  {
+   "hour": "21",
+   "n": 122,
+   "missing": 0.016,
+   "fresh_med": 73.0
+  },
+  {
+   "hour": "22",
+   "n": 131,
+   "missing": 0.015,
+   "fresh_med": 74.0
+  }
+ ],
+ "by_race_no": [
+  {
+   "race_no": 1,
+   "n": 1846,
+   "missing": 0.072,
+   "fresh_med": 90.0
+  },
+  {
+   "race_no": 2,
+   "n": 1845,
+   "missing": 0.072,
+   "fresh_med": 93.0
+  },
+  {
+   "race_no": 3,
+   "n": 1844,
+   "missing": 0.061,
+   "fresh_med": 94.0
+  },
+  {
+   "race_no": 4,
+   "n": 1844,
+   "missing": 0.061,
+   "fresh_med": 91.0
+  },
+  {
+   "race_no": 5,
+   "n": 1840,
+   "missing": 0.057,
+   "fresh_med": 89.0
+  },
+  {
+   "race_no": 6,
+   "n": 1840,
+   "missing": 0.051,
+   "fresh_med": 91.0
+  },
+  {
+   "race_no": 7,
+   "n": 1839,
+   "missing": 0.045,
+   "fresh_med": 90.0
+  },
+  {
+   "race_no": 8,
+   "n": 1838,
+   "missing": 0.042,
+   "fresh_med": 90.0
+  },
+  {
+   "race_no": 9,
+   "n": 1838,
+   "missing": 0.039,
+   "fresh_med": 90.0
+  },
+  {
+   "race_no": 10,
+   "n": 1836,
+   "missing": 0.034,
+   "fresh_med": 91.0
+  },
+  {
+   "race_no": 11,
+   "n": 1836,
+   "missing": 0.029,
+   "fresh_med": 89.0
+  },
+  {
+   "race_no": 12,
+   "n": 1834,
+   "missing": 0.024,
+   "fresh_med": 89.0
+  }
+ ],
+ "by_mon": [
+  {
+   "mon": "2026-07",
+   "n": 2998,
+   "missing": 0.275,
+   "fresh_med": 92.0
+  },
+  {
+   "mon": "2026-09",
+   "n": 4456,
+   "missing": 0.029,
+   "fresh_med": 91.0
+  },
+  {
+   "mon": "2026-11",
+   "n": 3814,
+   "missing": 0.016,
+   "fresh_med": 91.0
+  },
+  {
+   "mon": "2026-08",
+   "n": 4919,
+   "missing": 0.012,
+   "fresh_med": 90.0
+  },
+  {
+   "mon": "2026-10",
+   "n": 4730,
+   "missing": 0.002,
+   "fresh_med": 90.0
+  },
+  {
+   "mon": "2026-12",
+   "n": 1163,
+   "missing": 0.0,
+   "fresh_med": 86.0
+  }
+ ],
+ "roi_by_freshness": [
+  {
+   "rule": "paper_rule_cap30_ev1.0",
+   "fresh": "60-70s",
+   "bets": 180,
+   "races": 147,
+   "roi": 1.1694,
+   "ci95": [
+    0.566,
+    1.923
+   ]
+  },
+  {
+   "rule": "paper_rule_cap30_ev1.0",
+   "fresh": "70-80s",
+   "bets": 174,
+   "races": 135,
+   "roi": 0.8713,
+   "ci95": [
+    0.279,
+    1.561
+   ]
+  },
+  {
+   "rule": "paper_rule_cap30_ev1.0",
+   "fresh": "80-100s",
+   "bets": 236,
+   "races": 185,
+   "roi": 1.428,
+   "ci95": [
+    0.845,
+    2.141
+   ]
+  },
+  {
+   "rule": "paper_rule_cap30_ev1.0",
+   "fresh": "100-150s",
+   "bets": 336,
+   "races": 264,
+   "roi": 0.9399,
+   "ci95": [
+    0.521,
+    1.421
+   ]
+  },
+  {
+   "rule": "paper_rule_cap30_ev1.0",
+   "fresh": "150-infs",
+   "bets": 104,
+   "races": 73,
+   "roi": 1.05,
+   "ci95": [
+    0.301,
+    1.999
+   ]
+  },
+  {
+   "rule": "market_all_lt30",
+   "fresh": "60-70s",
+   "bets": 25037,
+   "races": 2498,
+   "roi": 0.7522,
+   "ci95": [
+    0.719,
+    0.788
+   ]
+  },
+  {
+   "rule": "market_all_lt30",
+   "fresh": "70-80s",
+   "bets": 24726,
+   "races": 2461,
+   "roi": 0.7474,
+   "ci95": [
+    0.711,
+    0.782
+   ]
+  },
+  {
+   "rule": "market_all_lt30",
+   "fresh": "80-100s",
+   "bets": 43593,
+   "races": 4346,
+   "roi": 0.7621,
+   "ci95": [
+    0.738,
+    0.787
+   ]
+  },
+  {
+   "rule": "market_all_lt30",
+   "fresh": "100-150s",
+   "bets": 49765,
+   "races": 5067,
+   "roi": 0.7464,
+   "ci95": [
+    0.722,
+    0.77
+   ]
+  },
+  {
+   "rule": "market_all_lt30",
+   "fresh": "150-infs",
+   "bets": 17340,
+   "races": 1785,
+   "roi": 0.7774,
+   "ci95": [
+    0.735,
+    0.819
+   ]
+  }
+ ],
+ "fresh_med_by_jcd": {
+  "1": 85.0,
+  "2": 102.0,
+  "3": 99.0,
+  "4": 102.0,
+  "5": 101.0,
+  "6": 100.5,
+  "7": 86.0,
+  "8": 99.0,
+  "9": 105.0,
+  "10": 87.0,
+  "11": 101.0,
+  "12": 85.0,
+  "13": 97.0,
+  "14": 87.0,
+  "15": 85.0,
+  "16": 96.0,
+  "17": 95.0,
+  "18": 91.0,
+  "19": 83.0,
+  "20": 85.0,
+  "21": 88.0,
+  "22": 100.0,
+  "23": 85.5,
+  "24": 83.0
+ },
+ "fresh_med_by_hour": {
+  "08": 74.0,
+  "09": 73.0,
+  "10": 87.0,
+  "11": 102.0,
+  "12": 103.0,
+  "13": 101.0,
+  "14": 93.0,
+  "15": 105.5,
+  "16": 96.0,
+  "17": 84.0,
+  "18": 84.0,
+  "19": 83.0,
+  "20": 83.0,
+  "21": 73.0,
+  "22": 74.0
+ }
+}

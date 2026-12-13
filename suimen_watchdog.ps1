@@ -12,10 +12,10 @@ try {
   # Only during race hours (08:20-22:00). Otherwise exit silently.
   if ($mins -lt 500 -or $mins -ge 1320) { exit 0 }
 
-  # Alive? TCP check on 8000 (Invoke-WebRequest can false-positive via proxy)
-  $alive = $false
-  try { $c = New-Object Net.Sockets.TcpClient; $c.Connect('127.0.0.1',8000); $alive = $c.Connected; $c.Close() } catch { $alive = $false }
-  if ($alive) { exit 0 }
+  # 2026-12-10: the web server (port 8000) now runs 24h on its own (run_api.sh), so port 8000 no longer
+  # tells whether collection is alive. Alive = run_daily.sh process exists.
+  $busy = (wsl -d Ubuntu -e bash -lc "pgrep -f 'bash /mnt/c/Users/saqya/suimen-collector/run_[d]aily.sh' >/dev/null && echo yes" 2>$null | Select-Object -Last 1)
+  if ($busy -eq 'yes') { exit 0 }
 
   # --- DOWN case ---
   $tail = ''

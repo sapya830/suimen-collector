@@ -61,8 +61,22 @@ class TideState:
     moon_title: str | None       # 大潮/中潮/小潮/長潮/若潮
 
 
+_DAY_CACHE: dict = {}
+
+
 def fetch_tide_day(pref_code: int, harbor_code: int, d: date, timeout: int = 15) -> dict:
-    """指定日の潮汐データ(1日分)を取得。"""
+    """指定日の潮汐データ(1日分)を取得。2026-12-10: 同じ港・日付は6時間メモリに保持（出走表のたびに外部APIを呼んでいた）。"""
+    import time as _t
+    key = (pref_code, harbor_code, d.isoformat())
+    hit = _DAY_CACHE.get(key)
+    if hit and _t.time() - hit[0] < 6 * 3600:
+        return hit[1]
+    data = _fetch_tide_day(pref_code, harbor_code, d, timeout)
+    _DAY_CACHE[key] = (_t.time(), data)
+    return data
+
+
+def _fetch_tide_day(pref_code: int, harbor_code: int, d: date, timeout: int = 15) -> dict:
     url = (f"{API_URL}?pc={pref_code}&hc={harbor_code}"
            f"&yr={d.year}&mn={d.month}&dy={d.day}&rg=day")
     req = urllib.request.Request(url, headers={"User-Agent": "suimen-collector/0.1"})

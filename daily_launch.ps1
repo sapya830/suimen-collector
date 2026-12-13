@@ -14,10 +14,9 @@ try {
   $h = (Get-Date).Hour
   if ($h -lt 7 -or $h -ge 21) { L 'outside race hours -> skip'; exit 0 }
 
-  # Skip if already running (TCP check on 8000)
-  $alive = $false
-  try { $c = New-Object Net.Sockets.TcpClient; $c.Connect('127.0.0.1',8000); $alive = $c.Connected; $c.Close() } catch { $alive = $false }
-  if ($alive) { L 'already running -> skip'; exit 0 }
+  # 2026-12-10: port 8000 is the 24h web server (run_api.sh), not collection. Alive = run_daily.sh process exists.
+  $busy = (wsl -d Ubuntu -e bash -lc "pgrep -f 'bash /mnt/c/Users/saqya/suimen-collector/run_[d]aily.sh' >/dev/null && echo yes" 2>$null | Select-Object -Last 1)
+  if ($busy -eq 'yes') { L 'already running -> skip'; exit 0 }
 
   # Warm up WSL (boots the VM if down)
   wsl -d Ubuntu -e true 2>$null

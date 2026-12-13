@@ -10,6 +10,7 @@
   T-3分 〜T-2分 : 30秒間隔
   T-2分 〜T-0分 : 10秒間隔（2026-12-08追加: 締切直前のオッズ変化を細かく記録）
   T-3分以降は3連単に加えて単勝・複勝も取得（2026-12-09追加）
+  T-4.5〜2.5分に2連単/2連複を1回、手が空いた巡でのみ取得（2026-12-11追加）
   締切後       : 確定オッズを1回取得して打ち切り
 """
 from __future__ import annotations
@@ -22,7 +23,17 @@ from .db import connect
 from .realtime import snapshot_race, snapshot_before, DEFAULT_BET_TYPES
 
 # 直前情報(展示・進入・気象)は展示航走後に公開される。締切T-この分以内で一度だけ取得。
-BEFORE_WINDOW_MIN = 15
+# 2026-12-10: 15→25分。締切15分前の1回目で既に公開済みのレースが大半だったため。
+# 締切15分より前は2分間隔、15分以内は1分間隔で再試行（オッズ取得への影響を抑える）。
+BEFORE_WINDOW_MIN = 25
+BEFORE_RETRY_EARLY_SEC = 120
+BEFORE_RETRY_SEC = 60
+
+# 2026-12-10: 締切後、公式の結果ページから着順・払戻を先に取り込む（K取込は当日中に出ないことがある）。
+# 締切 RESULT_FROM_MIN 分後〜RESULT_UNTIL_MIN 分後の間、60秒ごとに1レースずつ試す。
+RESULT_FROM_MIN = 4
+RESULT_UNTIL_MIN = 40
+RESULT_RETRY_SEC = 60
 
 # 定期ポーリングはモデルが使う3連単のみ(1ページ, 約10-12秒)に絞り、
 # 締切後の確定取得で全7券種(5ページ)を必ず記録する。
@@ -31,6 +42,14 @@ POLL_BET_TYPES = ("3t",)
 # 単勝オッズの歪み（確定オッズ上の1号艇・クロスプール）を締切前オッズで検証するため。
 LATE_EXTRA_BET_TYPES = ("win", "place")
 LATE_EXTRA_MIN = 3
+# 2026-12-11追加: 2連単/2連複ページ(1枚, 約10秒)を締切2.5〜4.5分前に1回だけ取得する。
+# 手が空いた巡(取得予定が無く、締切2.5分以内のレースも無い)でのみ行い、既存の取得を押しのけない。
+# 券種間の歪み（3連単逆算確率×2連複オッズ）を締切前オッズで検証するため。混雑時は取れないレースがあってよい。
+# 2026-12-13変更（saku承認）: 締切3.5〜2.5分前に必ず1回へ。空き巡だけだと昼の混雑時に1件も取れなかった（12/12: 168R中38R）。
+# ライブ取得（締切2分前以内が最優先）の後に、1巡あたり1件だけ行う。締切が近いレースから。
+PRE_2TF_BET_TYPES = ("2t", "2f")
+PRE_2TF_FROM_MIN = 3.5
+PRE_2TF_UNTIL_MIN = 2.5
 FINAL_BET_TYPES = DEFAULT_BET_TYPES
 
 # 締切からこの分数以内なら「直近確定」として優先的に確定オッズを取る。
@@ -67,6 +86,9 @@ class Target:
     before_done: bool = False
     last_before_try: float = 0.0
     last_extra: float = 0.0
+    result_done: bool = False
+    last_result_try: float = 0.0
+    pre2tf_done: bool = False
 
 
 def load_targets(conn, d: date) -> list[Target]:
@@ -91,13 +113,24 @@ def run(d: date | None = None, once: bool = False, verbose: bool = True) -> None
     d = d or date.today()
     conn = connect()
     targets = load_targets(conn, d)
+    try:
+        have = {r[0] for r in conn.execute(
+            "SELECT DISTINCT race_id FROM result WHERE race_id IN (SELECT id FROM race WHERE race_date=?)",
+            (d.isoformat(),))}
+        for t in targets:
+            t.result_done = t.race_id in have
+    except Exception:
+        pass
     if verbose:
         print(f"targets loaded: {len(targets)} races for {d}")
 
     while True:
         now = datetime.now()
         pending = [t for t in targets if not t.finalized]
-        if not pending:
+        # 結果待ち（締切後 RESULT_UNTIL_MIN 分以内で未取得）が残っている間は終了しない
+        res_wait = [t for t in targets if not t.result_done
+                    and (now - t.close_dt).total_seconds() / 60.0 <= RESULT_UNTIL_MIN]
+        if not pending and not res_wait:
             if verbose:
                 print("all races finalized")
             break
@@ -119,7 +152,7 @@ def run(d: date | None = None, once: bool = False, verbose: bool = True) -> None
             mins = mins_of(t)
             # 直前情報: 展示が未発表(0艇)のうちは完了扱いにせず60秒間隔で再試行
             if not t.before_done and -2 <= mins <= BEFORE_WINDOW_MIN \
-               and time.monotonic() - t.last_before_try >= 60:
+               and time.monotonic() - t.last_before_try >= (BEFORE_RETRY_EARLY_SEC if mins > 15 else BEFORE_RETRY_SEC):
                 t.last_before_try = time.monotonic()
                 try:
                     n = snapshot_before(conn, t.race_id, t.jcd, t.rno, t.hd)
@@ -157,6 +190,21 @@ def run(d: date | None = None, once: bool = False, verbose: bool = True) -> None
                 did_work = True
                 budget -= 1
 
+        # ---- フェーズ1b: 2連単/2連複の締切前1回取得（2026-12-11、12-13 に「空き巡だけ」をやめ必ず1回へ）。1巡1件 ----
+        if True:
+            c2 = [t for t in live if not t.pre2tf_done and PRE_2TF_UNTIL_MIN < mins_of(t) <= PRE_2TF_FROM_MIN]
+            for t in c2[:1]:
+                t.pre2tf_done = True
+                did_work = True
+                try:
+                    _t0 = time.monotonic()
+                    res = snapshot_race(conn, t.race_id, t.jcd, t.rno, t.hd, bet_types=PRE_2TF_BET_TYPES)
+                    if verbose:
+                        print(f"[pre2tf] {datetime.now():%H:%M:%S} {t.jcd:02d} {t.rno}R  T{mins_of(t):+.1f}min  {res}  {time.monotonic() - _t0:.1f}s", flush=True)
+                except Exception as e:
+                    if verbose:
+                        print(f"[pre2tf] {datetime.now():%H:%M:%S} {t.jcd:02d} {t.rno}R  skip ({e})", flush=True)
+
         # ---- フェーズ2: 直近確定(締切1〜6分後)の確定オッズ。新しい順（urgent中は後回し） ----
         # 確定取得は約60秒かかるので、締切3.5分以内のレースがある間は始めない
         if not any(-1 <= mins_of(t) <= 3.5 for t in live):
@@ -168,6 +216,32 @@ def run(d: date | None = None, once: bool = False, verbose: bool = True) -> None
                 did_work = True
                 if verbose:
                     print(f"[final] {datetime.now():%H:%M:%S} {t.jcd:02d} {t.rno}R", flush=True)
+
+        # ---- フェーズ2b: 結果ページ（締切4〜40分後、未取得）。新しい順に1件。締切3.5分以内のレースがある間は休む ----
+        if not any(-1 <= mins_of(t) <= 3.5 for t in live):
+            cands = sorted([t for t in targets if not t.result_done
+                            and -RESULT_UNTIL_MIN <= mins_of(t) <= -RESULT_FROM_MIN
+                            and time.monotonic() - t.last_result_try >= RESULT_RETRY_SEC],
+                           key=lambda t: t.close_dt, reverse=True)
+            for t in cands[:1]:
+                t.last_result_try = time.monotonic()
+                did_work = True
+                try:
+                    from .realtime import _polite_get
+                    from .config import OWPC
+                    from .parse_result import parse_result, store_result
+                    res = parse_result(_polite_get(OWPC + f"/raceresult?rno={t.rno}&jcd={t.jcd:02d}&hd={t.hd}"))
+                    if res:
+                        store_result(conn, t.race_id, res)
+                        t.result_done = True
+                        if verbose:
+                            p3 = res["payouts"].get("3t")
+                            print(f"[result] {datetime.now():%H:%M:%S} {t.jcd:02d} {t.rno}R  {p3[0] if p3 else '-'} {p3[1] if p3 else ''}円", flush=True)
+                    elif verbose:
+                        print(f"[result] {datetime.now():%H:%M:%S} {t.jcd:02d} {t.rno}R  未掲載→再試行待ち", flush=True)
+                except Exception as e:
+                    if verbose:
+                        print(f"[result] {datetime.now():%H:%M:%S} {t.jcd:02d} {t.rno}R  skip ({e})", flush=True)
 
         # ---- フェーズ3: バックログ(起動前に締切済みの古いレース)。 ----
         # 確定オッズは変化しないので急がない。ライブ作業がなかった巡にだけ

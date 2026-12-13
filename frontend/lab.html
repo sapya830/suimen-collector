@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3d6e">
+<link rel="manifest" href="/pc/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/m/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="水面読み">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<title>水面読み 分析</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#1d2733;--sub:#5f6b7a;--line:#e3e8ef;--navy:#0b3d6e;--accent:#e8f1fb;--good:#047857;--bad:#b91c1c;--warn:#b45309}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif}
+button,select,input{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:10;background:var(--navy);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.bar{display:flex;align-items:center;gap:10px;padding:8px 16px;flex-wrap:wrap}
+.bar h1{font-size:16px;margin:0;white-space:nowrap}
+.bar h1 small{font-weight:400;color:#cbd5e1;font-size:12px;margin-left:6px}
+.bar a{color:#cbd5e1;font-size:12px}
+.bar .info{margin-left:auto;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:50%;width:26px;height:26px;padding:0;font-size:14px;line-height:1}
+.tabs{display:flex;gap:2px;padding:0 12px;overflow-x:auto}
+.tabs button{border:0;background:transparent;color:#cbd5e1;padding:8px 14px;border-bottom:3px solid transparent;white-space:nowrap;font-weight:700}
+.tabs button.on{color:#fff;border-bottom-color:#fbbf24}
+#fsum{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 16px;background:#fff;border-bottom:1px solid var(--line)}
+#fsum .chip{background:var(--accent);color:var(--navy);border-radius:999px;padding:1px 10px;font-size:12px}
+#fsum .chip.x{cursor:pointer}
+#fsum .chip.x:after{content:" ×";opacity:.6}
+#fbtn{margin-left:auto;border:1px solid var(--navy);background:#fff;color:var(--navy);border-radius:8px;padding:3px 12px;font-weight:700}
+#fpanel{display:none;background:#fff;border-bottom:1px solid var(--line);padding:8px 16px 12px}
+#fpanel.open{display:block}
+.frow{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}
+.frow>label{width:72px;color:var(--sub);font-size:12px;flex:none}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid #c9d1db;border-radius:8px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:4px 11px;border-right:1px solid #e3e8ef}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--navy);color:#fff}
+.best{font-weight:700;color:var(--good)}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.btn{border:1px solid #c9d1db;background:#fff;border-radius:6px;padding:3px 10px;font:inherit;cursor:pointer}
+.mspick{cursor:pointer}.mspick:hover td{background:#f1f5f9}.mspick.on td{background:#e8f1fb}
+.msbar{height:6px;background:#e5e7eb;border-radius:3px;min-width:60px}.msbar i{display:block;height:100%;background:var(--navy);border-radius:3px}
+select{border:1px solid #c9d1db;border-radius:8px;padding:4px 8px;background:#fff;max-width:100%}
+main{max-width:1200px;margin:0 auto;padding:14px 16px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:14px;overflow-x:auto}
+.card h2{font-size:14px;margin:0 0 8px;color:var(--navy)}
+.card h2 .note{font-weight:400;color:var(--sub);font-size:12px;margin-left:6px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kpi .k{color:var(--sub);font-size:12px}
+.kpi .v{font-size:22px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.kpi .s{color:var(--sub);font-size:11px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:5px 7px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--sub);font-weight:600;font-size:12px;background:#f8fafc;position:sticky;top:0}
+th.sort{cursor:pointer}th.sort.on{color:var(--navy)}
+th.l,td.l{text-align:left}
+tr.few td{color:#9aa5b1}
+.hb{display:flex;align-items:center;gap:6px;min-width:120px}
+.hb i{display:block;height:10px;background:var(--navy);border-radius:3px}
+.hb span{min-width:44px;text-align:right}
+.stack{display:flex;height:12px;border-radius:3px;overflow:hidden;min-width:160px;background:#eef2f6}
+.stack i{display:block;height:100%}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin-top:6px}
+.legend b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:3px;vertical-align:-1px}
+.k1{background:#0b3d6e}.k2{background:#3b82f6}.k3{background:#e53935}.k4{background:#f59e0b}.k5{background:#10b981}.k6{background:#a3a3a3}
+.lane{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:4px;font-weight:700;border:1px solid #c9d1db;font-size:13px}
+.l1{background:#fff;color:#111}.l2{background:#222;color:#fff}.l3{background:#e53935;color:#fff}.l4{background:#1e63d6;color:#fff}.l5{background:#f5c400;color:#111}.l6{background:#2e9d4a;color:#fff}
+.muted{color:var(--sub);font-size:12px}
+.up{color:var(--good);font-weight:700}.down{color:var(--bad);font-weight:700}
+.warn{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:8px;padding:6px 10px;font-size:12px;margin:6px 0}
+.dimsel{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.dimsel button{border:1px solid #c9d1db;background:#fff;border-radius:999px;padding:3px 12px}
+.dimsel button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.dimsel button.on .muted{color:#cbd5e1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid2>div{min-width:0}
+.search{display:flex;gap:8px}
+.search input{flex:1;border:1px solid #c9d1db;border-radius:8px;padding:8px 10px;font-size:16px}
+.search button{border:0;background:var(--navy);color:#fff;border-radius:8px;padding:0 16px;font-weight:700}
+.rlist button{display:flex;width:100%;justify-content:space-between;border:0;border-bottom:1px solid var(--line);background:#fff;padding:8px 4px;text-align:left}
+.rlist button:hover{background:#f8fafc}
+.spark{display:flex;align-items:flex-end;gap:2px;height:60px}
+.spark i{flex:1;background:#93c5fd;border-radius:2px 2px 0 0;min-height:1px}
+.spark i.hi{background:var(--navy)}
+.loading{color:var(--sub);padding:20px;text-align:center}
+.rank1{font-weight:700;color:var(--good)}
+@media (max-width:800px){.grid2{grid-template-columns:1fr}}
+@media (max-width:700px){
+  header{position:static}
+  .bar{padding:6px 10px}
+  main{padding:10px 8px 40px}
+  .card{padding:10px 8px}
+  th,td{padding:4px 5px;font-size:12px}
+  .kpi .v{font-size:18px}
+  .frow>label{width:100%}
+  #fsum{position:sticky;top:0;z-index:9}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar"><h1>水面読み 分析<small>過去データから戦略を考えるページ</small></h1><button class="info" onclick="showNotice()" title="ご利用にあたって" aria-label="ご利用にあたって">ⓘ</button><a href="/pc" onclick="if(/\/pc(\?|#|$)/.test(document.referrer.replace(location.origin,''))){history.back();return false;}">レース画面へ</a></div>
+  <nav class="tabs" id="tabs">
+    <button data-t="course" class="on">概況・コース</button>
+    <button data-t="compare">条件で比べる</button>
+    <button data-t="combos">出目と配当</button>
+    <button data-t="racer">選手</button>
+    <button data-t="manshu">万舟率</button>
+  </nav>
+</header>
+<div id="fsum"></div>
+<div id="fpanel"></div>
+<main id="main"><div class="loading">読み込み中…</div></main>
+<script src="/notice.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pct=(v,d=1)=>v==null?'—':(v*100).toFixed(d)+'%';
+const yen=v=>v==null?'—':Math.round(v).toLocaleString()+'円';
+const num=v=>v==null?'—':v.toLocaleString();
+const lane=n=>n?`<span class="lane l${n}">${n}</span>`:'—';
+async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(r.status+' '+(await r.text()).slice(0,120));return r.json();}
+
+/* ===== 絞り込み（URLの#に保存。共有・再読み込みでも同じ条件） ===== */
+const DEF={tab:'course',period:'last365',jcd:'',grade:'',rclass:'',session:'',wind:'',wave:'',rno:'',nshift:'',dim:'venue',bet:'3t',sort:'',reg:'',rj:'',msdim:'today',msper:'last365',msv:''};
+let F=Object.assign({},DEF), META=null;
+function readHash(){const h=new URLSearchParams(location.hash.slice(1));F=Object.assign({},DEF);for(const k in DEF){if(h.has(k))F[k]=h.get(k);}}
+function writeHash(){const h=new URLSearchParams();for(const k in F){if(F[k]!==DEF[k])h.set(k,F[k]);}history.replaceState(null,'','#'+h.toString());}
+function qs(extra){const h=new URLSearchParams();['period','jcd','grade','rclass','session','wind','wave','rno','nshift'].forEach(k=>{if(F[k])h.set(k,F[k]);});for(const k in (extra||{}))h.set(k,extra[k]);return h.toString();}
+const PER=[['last30','30日'],['last90','90日'],['last365','1年'],['last730','2年'],['all','全期間']];
+const WIND=[['','すべて'],['0-2','0〜2m'],['3-4','3〜4m'],['5-6','5〜6m'],['7-','7m〜']];
+const WAVE=[['','すべて'],['0-2','0〜2cm'],['3-5','3〜5cm'],['6-9','6〜9cm'],['10-','10cm〜']];
+const RNO=[['','すべて'],['1-4','1〜4R'],['5-8','5〜8R'],['9-12','9〜12R'],['12-12','12R']];
+const NSH=[['','すべて'],['0','枠なり'],['1','進入変更あり']];
+const seg=(k,list)=>`<span class="seg" data-k="${k}">${list.map(x=>`<button data-v="${x[0]}" class="${F[k]===x[0]?'on':''}">${x[1]}</button>`).join('')}</span>`;
+const sel=(k,list,all)=>`<select data-k="${k}"><option value="">${all}</option>${list.map(x=>`<option value="${esc(x[0])}" ${F[k]==x[0]?'selected':''}>${esc(x[1])}</option>`).join('')}</select>`;
+function label(k,v){
+  if(k==='period') return (PER.find(x=>x[0]===v)||[])[1];
+  if(k==='jcd') return (META.venues.find(x=>x.jcd==v)||{}).name;
+  if(k==='wind') return '風 '+(WIND.find(x=>x[0]===v)||[])[1];
+  if(k==='wave') return '波 '+(WAVE.find(x=>x[0]===v)||[])[1];
+  if(k==='rno') return (RNO.find(x=>x[0]===v)||[])[1];
+  if(k==='nshift') return (NSH.find(x=>x[0]===v)||[])[1];
+  return v;
+}
+function renderFilters(){
+  const keys=['jcd','grade','rclass','session','wind','wave','rno','nshift'];
+  const on=keys.filter(k=>F[k]);
+  $('#fsum').innerHTML=`<span class="chip">直近${label('period',F.period)}</span>`+(on.length?on.map(k=>`<span class="chip x" data-k="${k}">${esc(label(k,F[k]))}</span>`).join(''):'<span class="chip">全場・全条件</span>')+
+    `<span class="muted">データ ${esc(META.first_date)}〜${esc(META.last_date)}</span><button id="fbtn">絞り込み${on.length?'（'+on.length+'）':''} ▾</button>`;
+  $('#fpanel').innerHTML=`
+   <div class="frow"><label>期間</label>${seg('period',PER)}</div>
+   <div class="frow"><label>場</label>${sel('jcd',META.venues.map(v=>[String(v.jcd),v.name]),'全場')}
+     <label style="width:auto">グレード</label>${sel('grade',META.grades.map(g=>[g,g]),'すべて')}
+     <label style="width:auto">種別</label>${sel('rclass',META.rclasses.map(g=>[g,g]),'すべて')}
+     <label style="width:auto">開催</label>${sel('session',META.sessions.map(g=>[g,g]),'すべて')}</div>
+   <div class="frow"><label>風速</label>${seg('wind',WIND)}</div>
+   <div class="frow"><label>波高</label>${seg('wave',WAVE)}</div>
+   <div class="frow"><label>レース</label>${seg('rno',RNO)}</div>
+   <div class="frow"><label>進入</label>${seg('nshift',NSH)}</div>
+   <div class="frow"><button class="seg" id="freset" style="padding:4px 12px;background:#fff">条件をリセット</button><button class="seg" id="fclose" style="padding:4px 12px;background:var(--navy);color:#fff">閉じる</button></div>`;
+}
+function setF(k,v){F[k]=v;writeHash();renderFilters();if(F.tab!=='racer'||k==='period')render();}
+document.addEventListener('click',e=>{
+  const t=e.target;
+  if(t.id==='fbtn'){$('#fpanel').classList.toggle('open');return;}
+  if(t.id==='fclose'){$('#fpanel').classList.remove('open');return;}
+  if(t.id==='freset'){const keep={tab:F.tab,dim:F.dim,bet:F.bet,reg:F.reg};F=Object.assign({},DEF,keep);writeHash();renderFilters();$('#fpanel').classList.add('open');render();return;}
+  if(t.classList.contains('chip')&&t.dataset.k){setF(t.dataset.k,'');return;}
+  const sb=t.closest('#fpanel .seg button');if(sb){setF(sb.closest('.seg').dataset.k,sb.dataset.v);return;}
+  const mb=t.closest('[data-msk]');if(mb){F[mb.dataset.msk]=mb.dataset.v;writeHash();render();return;}
+  if(t.id==='msVclose'){F.msv='';writeHash();render();return;}
+  const mj=t.closest('tr[data-mj]');if(mj){F.msv=F.msv==mj.dataset.mj?'':mj.dataset.mj;writeHash();render().then(()=>window.scrollTo(0,0));return;}
+  const tb=t.closest('#tabs button');if(tb){F.tab=tb.dataset.t;writeHash();document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b===tb));render();return;}
+});
+document.addEventListener('change',e=>{const t=e.target;if(t.closest('#fpanel')&&t.dataset.k)setF(t.dataset.k,t.value);});
+
+/* ===== 共通の部品 ===== */
+const hb=(v,max,fmt)=>`<div class="hb"><i style="width:${max?Math.max(1,v/max*80):0}px"></i><span>${fmt?fmt(v):pct(v)}</span></div>`;
+const KIM=[['k_nige','逃げ','k1'],['k_sashi','差し','k2'],['k_makuri','まくり','k3'],['k_makurizashi','まくり差し','k4'],['k_nuki','抜き','k5'],['k_megumare','恵まれ','k6']];
+function stack(r){const tot=KIM.reduce((a,k)=>a+(r[k[0]]||0),0);if(!tot)return '<span class="muted">—</span>';
+  return `<div class="stack" title="${KIM.filter(k=>r[k[0]]).map(k=>k[1]+' '+r[k[0]]).join(' / ')}">${KIM.map(k=>r[k[0]]?`<i class="${k[2]}" style="width:${r[k[0]]/tot*100}%"></i>`:'').join('')}</div>`;}
+const legend=()=>`<div class="legend">${KIM.map(k=>`<span><b class="${k[2]}"></b>${k[1]}</span>`).join('')}</div>`;
+function kpis(s){return `<div class="kpis">
+  <div class="kpi"><div class="k">レース数</div><div class="v">${num(s.n)}</div><div class="s">結果のあるレース</div></div>
+  <div class="kpi"><div class="k">1コース1着率</div><div class="v">${pct(s.c1win)}</div><div class="s">うち逃げ ${pct(s.nige)}</div></div>
+  <div class="kpi"><div class="k">万舟率</div><div class="v">${pct(s.manshu)}</div><div class="s">3連単1万円以上</div></div>
+  <div class="kpi"><div class="k">3連単 平均配当</div><div class="v">${yen(s.avg3t)}</div><div class="s">真ん中の値 ${yen(s.med3t)}</div></div>
+  <div class="kpi"><div class="k">堅い決着</div><div class="v">${pct(s.kata)}</div><div class="s">3連単1,000円未満</div></div>
+  <div class="kpi"><div class="k">進入変更</div><div class="v">${pct(s.shift)}</div><div class="s">枠番と違うコースが出た割合</div></div></div>`;}
+const fewNote='<div class="muted">件数が少ない行（100件未満）は薄い色。偶然の偏りが大きいので参考程度に。</div>';
+
+/* ===== 概況・コース ===== */
+async function renderCourse(){
+  const d=await getJSON('/lab/api/course?'+qs());
+  if(!d.summary.n) return '<div class="card">条件に合うレースがありません。</div>';
+  const mx=Math.max(...d.courses.map(c=>c.win));
+  return kpis(d.summary)+`<section class="card"><h2>コース別の成績<span class="note">進入したコース（枠番ではありません）ごと</span></h2>
+  <table><thead><tr><th class="l">コース</th><th>出走</th><th class="l">1着率</th><th>2連対率</th><th>3連対率</th><th>平均ST</th><th>F・欠場等</th><th class="l">1着時の決まり手</th></tr></thead><tbody>
+  ${d.courses.map(c=>`<tr><td class="l">${lane(c.course)}</td><td>${num(c.n)}</td><td class="l">${hb(c.win,mx)}</td><td>${pct(c.top2)}</td><td>${pct(c.top3)}</td><td>${c.st!=null?c.st.toFixed(3):'—'}</td><td>${pct(c.out)}</td><td class="l">${stack(c)}</td></tr>`).join('')}
+  </tbody></table>${legend()}</section>
+  `;
+}
+
+/* ===== 条件で比べる ===== */
+const DIMS=[['venue','場'],['wind','風速'],['wave','波高'],['wdir','風向'],['rno','レース番号'],['rclass','種別'],['grade','グレード'],['session','開催区分'],['ym','月'],['c1ex','1コース艇の展示順位'],['c1grade','1コース艇の級'],['nshift','進入']];
+const CMPCOL=[['key','項目'],['n','件数'],['c1','1コース1着'],['c2','2'],['c3','3'],['c4','4'],['c5','5'],['c6','6'],['nige','逃げ'],['manshu','万舟率'],['kata','堅い'],['avg3t','平均配当']];
+async function renderCompare(){
+  const d=await getJSON('/lab/api/compare?'+qs({dim:F.dim})), s=d.summary;
+  let rows=d.rows.slice(); const sk=F.sort||(F.dim==='venue'?'c1':'key');
+  rows.sort((a,b)=>sk==='key'?String(a.key).localeCompare(String(b.key),'ja'):(b[sk]??-1)-(a[sk]??-1));
+  const base={c1:s.c1win,nige:s.nige,manshu:s.manshu,kata:s.kata};
+  const cmax=Math.max(...rows.map(r=>Math.max(r.c2,r.c3,r.c4,r.c5,r.c6)),0.01);
+  const heat=v=>`background:rgba(11,61,110,${(v/cmax*0.35).toFixed(3)})`;
+  const diff=(v,b)=>b==null||v==null?'':(v-b>=0.02?' up':v-b<=-0.02?' down':'');
+  return `<div class="dimsel">${DIMS.map(x=>`<button data-dim="${x[0]}" class="${F.dim===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>
+  <section class="card"><h2>${esc(d.label)}ごとの比較<span class="note">全体：1コース1着 ${pct(s.c1win)}・万舟 ${pct(s.manshu)}・平均配当 ${yen(s.avg3t)}（${num(s.n)}R）</span></h2>
+  <table><thead><tr>${CMPCOL.map(c=>`<th class="sort ${c[0]==='key'?'l':''} ${sk===c[0]?'on':''}" data-sort="${c[0]}">${c[0]==='key'?esc(d.label):c[1]}${sk===c[0]?' ▼':''}</th>`).join('')}</tr></thead><tbody>
+  ${rows.map(r=>`<tr class="${r.n<100?'few':''}"><td class="l">${esc(r.key)}</td><td>${num(r.n)}</td><td class="${diff(r.c1,base.c1)}">${pct(r.c1)}</td>
+    ${['c2','c3','c4','c5','c6'].map(k=>`<td style="${heat(r[k])}">${pct(r[k])}</td>`).join('')}
+    <td class="${diff(r.nige,base.nige)}">${pct(r.nige)}</td><td class="${diff(r.manshu,base.manshu)}">${pct(r.manshu)}</td><td>${pct(r.kata)}</td><td>${yen(r.avg3t)}</td></tr>`).join('')}
+  </tbody></table>
+  <div class="muted" style="margin-top:6px">数字は「そのコースから1着が出た割合」。緑／赤＝全体より2ポイント以上高い／低い。2〜6コースは濃いほど高い。見出しを押すと並べ替え。</div>${fewNote}</section>`;
+}
+
+/* ===== 出目と配当 ===== */
+async function renderCombos(){
+  const d=await getJSON('/lab/api/combos?'+qs({bet:F.bet,top:60}));
+  if(!d.n) return '<div class="card">条件に合うレースがありません。</div>';
+  const bmax=Math.max(...d.bands.map(b=>b.n));
+  let rows=d.rows.slice(); const sk=F.sort&&['hits','avg','roi'].includes(F.sort)?F.sort:'hits';
+  rows.sort((a,b)=>b[sk]-a[sk]);
+  const roi=v=>v==null?'—':`<span class="${v>=1?'up':''}">${(v*100).toFixed(0)}%</span>`;
+  const both=r=>r.roi1>=1&&r.roi2>=1;
+  return `<div class="dimsel">${[['3t','3連単'],['2t','2連単']].map(x=>`<button data-bet="${x[0]}" class="${F.bet===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>
+  <div class="grid2"><div><section class="card"><h2>3連単 配当の分布<span class="note">${num(d.n)}R</span></h2>
+   <table><tbody>${d.bands.map(b=>`<tr><td class="l">${b.band}</td><td class="l">${hb(b.n/d.n,bmax/d.n)}</td><td>${num(b.n)}R</td></tr>`).join('')}</tbody></table></section></div>
+  <div><section class="card"><h2>見方</h2><div class="muted">
+   「回収率」は、条件に合う全レースでその目を毎回100円買った場合の払戻÷購入額です（確定配当なので、締切前に買う実際の値とは少しずれます）。<br>
+   期間を真ん中（${esc(d.split)}）で前半・後半に分け、両方で100%を超えた目だけ緑の★を付けます。片方だけ高い目は偶然の可能性が高いです。<br>
+   控除率が約25%あるので、全部の目を買うと回収率は約75%になります。</div></section></div></div>
+  <section class="card"><h2>${F.bet==='3t'?'3連単':'2連単'}の出目ランキング<span class="note">全${d.kinds}通り中 上位${rows.length}（前半${num(d.n1)}R／後半${num(d.n2)}R）</span></h2>
+  <table><thead><tr><th class="l">出目</th>${[['hits','出現回数'],['rate','出現率'],['avg','平均払戻'],['roi','回収率']].map(c=>`<th class="${c[0]!=='rate'?'sort':''} ${sk===c[0]?'on':''}" data-sort="${c[0]}">${c[1]}${sk===c[0]?' ▼':''}</th>`).join('')}<th>前半</th><th>後半</th><th></th></tr></thead><tbody>
+  ${rows.map(r=>`<tr class="${r.hits<10?'few':''}"><td class="l">${r.combo.split('-').map(lane).join(' ')}</td><td>${num(r.hits)}</td><td>${pct(r.rate,2)}</td><td>${yen(r.avg)}</td><td>${roi(r.roi)}</td><td>${roi(r.roi1)}</td><td>${roi(r.roi2)}</td><td>${both(r)?'<span class="up">★</span>':''}</td></tr>`).join('')}
+  </tbody></table><div class="muted" style="margin-top:6px">出現10回未満は薄い色。見出しを押すと並べ替え。</div></section>
+  <div class="warn">たくさんの目や条件を見比べると、偶然100%を超えるものは必ず出てきます。前半・後半・別の期間でも続くかを確かめてください。</div>`;
+}
+
+/* ===== 選手 ===== */
+async function renderRacer(){
+  let h=`<section class="card"><h2>選手を探す</h2><form class="search" id="rform"><input id="rq" placeholder="名前の一部か登録番号（例：峰竜太、4320）" value=""><button>検索</button></form><div class="rlist" id="rlist"></div></section>`;
+  if(!F.reg) return h+'<div class="muted">名前で探すと、コース別の決まり手（全国・場別）、コース別・場別の成績、最近の成績が見られます。期間は上の「絞り込み」で変えられます（他の条件は選手には効きません）。</div>';
+  const d=await getJSON(`/lab/api/racer/${F.reg}?period=${F.period}${F.rj?'&jcd='+F.rj:''}`), p=d.profile||{}, t=d.total;
+  const where=d.venue?esc(d.venue):'全国';
+  const mx=Math.max(...d.by_course.map(c=>c.win),0.01), vmx=Math.max(...d.by_venue.map(c=>c.win),0.01), mmx=Math.max(...d.by_month.map(m=>m.win),0.01);
+  h+=`<section class="card"><h2>${esc(p.name||t.name||'')} <span class="note">${esc(p.name_kana||'')}　登録 ${d.reg_no}　${esc(p.branch||'')}支部　${esc(p.grade||'')}${p.age?'　'+p.age+'歳':''}</span></h2>
+   <div class="kpis" style="margin:0">
+    <div class="kpi"><div class="k">出走（${where}・直近${label('period',F.period)}）</div><div class="v">${num(t.n)}</div><div class="s">F・欠場等 ${pct(t.out)}</div></div>
+    <div class="kpi"><div class="k">1着率</div><div class="v">${pct(t.win)}</div><div class="s">2連対 ${pct(t.top2)}・3連対 ${pct(t.top3)}</div></div>
+    <div class="kpi"><div class="k">平均ST</div><div class="v">${t.st!=null?t.st.toFixed(3):'—'}</div><div class="s">公式 ${p.avg_st!=null?p.avg_st:'—'}</div></div>
+    <div class="kpi"><div class="k">公式勝率</div><div class="v">${p.win_rate??'—'}</div><div class="s">2連対率 ${p.top2_rate??'—'}%（${esc(p.calc_from||'')}〜${esc(p.calc_to||'')}）</div></div>
+   </div></section>
+  ${racerVenueSel(d)}
+  ${racerKim(d,where)}
+  <section class="card"><h2>コース別<span class="note">${where}</span></h2><table><thead><tr><th class="l">コース</th><th>出走</th><th class="l">1着率</th><th>2連対率</th><th>3連対率</th><th>平均ST</th><th class="l">1着時の決まり手</th></tr></thead><tbody>
+   ${d.by_course.map(c=>`<tr class="${c.n<10?'few':''}"><td class="l">${lane(c.course)}</td><td>${c.n}</td><td class="l">${hb(c.win,mx)}</td><td>${pct(c.top2)}</td><td>${pct(c.top3)}</td><td>${c.st!=null?c.st.toFixed(3):'—'}</td><td class="l">${stack(c)}</td></tr>`).join('')}
+   </tbody></table>${legend()}</section>
+  <div class="grid2"><div><section class="card"><h2>場別</h2><table><thead><tr><th class="l">場</th><th>出走</th><th class="l">1着率</th><th>2連対率</th><th>3連対率</th></tr></thead><tbody>
+   ${d.by_venue.map(v=>`<tr class="${v.n<10?'few':''}"><td class="l">${esc(v.venue)}</td><td>${v.n}</td><td class="l">${hb(v.win,vmx)}</td><td>${pct(v.top2)}</td><td>${pct(v.top3)}</td></tr>`).join('')}</tbody></table></section></div>
+  <div><section class="card"><h2>月ごとの1着率</h2><div class="spark">${d.by_month.map(m=>`<i class="${m.win>=t.win?'hi':''}" style="height:${m.win/mmx*100}%" title="${m.ym} ${pct(m.win)}（${m.n}走）"></i>`).join('')}</div>
+   <div class="muted" style="display:flex;justify-content:space-between"><span>${esc((d.by_month[0]||{}).ym||'')}</span><span>濃い＝期間平均以上</span><span>${esc((d.by_month[d.by_month.length-1]||{}).ym||'')}</span></div></section></div></div>
+  <section class="card"><h2>最近の成績<span class="note">新しい順30走</span></h2><table><thead><tr><th class="l">日付</th><th class="l">場</th><th>R</th><th class="l">種別</th><th>枠</th><th>コース</th><th>着</th><th>ST</th><th class="l">決まり手</th><th>展示順</th><th>モーター2連</th></tr></thead><tbody>
+   ${d.recent.map(r=>`<tr><td class="l">${esc(r.d.slice(5))}</td><td class="l">${esc(r.venue)}</td><td>${r.rno}</td><td class="l">${esc(r.rclass||'')}</td><td>${lane(r.lane)}</td><td>${r.course||'—'}</td><td class="${r.rank===1?'rank1':''}">${r.rank||'失'}</td><td>${r.st!=null?r.st.toFixed(2):'—'}</td><td class="l">${esc(r.kim||'')}</td><td>${r.ex_rank||'—'}</td><td>${r.motor2!=null?r.motor2.toFixed(1):'—'}</td></tr>`).join('')}
+  </tbody></table></section>`;
+  return h;
+}
+/* 選手のコース別決まり手（場別・全国）2026-12-11 */
+const KL=[['nige','逃げ'],['sashi','差し'],['makuri','まくり'],['makurizashi','まくり差し'],['nuki','抜き'],['megumare','恵まれ']];
+function racerVenueSel(d){
+  const vs=d.by_venue.map(v=>[String(v.jcd),v.venue,v.n]);
+  if(F.rj&&!vs.some(v=>v[0]===String(F.rj))){const m=(META.venues||[]).find(v=>String(v.jcd)===String(F.rj));vs.unshift([String(F.rj),m?m.name:F.rj,0]);}
+  return `<section class="card"><h2>場を選ぶ<span class="note">全国か場ごとに、下の決まり手・コース別・月別が切り替わります（場別は件数が少なくなりがち）</span></h2>
+  <div class="dimsel" style="margin:0"><button data-rj="" class="${!F.rj?'on':''}">全国</button>${vs.map(v=>`<button data-rj="${v[0]}" class="${String(F.rj)===v[0]?'on':''}">${esc(v[1])} <span class="muted">${v[2]}</span></button>`).join('')}</div></section>`;
+}
+function racerKim(d,where){
+  const A={};(d.avg_course||[]).forEach(a=>A[a.course]=a);
+  const sum=(r,p)=>KL.reduce((s,k)=>s+(r[p+k[0]]||0),0);
+  const cell=(r,p,a)=>{const tot=sum(r,p),v=r[p+KL[0][0]];return KL.map(k=>{const c=r[p+k[0]]||0,sh=tot?c/tot:null,at=a?sum(a,p):0,ash=at?(a[p+k[0]]||0)/at:null;
+    const hi=tot>=3&&sh!=null&&ash!=null&&sh>=ash+0.1;return `<td class="${hi?'best':''}">${c?c:'<span class="muted">0</span>'}<div class="muted" style="font-size:11px">${sh!=null?pct(sh,0):''}</div></td>`;}).join('');};
+  const avgcell=(a,p)=>{const at=a?sum(a,p):0;return KL.map(k=>`<td class="muted" style="font-size:11px">${at?pct((a[p+k[0]]||0)/at,0):'—'}</td>`).join('');};
+  const head=`<th>${KL.map(k=>k[1]).join('</th><th>')}</th>`;
+  const tw=html=>`<div style="overflow-x:auto">${html}</div>`;
+  const win=tw(`<table><thead><tr><th class="l">コース</th><th>出走</th><th>1着</th>${head}</tr></thead><tbody>${d.by_course.map(r=>{const a=A[r.course],w=sum(r,'k_');return `
+    <tr class="${r.n<10?'few':''}"><td class="l">${lane(r.course)}</td><td>${r.n}</td><td><b>${w}</b><div class="muted" style="font-size:11px">${pct(r.win,0)}</div></td>${cell(r,'k_',a)}</tr>
+    <tr style="background:#f7f9fb"><td class="l muted" style="font-size:11px">平均</td><td></td><td class="muted" style="font-size:11px">${a?pct(a.win,0):'—'}</td>${avgcell(a,'k_')}</tr>`;}).join('')}</tbody></table>`);
+  const lose=tw(`<table><thead><tr><th class="l">コース</th><th>負け</th>${head}</tr></thead><tbody>${d.by_course.map(r=>{const a=A[r.course],l=sum(r,'l_');return `
+    <tr class="${r.n<10?'few':''}"><td class="l">${lane(r.course)}</td><td><b>${l}</b></td>${cell(r,'l_',a)}</tr>
+    <tr style="background:#f7f9fb"><td class="l muted" style="font-size:11px">平均</td><td></td>${avgcell(a,'l_')}</tr>`;}).join('')}</tbody></table>`);
+  return `<section class="card"><h2>コース別の決まり手<span class="note">${where}・直近${label('period',F.period)}</span></h2>
+   <div class="muted" style="margin-bottom:6px">上の数字＝回数、下の％＝そのコースで勝った（負けた）うちの割合。灰色の「平均」は${where}の全選手。平均より10ポイント以上多いところは緑。</div>
+   <h3 style="font-size:14px;margin:8px 0 4px">勝ち方（1着の時の決まり手）</h3>${win}
+   <h3 style="font-size:14px;margin:14px 0 4px">負け方（負けた時、1着艇の決まり手）<span class="muted" style="font-weight:400;font-size:12px">　例：1コースで「差し」が多い＝差されやすい</span></h3>${lose}</section>`;
+}
+document.addEventListener('submit',async e=>{if(e.target.id!=='rform')return;e.preventDefault();
+  const q=$('#rq').value.trim();if(!q)return;$('#rlist').innerHTML='<div class="loading">検索中…</div>';
+  try{const rs=await getJSON('/lab/api/racer/search?q='+encodeURIComponent(q));
+    $('#rlist').innerHTML=rs.length?rs.map(r=>`<button data-reg="${r.reg_no}"><span><b>${esc(r.name)}</b> <span class="muted">${r.reg_no}</span></span><span class="muted">${r.n}走・最終 ${esc(r.last)}</span></button>`).join(''):'<div class="muted">見つかりませんでした。</div>';
+    if(rs.length===1){F.reg=String(rs[0].reg_no);writeHash();render();}
+  }catch(err){$('#rlist').innerHTML='<div class="down">'+esc(err.message)+'</div>';}
+});
+document.addEventListener('click',e=>{
+  const rb=e.target.closest('.rlist button');if(rb){F.reg=rb.dataset.reg;writeHash();render();return;}
+  const db=e.target.closest('.dimsel button');if(db){if(db.dataset.rj!==undefined){F.rj=db.dataset.rj;}if(db.dataset.dim){F.dim=db.dataset.dim;F.sort='';}if(db.dataset.bet){F.bet=db.dataset.bet;}writeHash();render();return;}
+  const th=e.target.closest('th.sort');if(th){F.sort=th.dataset.sort;writeHash();render();return;}
+});
+
+
+/* ===== 万舟率（/pc のパネルから移設 2026-12-11。データは /m/manshu・/m/manshu_ai・/m/manshu_rno） ===== */
+const MS_DIMS=[['today','今日の場'],['venue','場'],['grade','グレード'],['session','開催'],['race_no','R番号'],['race_class','種別'],['month','月'],['year','年']];
+const MS_PER=[['last30','30日'],['last90','90日'],['last365','1年'],['since2020','2020〜'],['all','全期間']];
+const msaiPct=v=>v!=null?(v*100).toFixed(0)+'%':'—';
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const nowHM=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
+const msSeg=(k,list,cur)=>`<div class="seg" style="display:flex;flex-wrap:wrap;margin:2px 0 6px">${list.map(x=>`<button data-msk="${k}" data-v="${x[0]}" class="${x[0]===cur?'on':''}">${x[1]}</button>`).join('')}</div>`;
+async function msaiTodayHTML(){
+  try{
+    const d=await getJSON('/m/manshu_ai?date='+todayStr()), t=nowHM();
+    const up=d.rows.filter(r=>r.p!=null&&!r.payout3t&&(r.close_at||'')>=t).sort((a,b)=>b.p-a.p).slice(0,12);
+    const done=d.rows.filter(r=>r.p!=null&&r.payout3t);
+    let chk='';
+    if(done.length>=20){ const s=done.slice().sort((a,b)=>b.p-a.p), k=Math.max(1,Math.round(s.length/4)), rate=a=>a.filter(r=>r.payout3t>=10000).length/a.length;
+      chk=`<div class="muted" style="margin-top:4px">今日の答え合わせ（${done.length}R）：AI上位1/4の万舟率 ${(rate(s.slice(0,k))*100).toFixed(0)}% ／ 下位1/4 ${(rate(s.slice(-k))*100).toFixed(0)}%</div>`; }
+    return `<div class="card"><h2>AI万舟率 高い順（これからのレース） <span class="note">全体平均 ${msaiPct(d.base)}</span></h2>
+    <table><thead><tr><th class="l">レース</th><th class="l">締切</th><th>AI万舟率</th><th></th><th class="l">根拠</th></tr></thead><tbody>${up.map(r=>`<tr><td class="l"><a href="/pc#race=${r.id}">${esc(r.venue)} ${r.race_no}R ›</a></td><td class="l">${esc(r.close_at||'')}</td><td class="${d.base&&r.p>=d.base*1.3?'best':''}">${msaiPct(r.p)}</td><td><div class="msbar"><i style="width:${Math.min(100,r.p/0.4*100)}%"></i></div></td><td class="l muted">${r.stage==='post'?'展示込み':'出走表のみ'}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">これからのレースはありません</td></tr>'}</tbody></table>${chk}
+    <div class="muted" style="margin-top:4px">選手の勝率の差・1号艇の強さ・場・展示などから予測。レース名を押すとレース画面で開きます。</div></div>`;
+  }catch(e){return '<div class="card down">AI万舟率の取得に失敗: '+esc(e.message)+'</div>';}
+}
+async function msRnoHTML(jcd,per){
+  try{
+    const d=await getJSON('/m/manshu_rno?jcd='+jcd+'&period='+per), mx=Math.max(1,...d.rows.map(r=>r.rate||0));
+    return `<div class="card" style="border-color:var(--navy)"><div class="row"><b>${esc(d.venue||'')} のレース別 万舟率</b><span class="muted">この場の平均 ${d.rate!=null?d.rate.toFixed(1)+'%':'—'}（${(d.n||0).toLocaleString()}R）</span><button class="btn" id="msVclose" style="margin-left:auto">閉じる</button></div>
+    <table><thead><tr><th class="l">R</th><th>件数</th><th>万舟率</th><th></th><th>平均払戻</th><th>最高払戻</th></tr></thead><tbody>${d.rows.map(r=>`<tr class="${r.n<50?'muted':''}"><td class="l">${r.race_no}R</td><td>${r.n.toLocaleString()}</td><td class="${d.rate!=null&&r.rate>d.rate?'best':''}">${r.rate.toFixed(1)}%</td><td><div class="msbar"><i style="width:${Math.min(100,r.rate/mx*100)}%;${d.rate!=null&&r.rate>d.rate?'':'opacity:.4'}"></i></div></td><td>${r.avg_payout?Math.round(r.avg_payout).toLocaleString()+'円':'—'}</td><td>${r.max_payout?r.max_payout.toLocaleString()+'円':'—'}</td></tr>`).join('')}</tbody></table>
+    <div class="muted" style="margin-top:4px">濃い色＝この場の平均より高いR。期間は上の切り替えに連動。件数が少ないRは偶然の差が大きいです。</div></div>`;
+  }catch(e){return '<div class="card down">レース別の取得に失敗: '+esc(e.message)+'</div>';}
+}
+async function renderManshu(){
+  const dim=F.msdim, noPer=dim==='year', per=noPer?'all':F.msper;
+  const d=await getJSON('/m/manshu?dim='+dim+'&period='+per+(dim==='today'?'&date='+todayStr():'')), base=d.base?d.base.rate:null;
+  const mx=Math.max(1,...d.rows.map(r=>r.rate||r.venue_rate||0));
+  const bar=v=>`<div class="msbar"><i style="width:${v?Math.min(100,v/mx*100):0}%;${base!=null&&v>base?'':'opacity:.4'}"></i></div>`;
+  const f1=v=>v!=null?v.toFixed(1)+'%':'—';
+  let h=`<div class="card"><h2>万舟率 <span class="note">3連単払戻1万円以上の割合</span></h2>${msSeg('msdim',MS_DIMS,dim)}${noPer?'':msSeg('msper',MS_PER,F.msper)}
+  <div class="muted" style="margin-bottom:6px">全体平均 <b>${f1(base)}</b>（${d.base?d.base.n.toLocaleString():0}R）。データ ${esc(d.meta.last_date||'')}まで。平均より高いものは濃い色。${dim==='today'||dim==='venue'?'場を押すと、その場の1〜12R別の万舟率が出ます。':''}</div>`;
+  if(dim==='today'){
+    h+=`<table><thead><tr><th class="l">場</th><th class="l">開催</th><th>場の率</th><th></th><th>開催別</th><th>今日</th><th>最高払戻</th></tr></thead><tbody>${d.rows.map(r=>`<tr class="mspick ${F.msv==r.jcd?'on':''}" data-mj="${r.jcd}"><td class="l">${esc(r.venue)} ›</td><td class="l">${esc(r.session||'—')}</td><td>${f1(r.venue_rate)}</td><td>${bar(r.venue_rate)}</td><td>${f1(r.vs_rate)}</td><td class="${r.manshu?'best':''}">${r.manshu||0}/${r.done}</td><td>${r.max_payout?r.max_payout.toLocaleString()+'円':'—'}</td></tr>`).join('')||'<tr><td colspan="7" class="muted">開催なし</td></tr>'}</tbody></table><div class="muted" style="margin-top:4px">場の率・開催別は選んだ期間の実績。今日＝万舟数／結果が出たレース数。</div>`;
+  }else{
+    const rs=d.rows.slice(); if(dim==='venue') rs.sort((a,b)=>b.rate-a.rate);
+    h+=`<table><thead><tr><th class="l">${MS_DIMS.find(x=>x[0]===dim)[1]}</th><th>件数</th><th>万舟率</th><th></th><th>平均払戻</th></tr></thead><tbody>${rs.map(r=>`<tr ${dim==='venue'?`class="mspick ${F.msv==parseInt(r.key)?'on':''}" data-mj="${parseInt(r.key)}"`:''}><td class="l">${esc(r.key)}${dim==='venue'?' ›':''}</td><td>${r.n.toLocaleString()}</td><td class="${base!=null&&r.rate>base?'best':''}">${r.rate.toFixed(1)}%</td><td>${bar(r.rate)}</td><td>${r.avg_payout?Math.round(r.avg_payout).toLocaleString()+'円':'—'}</td></tr>`).join('')}</tbody></table>`;
+  }
+  h+='</div>';
+  const rno=(dim==='today'||dim==='venue')&&F.msv?await msRnoHTML(F.msv,per):'';
+  const ai=dim==='today'?await msaiTodayHTML():'';
+  return rno+ai+h;
+}
+
+/* ===== 描画 ===== */
+let seq=0;
+async function render(){
+  const my=++seq; document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===F.tab));
+  const m=$('#main'); m.style.opacity='.5';
+  try{
+    const noF=F.tab==='manshu'; $('#fsum').style.display=noF?'none':''; $('#fpanel').style.display=noF?'none':'';
+    const h=await ({course:renderCourse,compare:renderCompare,combos:renderCombos,racer:renderRacer,manshu:renderManshu}[F.tab]||renderCourse)();
+    if(my!==seq) return; m.innerHTML=h;
+  }catch(e){ if(my===seq) m.innerHTML='<div class="card down">読み込みに失敗しました：'+esc(e.message)+'</div>'; }
+  m.style.opacity='';
+}
+(async function(){
+  readHash();
+  try{META=await getJSON('/lab/api/meta');}catch(e){$('#main').innerHTML='<div class="card down">'+esc(e.message)+'</div>';return;}
+  renderFilters(); render();
+})();
+window.addEventListener('hashchange',()=>{const before=JSON.stringify(F);readHash();if(JSON.stringify(F)!==before){renderFilters();render();}});
+</script>
+<script>if('serviceWorker' in navigator&&/^https:|^http:\/\/localhost/.test(location.href)){navigator.serviceWorker.register('/pc/sw.js',{scope:'/'}).catch(()=>{});}</script>
+</body>
+</html>

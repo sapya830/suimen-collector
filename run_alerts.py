@@ -55,6 +55,41 @@ def _save_state(s: set) -> None:
     STATE.write_text(json.dumps(sorted(s)), encoding="utf-8")
 
 
+PAPER_STATE = Path(__file__).resolve().parent / "alerts_paper_state.json"
+
+
+def _paper_notify(conn, webhook, dry_run=False) -> int:
+    """paper ルール（3連単、60秒前オッズ<30 かつ 補正確率×オッズ>1.0）に当てはまったレースを通知。
+    paper は締切58秒前〜締切に判断するので、通知は締切直前〜直後になる。購入なしの記録の知らせ。2026-12-11 案A"""
+    try:
+        sent = set(json.loads(PAPER_STATE.read_text())) if PAPER_STATE.exists() else set()
+    except Exception:
+        sent = set()
+    try:
+        rows = conn.execute("""SELECT b.race_id, group_concat(b.combo || ' ' || printf('%.1f', b.odds) || '倍', '、') bets, count(*) n
+                               FROM paper_bets b JOIN race r ON r.id=b.race_id
+                               WHERE r.race_date=? GROUP BY b.race_id""", (date.today().isoformat(),)).fetchall()
+    except Exception as e:  # noqa: BLE001  paper テーブルが無い等。通知全体は止めない
+        print("paper通知スキップ:", e); return 0
+    n = 0
+    for r in rows:
+        rid = r["race_id"]
+        if rid in sent:
+            continue
+        meta = _race_meta(conn, rid)
+        res = {"signals": [{"type": "paper該当", "msg": f"paperルールに該当（{r['n']}点）: {r['bets']}"}]}
+        if dry_run:
+            print(f"[paper] {meta.get('venue')} {meta.get('rno')}R " + res["signals"][0]["msg"]); continue
+        try:
+            send_discord(webhook, build_discord_payload(meta, res)); sent.add(rid); n += 1
+            print(f"通知: {meta.get('venue')} {meta.get('rno')}R paper該当")
+        except Exception as e:  # noqa: BLE001
+            print(f"Discord失敗 paper rid={rid}: {e}")
+    if not dry_run:
+        PAPER_STATE.write_text(json.dumps(sorted(sent)), encoding="utf-8")
+    return n
+
+
 def _race_meta(conn, race_id: int) -> dict:
     row = conn.execute(
         "SELECT r.race_no, r.close_at, v.name AS venue "
@@ -194,7 +229,15 @@ def main() -> None:
                     _last_res = time.time()
             except Exception as e:  # noqa: BLE001
                 print("巡回エラー:", e)
-            time.sleep(args.interval)
+            # paper該当は締切直前に決まるので、待ち時間中も20秒ごとに確認（2026-12-11 案A）
+            waited = 0
+            while waited < args.interval:
+                time.sleep(min(20, args.interval - waited)); waited += 20
+                if args.webhook:
+                    try:
+                        _paper_notify(conn, args.webhook)
+                    except Exception as e:  # noqa: BLE001
+                        print("paper通知エラー:", e)
     else:
         print("--test / --race-id / --date / --loop のいずれかを指定")
 

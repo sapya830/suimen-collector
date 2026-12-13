@@ -4821,7 +4821,7 @@ table.betting th,table.ai-table th,.record-table th{padding-top:9px;padding-bott
 
   <div class="record-panel">
     <h2>レース記録 ― 検証のための蓄積</h2>
-    <div class="sub">結果を記録して蓄積します。データが溜まったらレポートを出力し、AIに貼り付けて傾向分析を依頼できます。統計的に意味のある傾向を見るには数十レース以上が必要です。</div>
+    <div class="sub">「この予想を記録」を押すと、その時点の予想（買い目）を保存します。着順と払戻は締切後に自動で取得します（開いている間は1分ごと）。データが溜まったらレポートを出力し、AIに貼り付けて傾向分析を依頼できます。統計的に意味のある傾向を見るには数十レース以上が必要です。</div>
 
     <div class="record-form">
       <div class="record-field">
@@ -6894,7 +6894,7 @@ document.getElementById('saveRecordBtn').addEventListener('click', async ()=>{
   const payout = parseFloat(document.getElementById('recPayout').value) || 0;
 
   if(!race){
-    status.textContent = 'レース名は必須です（レースを取得すると自動入力されます）';
+    status.textContent = '先にレースを取得してください';
     status.className = 'warn';
     return;
   }
@@ -6911,6 +6911,7 @@ document.getElementById('saveRecordBtn').addEventListener('click', async ()=>{
     return;
   }
 
+  if(!snap.raceId){ status.textContent = 'レースを取得してから記録してください（結果を自動取得するため）'; status.className = 'warn'; return; }
   const hitBet = snap.bets.find(b=>b.combo === result);
   const record = {
     id: Date.now(),
@@ -6931,8 +6932,9 @@ document.getElementById('saveRecordBtn').addEventListener('click', async ()=>{
     document.getElementById('recPayout').value = '';
     renderRecords();
   } else if(ok){
-    status.textContent = `記録しました(通算${records.length}件)`;
+    status.textContent = `記録しました(通算${records.length}件)。結果は締切後に自動で入ります`;
     status.className = 'ok';
+    setTimeout(()=>autoFetchResults(true), 500);
     document.getElementById('recResult').value = '';
     document.getElementById('recPayout').value = '';
     renderRecords();
@@ -6942,7 +6944,7 @@ document.getElementById('saveRecordBtn').addEventListener('click', async ()=>{
   }
 });
 
-async function autoFetchResults(){
+async function autoFetchResults(quiet){
   const status=document.getElementById('recordStatus');
   const apiInput=document.getElementById('collectorApi');
   let base=((apiInput&&apiInput.value)||'').trim();
@@ -6950,8 +6952,8 @@ async function autoFetchResults(){
   if(!base) base=(/^https?:$/.test(location.protocol)?location.origin:'http://localhost:8000');
   while(base.endsWith('/')) base=base.slice(0,-1);
   const targets=records.filter(r=>!r.result && r.raceId);
-  if(targets.length===0){ status.textContent='自動取得できる記録がありません（予想保存時にレースを取得しておく必要があります）'; status.className='warn'; return; }
-  status.textContent='結果を取得中…'; status.className='';
+  if(targets.length===0){ if(quiet) return; status.textContent='自動取得できる記録がありません（予想保存時にレースを取得しておく必要があります）'; status.className='warn'; return; }
+  if(!quiet){ status.textContent='結果を取得中…'; status.className=''; }
   let filled=0, pending=0, failed=0;
   for(const r of targets){
     try{
@@ -6974,9 +6976,10 @@ async function autoFetchResults(){
   const parts=[`${filled}件を確定`];
   if(pending) parts.push(`${pending}件は結果未確定`);
   if(failed) parts.push(`${failed}件は取得失敗`);
+  if(quiet && filled===0) return;
   status.textContent=parts.join(' / '); status.className= filled>0?'ok':'warn';
 }
-(function(){ const b=document.getElementById('autoResultBtn'); if(b) b.addEventListener('click', autoFetchResults); })();
+(function(){ const b=document.getElementById('autoResultBtn'); if(b) b.addEventListener('click', ()=>autoFetchResults(false)); })();
 
 function renderRecords(){
   const tbody = document.getElementById('recordBody');
@@ -7136,7 +7139,16 @@ document.getElementById('clearRecordsBtn').addEventListener('click', async ()=>{
 
 // 日付欄に今日の日付を初期表示
 document.getElementById('recDate').value = new Date().toISOString().slice(0,10);
+// 手入力欄は使わない（レース・日付はレース取得時に自動、着順・払戻は自動取得）
+(function(){
+  ['recRace','recDate','recResult','recPayout'].forEach(function(id){ var e=document.getElementById(id); var w=e&&e.closest('.record-field'); if(w) w.style.display='none'; });
+  var ab=document.getElementById('autoResultBtn'); if(ab) ab.style.display='none';
+  var sb=document.getElementById('saveRecordBtn'); if(sb){ sb.textContent='この予想を記録';
+    var t=document.createElement('span'); t.id='recTarget'; t.style.cssText='font-size:13px;align-self:center;'; t.textContent='記録対象: レース未取得'; sb.parentNode.insertBefore(t, sb); }
+})();
 loadRecords();
+setTimeout(function(){ autoFetchResults(true); }, 2000);
+setInterval(function(){ autoFetchResults(true); }, 60*1000);
 
 // ===== 競艇場の選択とコース有利度 =====
 const venueSelect = document.getElementById('venueSelect');
@@ -7443,7 +7455,7 @@ function openLanesPanel(){var b=document.getElementById('lanesToggle'),p=documen
       try{
         window.currentRaceMeta={id:hit.id, venue:d.race.venue, rno:Number(rno), date:date};
         const _rr=document.getElementById('recRace'); if(_rr) _rr.value=(d.race.venue||'')+Number(rno)+'R';
-        const _rd=document.getElementById('recDate'); if(_rd) _rd.value=date;
+        const _rd=document.getElementById('recDate'); if(_rd) _rd.value=date; const _rt=document.getElementById('recTarget'); if(_rt) _rt.textContent='記録対象: '+(_rr?_rr.value:'')+'（'+date+'）';
       }catch(e){}
 
       // 会場係数(VENUE_COEF)を正しいレース場に合わせる

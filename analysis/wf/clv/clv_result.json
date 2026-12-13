@@ -1,0 +1,1087 @@
+{
+ "period": [
+  "2026-07-13",
+  "2026-12-11"
+ ],
+ "races_ok": 19435,
+ "board_coverage": {
+  "30min": 0,
+  "10min": 18198,
+  "3min": 18280,
+  "60s": 18289
+ },
+ "board_lead_sec_median": {
+  "30min": NaN,
+  "10min": 759.0,
+  "3min": 263.0,
+  "60s": 92.0
+ },
+ "rule": "wf_baseline ev_60s t=1.0: 月次WFモデル確率×判断時オッズ>1.0、各100円、オッズ上限なし",
+ "main": {
+  "30min": {
+   "bets": 0
+  },
+  "10min": {
+   "races": 18137,
+   "bets": 385293,
+   "roi": 0.7084,
+   "ci95": [
+    0.674,
+    0.743
+   ],
+   "hit_rate_bet": 0.0153,
+   "hit_rate_race": 0.3249,
+   "mean_model_p": 0.0271,
+   "mean_market_p": 0.0126,
+   "mean_inv_odds": 0.0168,
+   "max_dd_yen": 11239940,
+   "clv_mean": 0.0408,
+   "clv_median": -0.0522,
+   "clv_win_rate": 0.4489,
+   "clv_n": 385204
+  },
+  "3min": {
+   "races": 18220,
+   "bets": 424885,
+   "roi": 0.6865,
+   "ci95": [
+    0.647,
+    0.73
+   ],
+   "hit_rate_bet": 0.0121,
+   "hit_rate_race": 0.2819,
+   "mean_model_p": 0.0234,
+   "mean_market_p": 0.011,
+   "mean_inv_odds": 0.0147,
+   "max_dd_yen": 13337600,
+   "clv_mean": -0.0462,
+   "clv_median": -0.0908,
+   "clv_win_rate": 0.3631,
+   "clv_n": 424873
+  },
+  "60s": {
+   "races": 18226,
+   "bets": 444866,
+   "roi": 0.6823,
+   "ci95": [
+    0.643,
+    0.725
+   ],
+   "hit_rate_bet": 0.0111,
+   "hit_rate_race": 0.2713,
+   "mean_model_p": 0.0221,
+   "mean_market_p": 0.0103,
+   "mean_inv_odds": 0.0138,
+   "max_dd_yen": 14138630,
+   "clv_mean": -0.046,
+   "clv_median": -0.0837,
+   "clv_win_rate": 0.3414,
+   "clv_n": 444866
+  }
+ },
+ "common_races_ref": {
+  "races": 0,
+  "30min": {
+   "bets": 0
+  },
+  "10min": {
+   "bets": 0
+  },
+  "3min": {
+   "bets": 0
+  },
+  "60s": {
+   "bets": 0
+  }
+ },
+ "by_jcd": {
+  "30min": {},
+  "10min": {
+   "1": {
+    "bets": 10373,
+    "roi": 0.7219,
+    "clv_mean": 0.0244,
+    "clv_win_rate": 0.4352
+   },
+   "2": {
+    "bets": 19984,
+    "roi": 0.6222,
+    "clv_mean": 0.0667,
+    "clv_win_rate": 0.4857
+   },
+   "3": {
+    "bets": 17194,
+    "roi": 0.7479,
+    "clv_mean": 0.0923,
+    "clv_win_rate": 0.5298
+   },
+   "4": {
+    "bets": 19850,
+    "roi": 0.7534,
+    "clv_mean": 0.0698,
+    "clv_win_rate": 0.4811
+   },
+   "5": {
+    "bets": 18980,
+    "roi": 0.5163,
+    "clv_mean": 0.0248,
+    "clv_win_rate": 0.4319
+   },
+   "6": {
+    "bets": 17302,
+    "roi": 0.7917,
+    "clv_mean": 0.0736,
+    "clv_win_rate": 0.4687
+   },
+   "7": {
+    "bets": 9641,
+    "roi": 0.7836,
+    "clv_mean": 0.0046,
+    "clv_win_rate": 0.4032
+   },
+   "8": {
+    "bets": 19391,
+    "roi": 0.8318,
+    "clv_mean": 0.0778,
+    "clv_win_rate": 0.4701
+   },
+   "9": {
+    "bets": 20924,
+    "roi": 0.7012,
+    "clv_mean": 0.0638,
+    "clv_win_rate": 0.4541
+   },
+   "10": {
+    "bets": 19118,
+    "roi": 0.6699,
+    "clv_mean": 0.0284,
+    "clv_win_rate": 0.4439
+   },
+   "11": {
+    "bets": 18665,
+    "roi": 0.7324,
+    "clv_mean": 0.078,
+    "clv_win_rate": 0.4674
+   },
+   "12": {
+    "bets": 12989,
+    "roi": 0.7683,
+    "clv_mean": 0.0086,
+    "clv_win_rate": 0.4231
+   },
+   "13": {
+    "bets": 23033,
+    "roi": 0.587,
+    "clv_mean": 0.0166,
+    "clv_win_rate": 0.4217
+   },
+   "14": {
+    "bets": 18316,
+    "roi": 0.7331,
+    "clv_mean": 0.0449,
+    "clv_win_rate": 0.4614
+   },
+   "15": {
+    "bets": 9806,
+    "roi": 0.6911,
+    "clv_mean": 0.0432,
+    "clv_win_rate": 0.4556
+   },
+   "16": {
+    "bets": 17492,
+    "roi": 0.8525,
+    "clv_mean": 0.0655,
+    "clv_win_rate": 0.4664
+   },
+   "17": {
+    "bets": 17373,
+    "roi": 0.7613,
+    "clv_mean": 0.0956,
+    "clv_win_rate": 0.4805
+   },
+   "18": {
+    "bets": 19639,
+    "roi": 0.662,
+    "clv_mean": -0.0357,
+    "clv_win_rate": 0.3818
+   },
+   "19": {
+    "bets": 6582,
+    "roi": 0.6086,
+    "clv_mean": -0.0215,
+    "clv_win_rate": 0.4061
+   },
+   "20": {
+    "bets": 6771,
+    "roi": 1.0,
+    "clv_mean": 0.0286,
+    "clv_win_rate": 0.4401
+   },
+   "21": {
+    "bets": 17170,
+    "roi": 0.5844,
+    "clv_mean": -0.021,
+    "clv_win_rate": 0.4027
+   },
+   "22": {
+    "bets": 21087,
+    "roi": 0.6466,
+    "clv_mean": 0.0572,
+    "clv_win_rate": 0.4559
+   },
+   "23": {
+    "bets": 16247,
+    "roi": 0.7975,
+    "clv_mean": -0.0021,
+    "clv_win_rate": 0.418
+   },
+   "24": {
+    "bets": 7366,
+    "roi": 0.6313,
+    "clv_mean": -0.023,
+    "clv_win_rate": 0.3995
+   }
+  },
+  "3min": {
+   "1": {
+    "bets": 11615,
+    "roi": 0.7581,
+    "clv_mean": -0.0661,
+    "clv_win_rate": 0.3362
+   },
+   "2": {
+    "bets": 21608,
+    "roi": 0.6629,
+    "clv_mean": -0.0171,
+    "clv_win_rate": 0.4
+   },
+   "3": {
+    "bets": 18577,
+    "roi": 0.6909,
+    "clv_mean": 0.0001,
+    "clv_win_rate": 0.4309
+   },
+   "4": {
+    "bets": 21231,
+    "roi": 0.7232,
+    "clv_mean": -0.0108,
+    "clv_win_rate": 0.4071
+   },
+   "5": {
+    "bets": 21085,
+    "roi": 0.4819,
+    "clv_mean": -0.0455,
+    "clv_win_rate": 0.36
+   },
+   "6": {
+    "bets": 18643,
+    "roi": 0.7152,
+    "clv_mean": -0.0254,
+    "clv_win_rate": 0.3917
+   },
+   "7": {
+    "bets": 10756,
+    "roi": 0.8666,
+    "clv_mean": -0.0847,
+    "clv_win_rate": 0.3063
+   },
+   "8": {
+    "bets": 21034,
+    "roi": 0.7951,
+    "clv_mean": -0.036,
+    "clv_win_rate": 0.3818
+   },
+   "9": {
+    "bets": 22846,
+    "roi": 0.7807,
+    "clv_mean": -0.031,
+    "clv_win_rate": 0.3807
+   },
+   "10": {
+    "bets": 21330,
+    "roi": 0.6352,
+    "clv_mean": -0.048,
+    "clv_win_rate": 0.3605
+   },
+   "11": {
+    "bets": 20460,
+    "roi": 0.7539,
+    "clv_mean": -0.0329,
+    "clv_win_rate": 0.3828
+   },
+   "12": {
+    "bets": 14994,
+    "roi": 0.7008,
+    "clv_mean": -0.08,
+    "clv_win_rate": 0.3183
+   },
+   "13": {
+    "bets": 25251,
+    "roi": 0.6724,
+    "clv_mean": -0.0533,
+    "clv_win_rate": 0.3513
+   },
+   "14": {
+    "bets": 20246,
+    "roi": 0.6983,
+    "clv_mean": -0.0465,
+    "clv_win_rate": 0.3574
+   },
+   "15": {
+    "bets": 10902,
+    "roi": 0.6853,
+    "clv_mean": -0.0703,
+    "clv_win_rate": 0.3402
+   },
+   "16": {
+    "bets": 18793,
+    "roi": 0.8855,
+    "clv_mean": -0.0342,
+    "clv_win_rate": 0.3855
+   },
+   "17": {
+    "bets": 18816,
+    "roi": 0.7133,
+    "clv_mean": -0.0341,
+    "clv_win_rate": 0.3836
+   },
+   "18": {
+    "bets": 22080,
+    "roi": 0.6092,
+    "clv_mean": -0.0779,
+    "clv_win_rate": 0.3065
+   },
+   "19": {
+    "bets": 7508,
+    "roi": 0.4797,
+    "clv_mean": -0.0864,
+    "clv_win_rate": 0.3143
+   },
+   "20": {
+    "bets": 7614,
+    "roi": 0.7989,
+    "clv_mean": -0.0824,
+    "clv_win_rate": 0.3195
+   },
+   "21": {
+    "bets": 19576,
+    "roi": 0.5053,
+    "clv_mean": -0.0733,
+    "clv_win_rate": 0.321
+   },
+   "22": {
+    "bets": 23178,
+    "roi": 0.5707,
+    "clv_mean": -0.0447,
+    "clv_win_rate": 0.382
+   },
+   "23": {
+    "bets": 18381,
+    "roi": 0.7607,
+    "clv_mean": -0.0555,
+    "clv_win_rate": 0.342
+   },
+   "24": {
+    "bets": 8361,
+    "roi": 0.5507,
+    "clv_mean": -0.0868,
+    "clv_win_rate": 0.3119
+   }
+  },
+  "60s": {
+   "1": {
+    "bets": 12414,
+    "roi": 0.7074,
+    "clv_mean": -0.0547,
+    "clv_win_rate": 0.3114
+   },
+   "2": {
+    "bets": 22421,
+    "roi": 0.6614,
+    "clv_mean": -0.0198,
+    "clv_win_rate": 0.3803
+   },
+   "3": {
+    "bets": 19298,
+    "roi": 0.6646,
+    "clv_mean": -0.0014,
+    "clv_win_rate": 0.4103
+   },
+   "4": {
+    "bets": 21979,
+    "roi": 0.7033,
+    "clv_mean": -0.0178,
+    "clv_win_rate": 0.3806
+   },
+   "5": {
+    "bets": 22189,
+    "roi": 0.546,
+    "clv_mean": -0.0458,
+    "clv_win_rate": 0.3451
+   },
+   "6": {
+    "bets": 19426,
+    "roi": 0.6573,
+    "clv_mean": -0.0338,
+    "clv_win_rate": 0.3688
+   },
+   "7": {
+    "bets": 11355,
+    "roi": 0.8516,
+    "clv_mean": -0.0762,
+    "clv_win_rate": 0.2793
+   },
+   "8": {
+    "bets": 21977,
+    "roi": 0.8026,
+    "clv_mean": -0.0458,
+    "clv_win_rate": 0.3567
+   },
+   "9": {
+    "bets": 23693,
+    "roi": 0.7838,
+    "clv_mean": -0.0361,
+    "clv_win_rate": 0.3613
+   },
+   "10": {
+    "bets": 22306,
+    "roi": 0.6183,
+    "clv_mean": -0.0428,
+    "clv_win_rate": 0.3415
+   },
+   "11": {
+    "bets": 21189,
+    "roi": 0.7353,
+    "clv_mean": -0.0368,
+    "clv_win_rate": 0.3642
+   },
+   "12": {
+    "bets": 16012,
+    "roi": 0.6085,
+    "clv_mean": -0.0727,
+    "clv_win_rate": 0.2835
+   },
+   "13": {
+    "bets": 26573,
+    "roi": 0.6493,
+    "clv_mean": -0.0582,
+    "clv_win_rate": 0.3279
+   },
+   "14": {
+    "bets": 21062,
+    "roi": 0.6796,
+    "clv_mean": -0.0447,
+    "clv_win_rate": 0.3345
+   },
+   "15": {
+    "bets": 11614,
+    "roi": 0.7392,
+    "clv_mean": -0.0667,
+    "clv_win_rate": 0.3114
+   },
+   "16": {
+    "bets": 19503,
+    "roi": 0.8835,
+    "clv_mean": -0.0393,
+    "clv_win_rate": 0.3651
+   },
+   "17": {
+    "bets": 19755,
+    "roi": 0.6651,
+    "clv_mean": -0.0426,
+    "clv_win_rate": 0.3621
+   },
+   "18": {
+    "bets": 23203,
+    "roi": 0.6601,
+    "clv_mean": -0.0667,
+    "clv_win_rate": 0.2919
+   },
+   "19": {
+    "bets": 7891,
+    "roi": 0.4815,
+    "clv_mean": -0.076,
+    "clv_win_rate": 0.2915
+   },
+   "20": {
+    "bets": 8110,
+    "roi": 0.9802,
+    "clv_mean": -0.083,
+    "clv_win_rate": 0.28
+   },
+   "21": {
+    "bets": 20558,
+    "roi": 0.5169,
+    "clv_mean": -0.0621,
+    "clv_win_rate": 0.3043
+   },
+   "22": {
+    "bets": 24206,
+    "roi": 0.5438,
+    "clv_mean": -0.0459,
+    "clv_win_rate": 0.3657
+   },
+   "23": {
+    "bets": 19241,
+    "roi": 0.7204,
+    "clv_mean": -0.0473,
+    "clv_win_rate": 0.3263
+   },
+   "24": {
+    "bets": 8891,
+    "roi": 0.7326,
+    "clv_mean": -0.0722,
+    "clv_win_rate": 0.2858
+   }
+  }
+ },
+ "by_session": {
+  "30min": {},
+  "10min": {
+   "morning": {
+    "races": 3869,
+    "bets": 79709,
+    "roi": 0.6943,
+    "ci95": [
+     0.626,
+     0.769
+    ],
+    "hit_rate_bet": 0.0153,
+    "hit_rate_race": 0.3153,
+    "mean_model_p": 0.0276,
+    "mean_market_p": 0.013,
+    "mean_inv_odds": 0.0173,
+    "max_dd_yen": 2454680,
+    "clv_mean": 0.0154,
+    "clv_median": -0.0693,
+    "clv_win_rate": 0.4326,
+    "clv_n": 79654
+   },
+   "night": {
+    "races": 3112,
+    "bets": 63472,
+    "roi": 0.744,
+    "ci95": [
+     0.64,
+     0.856
+    ],
+    "hit_rate_bet": 0.0158,
+    "hit_rate_race": 0.3223,
+    "mean_model_p": 0.0276,
+    "mean_market_p": 0.0131,
+    "mean_inv_odds": 0.0175,
+    "max_dd_yen": 1631310,
+    "clv_mean": 0.0112,
+    "clv_median": -0.0816,
+    "clv_win_rate": 0.4244,
+    "clv_n": 63472
+   },
+   "normal": {
+    "races": 11156,
+    "bets": 242112,
+    "roi": 0.7038,
+    "ci95": [
+     0.66,
+     0.748
+    ],
+    "hit_rate_bet": 0.0152,
+    "hit_rate_race": 0.329,
+    "mean_model_p": 0.0268,
+    "mean_market_p": 0.0123,
+    "mean_inv_odds": 0.0165,
+    "max_dd_yen": 7213810,
+    "clv_mean": 0.0569,
+    "clv_median": -0.0393,
+    "clv_win_rate": 0.4607,
+    "clv_n": 242078
+   }
+  },
+  "3min": {
+   "morning": {
+    "races": 3886,
+    "bets": 89763,
+    "roi": 0.6393,
+    "ci95": [
+     0.574,
+     0.708
+    ],
+    "hit_rate_bet": 0.0118,
+    "hit_rate_race": 0.272,
+    "mean_model_p": 0.0232,
+    "mean_market_p": 0.0109,
+    "mean_inv_odds": 0.0146,
+    "max_dd_yen": 3306660,
+    "clv_mean": -0.0584,
+    "clv_median": -0.1031,
+    "clv_win_rate": 0.3423,
+    "clv_n": 89751
+   },
+   "night": {
+    "races": 3130,
+    "bets": 71692,
+    "roi": 0.7029,
+    "ci95": [
+     0.611,
+     0.813
+    ],
+    "hit_rate_bet": 0.0119,
+    "hit_rate_race": 0.2719,
+    "mean_model_p": 0.0232,
+    "mean_market_p": 0.0111,
+    "mean_inv_odds": 0.0148,
+    "max_dd_yen": 2131780,
+    "clv_mean": -0.0788,
+    "clv_median": -0.1199,
+    "clv_win_rate": 0.3217,
+    "clv_n": 71692
+   },
+   "normal": {
+    "races": 11204,
+    "bets": 263430,
+    "roi": 0.6981,
+    "ci95": [
+     0.645,
+     0.753
+    ],
+    "hit_rate_bet": 0.0123,
+    "hit_rate_race": 0.2881,
+    "mean_model_p": 0.0235,
+    "mean_market_p": 0.0109,
+    "mean_inv_odds": 0.0146,
+    "max_dd_yen": 8028510,
+    "clv_mean": -0.0332,
+    "clv_median": -0.0784,
+    "clv_win_rate": 0.3815,
+    "clv_n": 263430
+   }
+  },
+  "60s": {
+   "morning": {
+    "races": 3886,
+    "bets": 94163,
+    "roi": 0.6384,
+    "ci95": [
+     0.564,
+     0.719
+    ],
+    "hit_rate_bet": 0.0109,
+    "hit_rate_race": 0.2651,
+    "mean_model_p": 0.0219,
+    "mean_market_p": 0.0103,
+    "mean_inv_odds": 0.0137,
+    "max_dd_yen": 3472210,
+    "clv_mean": -0.0524,
+    "clv_median": -0.0939,
+    "clv_win_rate": 0.3221,
+    "clv_n": 94163
+   },
+   "night": {
+    "races": 3133,
+    "bets": 76225,
+    "roi": 0.7221,
+    "ci95": [
+     0.618,
+     0.836
+    ],
+    "hit_rate_bet": 0.0107,
+    "hit_rate_race": 0.2605,
+    "mean_model_p": 0.0216,
+    "mean_market_p": 0.0102,
+    "mean_inv_odds": 0.0136,
+    "max_dd_yen": 2119880,
+    "clv_mean": -0.0708,
+    "clv_median": -0.103,
+    "clv_win_rate": 0.2923,
+    "clv_n": 76225
+   },
+   "normal": {
+    "races": 11207,
+    "bets": 274478,
+    "roi": 0.6863,
+    "ci95": [
+     0.636,
+     0.738
+    ],
+    "hit_rate_bet": 0.0113,
+    "hit_rate_race": 0.2765,
+    "mean_model_p": 0.0223,
+    "mean_market_p": 0.0104,
+    "mean_inv_odds": 0.0138,
+    "max_dd_yen": 8661630,
+    "clv_mean": -0.0369,
+    "clv_median": -0.0745,
+    "clv_win_rate": 0.3616,
+    "clv_n": 274478
+   }
+  }
+ },
+ "by_odds_band": {
+  "30min": {},
+  "10min": {
+   "<30": {
+    "races": 16425,
+    "bets": 50952,
+    "roi": 0.7675,
+    "ci95": [
+     0.74,
+     0.795
+    ],
+    "hit_rate_bet": 0.0562,
+    "hit_rate_race": 0.1744,
+    "mean_model_p": 0.083,
+    "mean_market_p": 0.0435,
+    "mean_inv_odds": 0.0581,
+    "max_dd_yen": 1188570,
+    "clv_mean": 0.2522,
+    "clv_median": 0.186,
+    "clv_win_rate": 0.7209,
+    "clv_n": 50939
+   },
+   "30-100": {
+    "races": 18061,
+    "bets": 138846,
+    "roi": 0.7409,
+    "ci95": [
+     0.705,
+     0.771
+    ],
+    "hit_rate_bet": 0.0168,
+    "hit_rate_race": 0.1291,
+    "mean_model_p": 0.0313,
+    "mean_market_p": 0.0136,
+    "mean_inv_odds": 0.0182,
+    "max_dd_yen": 3621640,
+    "clv_mean": 0.1643,
+    "clv_median": 0.0581,
+    "clv_win_rate": 0.559,
+    "clv_n": 138814
+   },
+   ">100": {
+    "races": 17837,
+    "bets": 195495,
+    "roi": 0.67,
+    "ci95": [
+     0.599,
+     0.743
+    ],
+    "hit_rate_bet": 0.0036,
+    "hit_rate_race": 0.0391,
+    "mean_model_p": 0.0096,
+    "mean_market_p": 0.0038,
+    "mean_inv_odds": 0.0051,
+    "max_dd_yen": 6462240,
+    "clv_mean": -0.102,
+    "clv_median": -0.2073,
+    "clv_win_rate": 0.2997,
+    "clv_n": 195451
+   }
+  },
+  "3min": {
+   "<30": {
+    "races": 16544,
+    "bets": 48732,
+    "roi": 0.7951,
+    "ci95": [
+     0.764,
+     0.825
+    ],
+    "hit_rate_bet": 0.0528,
+    "hit_rate_race": 0.1555,
+    "mean_model_p": 0.0824,
+    "mean_market_p": 0.0444,
+    "mean_inv_odds": 0.0594,
+    "max_dd_yen": 1006660,
+    "clv_mean": 0.107,
+    "clv_median": 0.0671,
+    "clv_win_rate": 0.6311,
+    "clv_n": 48728
+   },
+   "30-100": {
+    "races": 18093,
+    "bets": 123002,
+    "roi": 0.7411,
+    "ci95": [
+     0.705,
+     0.776
+    ],
+    "hit_rate_bet": 0.0149,
+    "hit_rate_race": 0.1014,
+    "mean_model_p": 0.0308,
+    "mean_market_p": 0.0137,
+    "mean_inv_odds": 0.0183,
+    "max_dd_yen": 3228800,
+    "clv_mean": 0.0456,
+    "clv_median": -0.0132,
+    "clv_win_rate": 0.475,
+    "clv_n": 122998
+   },
+   ">100": {
+    "races": 18037,
+    "bets": 253151,
+    "roi": 0.639,
+    "ci95": [
+     0.577,
+     0.71
+    ],
+    "hit_rate_bet": 0.0029,
+    "hit_rate_race": 0.0404,
+    "mean_model_p": 0.0084,
+    "mean_market_p": 0.0032,
+    "mean_inv_odds": 0.0043,
+    "max_dd_yen": 9138210,
+    "clv_mean": -0.1203,
+    "clv_median": -0.1687,
+    "clv_win_rate": 0.2571,
+    "clv_n": 253147
+   }
+  },
+  "60s": {
+   "<30": {
+    "races": 16492,
+    "bets": 47523,
+    "roi": 0.7973,
+    "ci95": [
+     0.767,
+     0.829
+    ],
+    "hit_rate_bet": 0.0517,
+    "hit_rate_race": 0.1489,
+    "mean_model_p": 0.0823,
+    "mean_market_p": 0.0446,
+    "mean_inv_odds": 0.0596,
+    "max_dd_yen": 970360,
+    "clv_mean": 0.0761,
+    "clv_median": 0.0395,
+    "clv_win_rate": 0.5963,
+    "clv_n": 47523
+   },
+   "30-100": {
+    "races": 18089,
+    "bets": 119346,
+    "roi": 0.7267,
+    "ci95": [
+     0.692,
+     0.762
+    ],
+    "hit_rate_bet": 0.0144,
+    "hit_rate_race": 0.0953,
+    "mean_model_p": 0.0308,
+    "mean_market_p": 0.0137,
+    "mean_inv_odds": 0.0183,
+    "max_dd_yen": 3297200,
+    "clv_mean": 0.0267,
+    "clv_median": -0.0258,
+    "clv_win_rate": 0.4418,
+    "clv_n": 119346
+   },
+   ">100": {
+    "races": 18078,
+    "bets": 277997,
+    "roi": 0.6436,
+    "ci95": [
+     0.579,
+     0.711
+    ],
+    "hit_rate_bet": 0.0028,
+    "hit_rate_race": 0.0423,
+    "mean_model_p": 0.008,
+    "mean_market_p": 0.003,
+    "mean_inv_odds": 0.004,
+    "max_dd_yen": 9908820,
+    "clv_mean": -0.0981,
+    "clv_median": -0.1379,
+    "clv_win_rate": 0.2547,
+    "clv_n": 277997
+   }
+  }
+ },
+ "by_month": {
+  "30min": {},
+  "10min": {
+   "2026-07": {
+    "bets": 36235,
+    "roi": 0.706,
+    "ci95": [
+     0.601,
+     0.821
+    ],
+    "clv_mean": 0.0483,
+    "clv_win_rate": 0.4604
+   },
+   "2026-08": {
+    "bets": 87909,
+    "roi": 0.6988,
+    "ci95": [
+     0.623,
+     0.783
+    ],
+    "clv_mean": 0.0267,
+    "clv_win_rate": 0.4467
+   },
+   "2026-09": {
+    "bets": 80844,
+    "roi": 0.7852,
+    "ci95": [
+     0.706,
+     0.878
+    ],
+    "clv_mean": 0.0298,
+    "clv_win_rate": 0.4343
+   },
+   "2026-10": {
+    "bets": 89827,
+    "roi": 0.6898,
+    "ci95": [
+     0.62,
+     0.775
+    ],
+    "clv_mean": 0.0448,
+    "clv_win_rate": 0.4496
+   },
+   "2026-11": {
+    "bets": 63348,
+    "roi": 0.6889,
+    "ci95": [
+     0.612,
+     0.768
+    ],
+    "clv_mean": 0.0721,
+    "clv_win_rate": 0.4714
+   },
+   "2026-12": {
+    "bets": 27130,
+    "roi": 0.622,
+    "ci95": [
+     0.532,
+     0.713
+    ],
+    "clv_mean": 0.0231,
+    "clv_win_rate": 0.429
+   }
+  },
+  "3min": {
+   "2026-07": {
+    "bets": 40143,
+    "roi": 0.6981,
+    "ci95": [
+     0.588,
+     0.82
+    ],
+    "clv_mean": -0.0421,
+    "clv_win_rate": 0.3769
+   },
+   "2026-08": {
+    "bets": 96476,
+    "roi": 0.6809,
+    "ci95": [
+     0.606,
+     0.762
+    ],
+    "clv_mean": -0.045,
+    "clv_win_rate": 0.3693
+   },
+   "2026-09": {
+    "bets": 89664,
+    "roi": 0.7367,
+    "ci95": [
+     0.654,
+     0.831
+    ],
+    "clv_mean": -0.0486,
+    "clv_win_rate": 0.3558
+   },
+   "2026-10": {
+    "bets": 99215,
+    "roi": 0.7059,
+    "ci95": [
+     0.609,
+     0.814
+    ],
+    "clv_mean": -0.0453,
+    "clv_win_rate": 0.3625
+   },
+   "2026-11": {
+    "bets": 69055,
+    "roi": 0.6387,
+    "ci95": [
+     0.565,
+     0.719
+    ],
+    "clv_mean": -0.0411,
+    "clv_win_rate": 0.3681
+   },
+   "2026-12": {
+    "bets": 30332,
+    "roi": 0.5855,
+    "ci95": [
+     0.49,
+     0.68
+    ],
+    "clv_mean": -0.0628,
+    "clv_win_rate": 0.337
+   }
+  },
+  "60s": {
+   "2026-07": {
+    "bets": 41927,
+    "roi": 0.6613,
+    "ci95": [
+     0.559,
+     0.784
+    ],
+    "clv_mean": -0.0426,
+    "clv_win_rate": 0.3543
+   },
+   "2026-08": {
+    "bets": 100287,
+    "roi": 0.7008,
+    "ci95": [
+     0.616,
+     0.79
+    ],
+    "clv_mean": -0.0423,
+    "clv_win_rate": 0.35
+   },
+   "2026-09": {
+    "bets": 93890,
+    "roi": 0.711,
+    "ci95": [
+     0.627,
+     0.793
+    ],
+    "clv_mean": -0.046,
+    "clv_win_rate": 0.3363
+   },
+   "2026-10": {
+    "bets": 104085,
+    "roi": 0.7045,
+    "ci95": [
+     0.605,
+     0.825
+    ],
+    "clv_mean": -0.0464,
+    "clv_win_rate": 0.3396
+   },
+   "2026-11": {
+    "bets": 72537,
+    "roi": 0.6595,
+    "ci95": [
+     0.569,
+     0.772
+    ],
+    "clv_mean": -0.0445,
+    "clv_win_rate": 0.344
+   },
+   "2026-12": {
+    "bets": 32140,
+    "roi": 0.5476,
+    "ci95": [
+     0.452,
+     0.649
+    ],
+    "clv_mean": -0.0645,
+    "clv_win_rate": 0.3125
+   }
+  }
+ }
+}

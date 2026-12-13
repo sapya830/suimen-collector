@@ -86,6 +86,7 @@ h2{font-size:15px;margin:12px 2px 6px}
   <button data-tab="paper"><b>◎</b>記録対象</button>
   <button data-tab="win"><b>単</b>単勝paper</button>
   <button data-tab="my"><b>✎</b>マイ買い目</button>
+  <button data-tab="manshu"><b>万</b>万舟率</button>
 </nav>
 
 <script>
@@ -159,6 +160,7 @@ function render(){
   var el=$('#main'),b=state.board;
   if(state.tab==='win'){ return renderWin(); }
   if(state.tab==='my'){ return renderMy(); }
+  if(state.tab==='manshu'){ return renderManshu(); }
   if(!b){el.innerHTML='<div class="empty">読み込み中…</div>';return;}
   var rs=b.races.slice(),html='';
   if(state.tab==='list'){
@@ -182,6 +184,37 @@ function render(){
   el.innerHTML=html;
 }
 $('#main').addEventListener('click',function(e){var c=e.target.closest('.race');if(c) openRace(+c.dataset.id);});
+
+/* ---------- 万舟率 ---------- */
+var MS_DIMS=[['today','今日の場'],['venue','場'],['grade','グレード'],['session','開催'],['race_no','R番号'],['race_class','種別'],['month','月'],['year','年']];
+var MS_PER=[['last30','30日'],['last90','90日'],['last365','1年'],['since2020','2020〜'],['all','全期間']];
+async function renderManshu(){
+  var el=$('#main'),dim=state.msDim||'today',per=state.msPer||'last365';
+  var seg=function(id,list,cur){return '<div class="seg" id="'+id+'" style="flex-wrap:wrap">'+list.map(function(x){return '<button data-v="'+x[0]+'"'+(x[0]===cur?' class="on"':'')+' style="flex:1 0 22%">'+x[1]+'</button>';}).join('')+'</div>';};
+  var noPer=(dim==='year');
+  el.innerHTML=seg('msDim',MS_DIMS,dim)+(noPer?'':seg('msPer',MS_PER,per))+'<div id="msBody" class="empty">読み込み中…</div>';
+  el.querySelectorAll('#msDim button').forEach(function(b){b.onclick=function(){state.msDim=b.dataset.v;renderManshu();};});
+  el.querySelectorAll('#msPer button').forEach(function(b){b.onclick=function(){state.msPer=b.dataset.v;renderManshu();};});
+  try{
+    var q='/m/manshu?dim='+dim+'&period='+(noPer?'all':per)+(dim==='today'?'&date='+($('#date').value||today()):'');
+    var d=await getJSON(q),h='',base=d.base?d.base.rate:null;
+    h+='<div class="note">万舟＝3連単払戻1万円以上。全体平均 <b>'+(base!=null?base.toFixed(1)+'%':'-')+'</b>（'+(d.base?d.base.n.toLocaleString():0)+'R）。データ '+esc(d.meta.last_date||'')+'まで（'+esc((d.meta.built||'').slice(5,16))+'更新）。</div>';
+    var mx=Math.max.apply(null,d.rows.map(function(r){return r.rate||r.venue_rate||0;}).concat([1]));
+    var bar=function(v){return '<div class="bar"><i style="width:'+(v?Math.min(100,v/mx*100):0)+'%;'+(base!=null&&v>base?'':'opacity:.45')+'"></i></div>';};
+    if(dim==='today'){
+      h+='<div class="card"><table><tr><th>場</th><th>開催</th><th>場の率</th><th>開催別</th><th>今日</th><th>最高</th></tr>';
+      d.rows.forEach(function(r){h+='<tr><td>'+esc(r.venue)+'</td><td>'+esc(r.session||'-')+'</td><td>'+(r.venue_rate!=null?r.venue_rate.toFixed(1)+'%':'-')+bar(r.venue_rate)+'</td><td>'+(r.vs_rate!=null?r.vs_rate.toFixed(1)+'%':'-')+'</td><td'+(r.manshu?' class="hit"':'')+'>'+(r.manshu||0)+'/'+r.done+'</td><td>'+(r.max_payout?r.max_payout.toLocaleString():'-')+'</td></tr>';});
+      if(!d.rows.length) h+='<tr><td colspan="6" class="empty">開催なし</td></tr>';
+      h+='</table><div class="note">場の率・開催別は選んだ期間の実績。今日＝万舟数/確定レース数。</div></div>';
+    }else{
+      var rs=d.rows.slice(); if(dim==='venue') rs.sort(function(a,b){return b.rate-a.rate;});
+      h+='<div class="card"><table><tr><th>'+esc(MS_DIMS.filter(function(x){return x[0]===dim;})[0][1])+'</th><th>件数</th><th>万舟率</th><th style="width:30%"></th><th>平均払戻</th></tr>';
+      rs.forEach(function(r){h+='<tr><td>'+esc(r.key)+'</td><td>'+r.n.toLocaleString()+'</td><td'+(base!=null&&r.rate>base?' class="hit"':'')+'>'+r.rate.toFixed(1)+'%</td><td>'+bar(r.rate)+'</td><td>'+(r.avg_payout?Math.round(r.avg_payout).toLocaleString():'-')+'</td></tr>';});
+      h+='</table></div>';
+    }
+    $('#msBody').className='';$('#msBody').innerHTML=h;
+  }catch(e){$('#msBody').innerHTML='<div class="err">取得失敗: '+esc(e.message)+'</div>';}
+}
 
 /* ---------- 単勝paper ---------- */
 async function renderWin(){
@@ -446,7 +479,7 @@ $('#reload').onclick=loadBoard;
 $('#date').onchange=function(){state.signals={};loadBoard();};
 if('serviceWorker' in navigator&&/^https:|^http:\/\/localhost/.test(location.href)){navigator.serviceWorker.register('/m/sw.js',{scope:'/m'}).catch(function(){});}
 loadBoard();
-setInterval(function(){ if(!state.race&&document.visibilityState==='visible'&&state.tab!=='win') loadBoard(); },30000);
+setInterval(function(){ if(!state.race&&document.visibilityState==='visible'&&state.tab!=='win'&&state.tab!=='manshu') loadBoard(); },30000);
 setInterval(function(){ if(!state.race&&(state.tab==='list'||state.tab==='myomi')) render(); },15000);
 })();
 </script>

@@ -1,0 +1,96 @@
+{
+ "paper_decisions": {
+  "n": 310,
+  "status": {
+   "ok": 310
+  },
+  "period": [
+   "2026-12-09",
+   "2026-12-11"
+  ],
+  "decided_after_close": 0,
+  "decided_after_close_ok": 0,
+  "decided_earlier_than_58s": 0,
+  "sec_before_close_decided": {
+   "0": 51.0,
+   "1": 55.0,
+   "5": 55.0,
+   "50": 57.0,
+   "95": 58.0,
+   "99": 58.0,
+   "100": 58.0
+  },
+  "board_after_T60": 0,
+  "sec_before_close_board": {
+   "0": 60.0,
+   "1": 61.0,
+   "5": 62.0,
+   "50": 82.0,
+   "95": 142.6,
+   "99": 229.8,
+   "100": 309.0
+  },
+  "skip_notes": {}
+ },
+ "paper_f_decisions": {
+  "n": 299,
+  "status": {
+   "ok": 299
+  },
+  "period": [
+   "2026-12-10",
+   "2026-12-11"
+  ],
+  "decided_after_close": 0,
+  "decided_after_close_ok": 0,
+  "decided_earlier_than_58s": 0,
+  "sec_before_close_decided": {
+   "0": 51.0,
+   "1": 54.0,
+   "5": 55.0,
+   "50": 57.0,
+   "95": 58.0,
+   "99": 58.0,
+   "100": 58.0
+  },
+  "board_after_T60": 0,
+  "sec_before_close_board": {
+   "0": 60.0,
+   "1": 61.0,
+   "5": 62.0,
+   "50": 82.0,
+   "95": 143.0,
+   "99": 230.0,
+   "100": 309.0
+  },
+  "skip_notes": {}
+ },
+ "paper_win_decisions": {
+  "n": 310,
+  "status": {
+   "ok": 188,
+   "skip": 122
+  },
+  "period": [
+   "2026-12-09",
+   "2026-12-11"
+  ],
+  "decided_after_close": 0,
+  "decided_after_close_ok": 0,
+  "decided_earlier_than_58s": 0,
+  "sec_before_close_decided": {
+   "0": 51.0,
+   "1": 55.0,
+   "5": 55.0,
+   "50": 57.0,
+   "95": 58.0,
+   "99": 58.0,
+   "100": 58.0
+  },
+  "board_after_T60": 0,
+  "sec_before_close_board": null,
+  "skip_notes": {
+   "締切前の単勝オッズなし": 122
+  }
+ }
+}

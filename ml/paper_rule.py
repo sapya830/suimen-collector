@@ -80,6 +80,10 @@ def evaluate_race(conn, race_id: int) -> dict:
     if len(df) != 6:
         return {"status": "skip", "note": f"出走{len(df)}艇", "board_at": b60, "bets": []}
     df = df.sort_values("lane")
+    # 2026-12-12 レビュー指摘5: 学習時の特徴量列が欠けていたら黙って NaN 埋めせず skip（理由つき）
+    miss = [c for c in M["meta"]["pre"]["features"] if c not in df.columns]
+    if miss:
+        return {"status": "skip", "note": f"特徴量列欠落{len(miss)}: {miss[:10]}", "board_at": b60, "bets": []}
     Xp = df.reindex(columns=M["meta"]["pre"]["features"]).apply(pd.to_numeric, errors="coerce").astype(float)
     p = M["iso"].predict(M["pre"].predict(Xp)); p = (p / p.sum())[None]
     st = be.ex_st.map(lambda s: parse_st(s)[0]).to_numpy(float)[None]; sf = be.ex_st.map(lambda s: parse_st(s)[1]).to_numpy(float)[None]
