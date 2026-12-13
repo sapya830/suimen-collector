@@ -24,9 +24,14 @@ AL=$!
 ./.venv/bin/python3 run_paper.py --loop >> paper.log 2>&1 &
 PA=$!
 
-echo "collector=$COL alert=$AL paper=$PA" >> daily.log
+# COMBO-Q8 Phase 0 の前向き記録（購入・買い目なし。板の時刻と固定モデルの予測だけ保存。2026-12-15 から。封印 reports/prereg_combo_q8_2026-12-13.md）
+./.venv/bin/python3 -u run_paper_combo_q8.py --loop >> paper_combo_q8.log 2>&1 &
+CQ=$!
+
+echo "collector=$COL alert=$AL paper=$PA combo_q8=$CQ" >> daily.log
 wait $COL                 # 収集が終わったら
 kill $AL 2>/dev/null      # アラート巡回も停止
 ./.venv/bin/python3 run_paper.py --summary >> paper.log 2>&1   # 最終突合
 kill $PA 2>/dev/null
+kill $CQ 2>/dev/null
 echo "=== daily done: $(date) ===" >> daily.log
