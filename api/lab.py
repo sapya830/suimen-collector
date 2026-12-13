@@ -471,7 +471,14 @@ def preview(race_id: int):
             sc_score = round(score, 3)
         else:
             sc_score = None
-        return {"race_id": race_id, "post": post, "summary": lines, "points": pts, "scenario": sc, "in_score": sc_score}
+        # 2026-12-14 UI第3段階: 進入コース別の自前成績（lab.db、直近2年）と場の決まり手を画面の表にも出す
+        boats = [{"lane": e["lane"], "course": e["course"],
+                  "cs": ({k: (round(v, 4) if isinstance(v, float) else v) for k, v in e["cs"].items() if k != "reg_no"}
+                         if e["cs"] else None)} for e in es]
+        venue = ({k: (round(vrow[k], 4) if isinstance(vrow[k], float) else vrow[k]) for k in vrow.keys()}
+                 if vrow and vrow["n"] else None)
+        return {"race_id": race_id, "post": post, "summary": lines, "points": pts, "scenario": sc, "in_score": sc_score,
+                "boats": boats, "venue": venue, "as_of": last, "since2": since2}
     return _cached(f"preview{race_id}:{int(time.time() // 120)}", run)  # 展示・気象が入るので2分ごとに作り直す
 
 

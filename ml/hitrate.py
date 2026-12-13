@@ -42,6 +42,21 @@ def calibrate(probs, stage: str):
     return out
 
 
+_PLACE: dict = {}
+
+
+def place_calibrate(probs, stage: str, kind: str):
+    """AIの2連対(kind='top2')・3連対('top3')確率 → 補正後（表示専用、2026-12-14）。
+    ml/models_hitrate/place_{stage}.json（analysis/ui_stage3/place_calib.py、11/1〜25で作り11/26〜12/9で検証）。無ければ None。"""
+    if stage not in _PLACE:
+        f = MD / f"place_{stage}.json"
+        _PLACE[stage] = json.loads(f.read_text(encoding="utf-8")) if f.exists() else None
+    c = _PLACE[stage]
+    if not c or kind not in c:
+        return None
+    return np.interp(np.asarray(probs, dtype=float), c[kind]["x"], c[kind]["y"])
+
+
 def _model(stage):
     if stage not in _MODEL:
         from ml.predict import load_model

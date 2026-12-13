@@ -158,6 +158,22 @@ a.rname{color:var(--navy);text-decoration:underline;text-decoration-color:var(--
 #bnav .cnt{position:absolute;top:5px;left:calc(50% + 6px);min-width:18px;border-radius:9px;font-size:10px;line-height:16px;padding:0 4px;text-align:center}
 #bnav #hrCount2{background:#34d399;color:#06281c}
 #bnav #myCount2{background:#fbbf24;color:#111}
+/* 2026-12-14 第3段階：AIの印・展開・成績 */
+.mk{display:inline-block;min-width:16px;text-align:center;font-weight:700;color:var(--sx-navy);margin-right:2px}
+.mk.m1{color:#b91c1c}.mk.m2{color:#1e63d6}
+.vt{width:auto;margin-top:6px}.vt th,.vt td{padding:3px 6px;font-size:12px}
+.kbar{display:grid;grid-template-columns:auto minmax(0,1fr) 46px 46px;gap:4px 8px;align-items:center;font-size:13px}
+.kbar .bb{position:relative;height:14px;background:var(--sx-card-2);border:1px solid var(--sx-line);border-radius:3px;overflow:hidden}
+.kbar .bb i{position:absolute;left:0;top:0;bottom:0;background:#93c5fd}
+.kbar .bb u{position:absolute;top:0;bottom:0;width:2px;background:var(--sx-navy)}
+.kbar .h{font-size:11px;color:var(--sub)}
+.kbar .k{white-space:nowrap;display:flex;align-items:center;gap:4px}
+.kbar .num{text-align:right;font-variant-numeric:tabular-nums}
+.rec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.rec>div{border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-width:0}
+.rec>div span{display:block;font-size:11px;color:var(--sub)}
+.rec>div b{font-size:18px}
+.rec>div small{display:block;font-size:11px;color:var(--sub)}
 /* スマホ幅（後ろに置いて上書き） */
 @media (max-width:700px){
   .mob{display:block}
@@ -365,45 +381,97 @@ function startCountdown(closeAt){
 }
 
 function renderMain(d){
-  const a=analyze(d);
+  const a=analyze(d), mk=marksOf(d);
   const ex=d.entries.map(e=>e.exhibition).filter(x=>x!=null).sort((x,y)=>x-y);
   const exRank=v=>v==null?null:ex.indexOf(v)+1;
   const col=(k,hi)=>{const v=d.entries.map(e=>e[k]).filter(x=>x!=null);return {max:Math.max(...v),min:Math.min(...v)};};
-  const nw=col('nat_win'),lw=col('loc_win'),mt=col('motor_top2');
+  const nw=col('nat_win'),lw=col('loc_win'),mt=col('motor_top2'),n2=col('nat_top2'),l2=col('loc_top2'),bt=col('boat_top2');
+  const cs=courseStats(d);
+  const csv=v=>{const x=d.entries.map(e=>cs[e.lane]&&cs[e.lane].n>=10?cs[e.lane][v]:null).filter(x=>x!=null);return {max:Math.max(...x),min:Math.min(...x)};};
+  const c1=csv('win'),c2=csv('top2');
+  const csOf=(e,k,f)=>{const c=cs[e.lane];if(!c)return '—';if(c.n<10)return '<span class="muted" title="'+c.n+'走">少</span>';return f(c[k]);};
+  const csCls=(e,k,cc)=>{const c=cs[e.lane];return c&&c.n>=10?cls(c[k],cc):'';};
   const cls=(v,c,lowBest)=>v==null||c.max===c.min?'':(v===(lowBest?c.min:c.max)?'best':'');
   const nameHTML=e=>e.reg_no?`<a class="rname" href="/lab#tab=racer&reg=${e.reg_no}&rj=${d.race&&d.race.jcd?d.race.jcd:''}" title="分析ページでこの選手の成績を見る">${esc(e.name)}</a>`:esc(e.name);
   const entCards=`<div class="bcards mob">${d.entries.map(e=>{const rk=exRank(e.exhibition),cx=e.ex_course!=null&&e.ex_course!=e.lane;
-    return `<div class="bc" style="${bcBorder(e.lane)}"><div class="bh">${lane(e.lane)}<span class="bn">${nameHTML(e)}</span><span class="muted">${esc(e.grade||'')}</span><span class="bx ${cx?'ccx':''}">進入 ${e.ex_course||'—'}</span></div>
-    <div class="bg">${kv('全国勝率',num(e.nat_win),cls(e.nat_win,nw))}${kv('当地勝率',num(e.loc_win),cls(e.loc_win,lw))}${kv('モーター2連',num(e.motor_top2,1),cls(e.motor_top2,mt))}${kv('展示T',num(e.exhibition),rk===1?'best':'')}${kv('展示順',rk||'—')}${kv('展示ST',esc(e.ex_st||'—'))}</div></div>`;}).join('')}</div>`;
+    return `<div class="bc" style="${bcBorder(e.lane)}"><div class="bh">${lane(e.lane)}${mkHTML(mk,e.lane)}<span class="bn">${nameHTML(e)}</span><span class="muted">${esc(e.grade||'')}</span><span class="bx ${cx?'ccx':''}">進入 ${e.ex_course||'—'}</span></div>
+    <div class="bg">${kv('全国勝率',num(e.nat_win),cls(e.nat_win,nw))}${kv('全国2連',num(e.nat_top2,1),cls(e.nat_top2,n2))}${kv('当地2連',num(e.loc_top2,1),cls(e.loc_top2,l2))}${kv('モーター2連',num(e.motor_top2,1),cls(e.motor_top2,mt))}${kv('ボート2連',num(e.boat_top2,1),cls(e.boat_top2,bt))}${kv('当地勝率',num(e.loc_win),cls(e.loc_win,lw))}${kv('このコース1着',csOf(e,'win',v=>pct(v,0)),csCls(e,'win',c1))}${kv('このコース2連',csOf(e,'top2',v=>pct(v,0)),csCls(e,'top2',c2))}${kv('このコースST',csOf(e,'st',v=>v!=null?v.toFixed(2):'—'))}${kv('展示T',num(e.exhibition),rk===1?'best':'')}${kv('展示順',rk||'—')}${kv('展示ST',esc(e.ex_st||'—'))}</div></div>`;}).join('')}</div>`;
   const left=`
   <section class="card pv" id="pvCard">${pvHTML(d)}</section>
   <section class="card"><h2>出走表 <span class="note">${d.stage==='post'?'展示あり（展示後の予測）':'展示前'}</span></h2>
   ${entCards}
-  <table class="dsk"><thead><tr><th class="l">枠</th><th class="l">選手</th><th class="l hide-sm">級</th><th>全国<br class="sm">勝率</th><th class="hide-sm">当地勝率</th><th>モーター<br class="sm">2連</th><th>展示T</th><th class="hide-sm">展示順</th><th>展示<br class="sm">ST</th><th>進入</th></tr></thead><tbody>
-  ${d.entries.map(e=>{const rk=exRank(e.exhibition);return `<tr><td class="l">${lane(e.lane)}</td><td class="l">${nameHTML(e)}</td><td class="l hide-sm">${esc(e.grade||'')}</td>
-    <td class="${cls(e.nat_win,nw)}">${num(e.nat_win)}</td><td class="hide-sm ${cls(e.loc_win,lw)}">${num(e.loc_win)}</td><td class="${cls(e.motor_top2,mt)}">${num(e.motor_top2,1)}</td>
-    <td class="${rk===1?'best':''}">${num(e.exhibition)}</td><td class="hide-sm">${rk||'—'}</td><td>${esc(e.ex_st||'—')}</td><td class="${e.ex_course!=null&&e.ex_course!=e.lane?'ccx':''}">${e.ex_course||'—'}</td></tr>`;}).join('')}
+  <table class="dsk"><thead><tr><th class="l">枠</th><th class="l">選手</th><th class="l">級</th><th>全国<br>勝率</th><th>全国<br>2連</th><th>当地<br>勝率</th><th>当地<br>2連</th><th>モーター<br>2連</th><th>ボート<br>2連</th><th title="展示の進入コース（展示前は枠番）での直近2年の成績">このコース<br>1着／2連</th><th>展示T</th><th>展示順</th><th>展示<br>ST</th><th>進入</th></tr></thead><tbody>
+  ${d.entries.map(e=>{const rk=exRank(e.exhibition);return `<tr><td class="l">${lane(e.lane)}</td><td class="l">${mkHTML(mk,e.lane)}${nameHTML(e)}</td><td class="l">${esc(e.grade||'')}</td>
+    <td class="${cls(e.nat_win,nw)}">${num(e.nat_win)}</td><td class="${cls(e.nat_top2,n2)}">${num(e.nat_top2,1)}</td><td class="${cls(e.loc_win,lw)}">${num(e.loc_win)}</td><td class="${cls(e.loc_top2,l2)}">${num(e.loc_top2,1)}</td><td class="${cls(e.motor_top2,mt)}">${num(e.motor_top2,1)}</td><td class="${cls(e.boat_top2,bt)}">${num(e.boat_top2,1)}</td>
+    <td title="${cs[e.lane]?cs[e.lane].n+'走':''}"><span class="${csCls(e,'win',c1)}">${csOf(e,'win',v=>pct(v,0))}</span>／<span class="${csCls(e,'top2',c2)}">${csOf(e,'top2',v=>pct(v,0))}</span></td>
+    <td class="${rk===1?'best':''}">${num(e.exhibition)}</td><td>${rk||'—'}</td><td>${esc(e.ex_st||'—')}</td><td class="${e.ex_course!=null&&e.ex_course!=e.lane?'ccx':''}">${e.ex_course||'—'}</td></tr>`;}).join('')}
   </tbody></table>
-  <div class="muted" style="margin-top:6px">緑字＝その列で一番良い値。進入は展示での進入コース（赤＝枠番と違うコース）。</div></section>
+  <div class="muted" style="margin-top:6px">印＝AIの1着確率の順（◎○▲△）。緑字＝その列で一番良い値。2連＝2連対率（%）。進入は展示での進入コース（赤＝枠番と違うコース）。このコース＝その進入コースでの直近2年の成績（${esc(csNote(d))}、10走未満は「少」）。</div></section>
+  ${renderTenkai(d)}
   ${renderOdds(d)}`;
   const right=`
-  <section class="card"><h2>AI評価 <span class="note">AIの1着確率と、3連単オッズから逆算した市場の見立て</span></h2>
-  ${a.rows.length?`<div class="bcards mob">${a.rows.map(b=>`<div class="bc" style="${bcBorder(b.lane)}"><div class="bh">${lane(b.lane)}<span class="bk">AI 1着</span><span class="bar-cell bw"><i style="width:${(b.win_prob*100).toFixed(0)}%"></i><span>${pct(b.win_prob)}</span></span><span class="bx"><span class="bk">妙味比</span> <b class="${b.ratio>=1.33?'ev-hi':(b.ratio!=null&&b.ratio<0.8?'ev-lo':'')}">${b.ratio==null?'—':b.ratio.toFixed(2)}</b></span></div>
-    <div class="bg">${kv('市場 1着',pct(b.mk))}${kv('AI 2着内',pct(b.top2_prob,0))}${kv('AI 3着内',pct(b.top3_prob,0))}</div></div>`).join('')}</div>
-  <table class="dsk"><thead><tr><th class="l">枠</th><th>AI 1着</th><th>市場 1着</th><th>妙味比</th><th>AI 2着内</th><th class="hide-sm">AI 3着内</th></tr></thead><tbody>
-  ${a.rows.map(b=>`<tr><td class="l">${lane(b.lane)}</td><td class="bar-cell"><i style="width:${(b.win_prob*100).toFixed(0)}%"></i><span>${pct(b.win_prob)}</span></td><td>${pct(b.mk)}</td>
-    <td class="${b.ratio>=1.33?'ev-hi':(b.ratio!=null&&b.ratio<0.8?'ev-lo':'')}">${b.ratio==null?'—':b.ratio.toFixed(2)}</td><td>${pct(b.top2_prob,0)}</td><td class="hide-sm">${pct(b.top3_prob,0)}</td></tr>`).join('')}
+  <section class="card"><h2>AI予想 <span class="note">印・AIの確率と、3連単オッズから逆算した市場の見立て</span></h2>
+  ${a.rows.length?`<div class="bcards mob">${a.rows.map(b=>`<div class="bc" style="${bcBorder(b.lane)}"><div class="bh">${lane(b.lane)}${mkHTML(mk,b.lane)}<span class="bk">AI 1着</span><span class="bar-cell bw"><i style="width:${(b.win_prob*100).toFixed(0)}%"></i><span>${pct(b.win_prob)}</span></span><span class="bx"><span class="bk">妙味比</span> <b class="${b.ratio>=1.33?'ev-hi':(b.ratio!=null&&b.ratio<0.8?'ev-lo':'')}">${b.ratio==null?'—':b.ratio.toFixed(2)}</b></span></div>
+    <div class="bg">${kv('市場 1着',pct(b.mk))}${kv('AI 2連対',pct(p2(b),0))}${kv('AI 3連対',pct(p3(b),0))}</div></div>`).join('')}</div>
+  <table class="dsk"><thead><tr><th class="l">枠</th><th class="l">印</th><th>AI 1着</th><th>市場 1着</th><th>妙味比</th><th>AI 2連対</th><th>AI 3連対</th></tr></thead><tbody>
+  ${a.rows.map(b=>`<tr><td class="l">${lane(b.lane)}</td><td class="l">${mkHTML(mk,b.lane)}</td><td class="bar-cell"><i style="width:${(b.win_prob*100).toFixed(0)}%"></i><span>${pct(b.win_prob)}</span></td><td>${pct(b.mk)}</td>
+    <td class="${b.ratio>=1.33?'ev-hi':(b.ratio!=null&&b.ratio<0.8?'ev-lo':'')}">${b.ratio==null?'—':b.ratio.toFixed(2)}</td><td>${pct(p2(b),0)}</td><td>${pct(p3(b),0)}</td></tr>`).join('')}
   </tbody></table>
-  <div class="muted" style="margin-top:6px">妙味比＝AI÷市場。橙＝1.33以上（AIと市場の見立てが割れている艇）。</div>`
+  <div class="muted" style="margin-top:6px">妙味比＝AI÷市場。橙＝1.33以上（AIと市場の見立てが割れている艇。得をする艇という意味ではありません）。</div>
+  ${verifyHTML(d)}`
   :`<div class="muted">${esc(d.ai_error||'AI予測がありません')}</div>`}
   </section>
   ${renderSecond(d)}
   ${renderCands(d)}
   ${renderBuy(d)}`;
   $('#main').innerHTML=`<div>${left}</div><div>${right}</div>`;
-  loadPreview(d); loadSecond(d);
+  loadPreview(d); loadSecond(d); loadRec();
   document.querySelectorAll('.otabs button').forEach(b=>b.onclick=()=>{st.firstLane=+b.dataset.l;renderMain(st.race);});
 }
+/* ===== 2026-12-14 第3段階：印・確率の当たり具合・展開・AIの成績 ===== */
+const MARKS=['◎','○','▲','△'];
+function marksOf(d){const m={};((d.ai||{}).boats||[]).slice().sort((a,b)=>b.win_prob-a.win_prob).slice(0,4).forEach((b,i)=>m[b.lane]=i);return m;}
+const mkHTML=(m,l)=>m[l]!=null?`<span class="mk m${m[l]+1}" title="AIの1着確率 ${m[l]+1}位">${MARKS[m[l]]}</span>`:'';
+const p2=b=>b.top2_cal!=null?b.top2_cal:b.top2_prob, p3=b=>b.top3_cal!=null?b.top3_cal:b.top3_prob;  // 2連対・3連対は補正後（無ければ生）
+const evOf=x=>x.ev==null?null:(x.p_cal!=null&&x.odds?x.p_cal*x.odds:x.ev);  // ev が null＝板が古い・欠け（表示しない）
+/* 検証値：analysis/ui_stage3/ai_display_check.json（表示モデルの学習・較正に使っていない 2026/11/1〜12/9）
+   marks: [AI予測1着, 実際1着, 市場1着, AI予測2連対, 実際2連対, AI予測3連対, 実際3連対]（%） */
+const VERIFY={
+  pre:{period:'2026/11/1〜12/9',n:5037,marks:[[56.1,58.2,51.1,82.9,76.1,94.4,85.5],[19.4,18.7,19.9,49.6,47.2,75.2,67.2],[11.7,11.5,12.7,31.4,33.8,58.3,56.8],[7.3,6.8,8.4,20.2,23.2,39.4,44.5]],ev:{roi:60,lo:49,hi:72,bets:198903},pn:1325,p2:[76,75],p3:[86,86]},
+  post:{period:'2026/11/1〜12/9',n:4977,marks:[[57.8,58.3,51.1,84.4,76.0,95.2,85.5],[19.7,18.5,19.8,51.9,46.6,77.7,67.1],[11.2,11.0,12.6,31.1,33.4,59.6,56.0],[6.6,7.5,8.4,18.7,23.8,37.7,44.4]],ev:{roi:61,lo:50,hi:74,bets:189375},pn:1319,p2:[76,74],p3:[86,85]}};
+function verifyHTML(d){const V=VERIFY[d.stage==='post'?'post':'pre'];
+  return `<details style="margin-top:6px"><summary>印と確率の当たり具合（検証）</summary>
+  <table class="vt"><thead><tr><th class="l">印</th><th>AI 1着</th><th>実際</th><th>市場</th><th>AI 2連対</th><th>実際</th><th>AI 3連対</th><th>実際</th></tr></thead><tbody>
+  ${V.marks.map((m,i)=>`<tr><td class="l"><span class="mk m${i+1}">${MARKS[i]}</span></td>${m.map((v,j)=>`<td class="${j===1||j===4||j===6?'':'muted'}">${v.toFixed(0)}%</td>`).join('')}</tr>`).join('')}
+  </tbody></table>
+  <div class="muted">${V.period}（${V.n.toLocaleString()}R、${d.stage==='post'?'展示後':'展示前'}の予測。AIの学習・補正に使っていない期間）。AIの1着確率は実際とほぼ一致し、◎は市場（オッズ逆算）より実際に近い値でした。表のAI 2連対・3連対は補正前の値で、◎で高め・下位の艇で低めに出ていたため、画面の2連対・3連対は補正後の値を出しています（11/1〜25で補正、11/26〜12/9の${V.pn.toLocaleString()}Rで確認：補正後 ◎の2連対 ${V.p2[0]}%・実際 ${V.p2[1]}%、3連対 ${V.p3[0]}%・実際 ${V.p3[1]}%、印ごとの差はおおむね3ポイント以内）。</div></details>`;}
+function courseStats(d){const p=st.pv[d.race.id],m={};((p&&p.boats)||[]).forEach(b=>{if(b.cs)m[b.lane]=b.cs;});return m;}
+function csNote(d){const p=st.pv[d.race.id];if(!p||!p.boats)return '読み込み中';const md=x=>x?(+x.slice(5,7))+'/'+(+x.slice(8,10)):'';
+  return (p.since2?p.since2.slice(0,4)+'/'+md(p.since2):'')+'〜'+md(p.as_of)+(d.race.race_date<=p.as_of?'。このレース以降の成績も含む':'');}
+function renderTenkai(d){const t=d.tenkai;if(!t||!t.order||!t.order.length)return '';
+  const mx=Math.max(...t.order.map(k=>Math.max(t.race[k]||0,t.venue[k]||0)),0.01);
+  const lead=k=>{let b=null;(t.boats||[]).forEach(x=>{const v=(x.kim||{})[k]||0;if(v>0.005&&(!b||v>b.v))b={l:x.lane,v};});return b;};
+  return `<section class="card"><h2>展開 <span class="note">決まり手の目安（AIの1着確率×この場の実績）</span></h2>
+  <div class="kbar"><span></span><span class="h">今レース（縦線＝この場の平均）</span><span class="h num">今回</span><span class="h num">場平均</span>
+  ${t.order.map(k=>{const r=t.race[k]||0,v=t.venue[k]||0,b=lead(k);return `<span class="k">${esc(k)}${b?lane(b.l):''}</span><span class="bb"><i style="width:${(r/mx*100).toFixed(1)}%"></i><u style="left:${(v/mx*100).toFixed(1)}%"></u></span><span class="num"><b>${pct(r,0)}</b></span><span class="num muted">${pct(v,0)}</span>`;}).join('')}</div>
+  <div class="muted" style="margin-top:6px">今回＝各艇のAI 1着確率 × この場でその艇の進入コースが1着になったときの決まり手の割合（この場の${t.n_races.toLocaleString()}R）。艇番＝その決まり手の主役になりそうな艇。決まり手を直接予測するモデルではなく、検証済みの予想ではありません。</div></section>`;}
+st.rec=null;st.recAt=0;
+async function loadRec(){if(st.rec&&Date.now()-st.recAt<300000)return;st.recAt=Date.now();
+  try{st.rec=await getJSON('/m/ai_record');}catch(e){st.rec={error:e.message};}
+  const el=$('#recCard');if(el)el.innerHTML=recHTML();}
+function recHTML(){const x=st.rec,head='<h2>AIの成績 <span class="note">前向き記録（予想は結果が出る前に保存）</span></h2>';
+  if(!x)return head+'<div class="muted">読み込み中…</div>';
+  if(x.error)return head+'<div class="muted">取得できませんでした（'+esc(x.error)+'）</div>';
+  if(!x.n)return head+'<div class="muted">まだ記録がありません。</div>';
+  const h=x.honmei||{},l=x.line||{};
+  const roi=l.roi==null?`回収率は${x.roi_min_bets}R に届くまで出しません（今 ${x.n}R）。`
+    :`本線1点の回収率 ${Math.round(l.roi*100)}%`+(l.roi_ci95?`（95%CI ${Math.round(l.roi_ci95[0]*100)}〜${Math.round(l.roi_ci95[1]*100)}%）`:'')+((l.roi_ci95&&l.roi_ci95[0]>1)?'。':'：100%を上回るとは言えません。');
+  return head+`<div class="rec">
+   <div><span>◎の1着率</span><b>${pct(h.win,0)}</b><small>予想した確率の平均 ${pct(h.pred_win,0)}</small></div>
+   <div><span>◎の3連対率</span><b>${pct(h.top3,0)}</b><small>2連対 ${pct(h.top2,0)}</small></div>
+   <div><span>本線3連単（1点）</span><b>${pct(l.hit,1)}</b><small>的中率（推定 ${pct(l.pred_hit_cal!=null?l.pred_hit_cal:l.pred_hit,1)}）</small></div></div>
+  <div class="muted" style="margin-top:6px">現行のAI（展示前の予測）に替えた 12/10 以降の ${x.n.toLocaleString()}R${x.pending?`（結果待ち ${x.pending}R）`:''}。締切30分前以内・結果が出る前に保存した予想を、確定結果と照らし合わせています。${roi}日別の回収率は出しません。購入なしの記録です。</div>`;}
+
 /* ===== 見どころ（ルール型の解説。生成AIは使わない） ===== */
 st.pv={};
 function pvHTML(d){
@@ -424,7 +492,7 @@ async function loadPreview(d){
   if(p&&Date.now()-p._t<120000) return;
   try{const x=await getJSON('/lab/api/preview/'+id); x._t=Date.now(); st.pv[id]=x;}
   catch(e){ st.pv[id]={error:e.message,_t:Date.now()}; }
-  if(st.race&&st.race.race.id===id){const el=$('#pvCard'); if(el) el.innerHTML=pvHTML(st.race);}
+  if(st.race&&st.race.race.id===id){ if(st.pv[id].boats) renderMain(st.race); else {const el=$('#pvCard'); if(el) el.innerHTML=pvHTML(st.race);} }
 }
 /* ===== 1着を決めたときの2着候補（AI・市場・この場の実績） 2026-12-11 ===== */
 st.second={};
@@ -464,12 +532,15 @@ const pc=x=>x.p_cal!=null?x.p_cal:x.prob;  // 推定的中率（較正済み）�
 function renderCands(d){
   const c=(d.candidates||[]).slice(0,10); if(!c.length) return '';
   let cum=0; const all=(d.candidates||[]), nN=Math.min(hrc.n,all.length), hN=all.slice(0,nN).reduce((a,x)=>a+pc(x),0);
+  const V=VERIFY[d.stage==='post'?'post':'pre'];
   return `<section class="card"><h2>3連単 AIの上位10点 <span class="note">AIの評価順。上位${nN}点で推定的中率 <b style="color:var(--good)">${pct(hN,0)}</b></span></h2>
-  <table><thead><tr><th class="l">組番</th><th>的中率</th><th>累計</th><th class="hide-sm">AI確率</th><th>オッズ</th><th>AI期待値</th><th></th></tr></thead><tbody>
-  ${c.map(x=>{cum+=pc(x);return `<tr><td class="l combo">${esc(x.combo)}</td><td>${pct(pc(x))}</td><td class="best">${pct(cum,0)}</td><td class="muted hide-sm">${pct(x.prob)}</td><td>${x.odds??'—'}</td><td class="${x.ev>=1.2?'ev-hi':(x.ev!=null&&x.ev<0.8?'ev-lo':'')}">${num(x.ev)}</td><td><button class="btn sm" data-add="${x.combo}" title="マイ買い目に追加">＋</button></td></tr>`;}).join('')}
+  <table><thead><tr><th class="l">組番</th><th>的中率</th><th>累計</th><th class="hide-sm">AI確率</th><th>オッズ</th><th title="推定的中率×オッズ">期待値</th><th></th></tr></thead><tbody>
+  ${c.map(x=>{cum+=pc(x);return `<tr><td class="l combo">${esc(x.combo)}</td><td>${pct(pc(x))}</td><td class="best">${pct(cum,0)}</td><td class="muted hide-sm">${pct(x.prob)}</td><td>${x.odds??'—'}</td><td>${num(evOf(x))}</td><td><button class="btn sm" data-add="${x.combo}" title="マイ買い目に追加">＋</button></td></tr>`;}).join('')}
   </tbody></table>
+  <div class="muted" style="margin-top:6px">期待値＝推定的中率×オッズ。検証（${V.period}、締切60秒前オッズで選び確定配当で精算）では、期待値1.0以上の目をすべて買うと回収率 ${V.ev.roi}%（95%CI ${V.ev.lo}〜${V.ev.hi}%、${V.ev.bets.toLocaleString()}点）。期待値が高い目ほど得をするという結果ではありません。オッズが古い・欠けているときは出しません。</div>
   <details style="margin-top:6px"><summary>的中率とAI確率の違い</summary><div class="muted">AI確率はモデルの生の値で、上位の目ほど高く出すぎます（検証期間で上位6点の合計 予測46%→実際35%）。的中率は過去の結果で補正した「実際に当たる確率」の推定です（2026年10月で補正、11〜12月で検証して差はおおむね±3ポイント）。累計＝上から順に全部買ったときの的中率。</div></details>
-  <details style="margin-top:6px"><summary>AI期待値の見方</summary><div class="muted">AIの確率×オッズ。高い目は「AIと市場の意見が割れている目」で、勝てる目という意味ではありません。</div></details></section>`;
+  <details style="margin-top:6px"><summary>期待値の見方</summary><div class="muted">推定的中率×オッズ。1.0を超える目は「AIの見立てがオッズより高い目」で、勝てる目という意味ではありません。生のAI確率×オッズで見ても、検証期間の回収率は同程度（1.0以上で約62〜66%）でした。</div></details></section>
+  <section class="card" id="recCard">${recHTML()}</section>`;
 }
 function renderOdds(d){
   const o=d.odds_3t||{}; if(!Object.keys(o).length) return `<section class="card"><h2>3連単オッズ</h2><div class="muted">まだオッズがありません（締切30分前から取得）</div></section>`;

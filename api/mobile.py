@@ -8,6 +8,7 @@ GET /m/paper_win?days=  単勝paper記録の集計と明細
 GET /m/manshu?dim=&period=&date=  万舟率(3連単1万円以上)の集計。data/manshu.db を読むだけ
 GET /m/manshu_ai?date=|race_id=   AI万舟率(ml/models_manshu、表示専用)
 GET /m/hitrate?date=    各レースのAI上位N点の推定的中率（ml/hitrate、較正済み、表示専用）。2026-12-11
+GET /m/ai_record        AIの◎・本線3連単の前向き成績（forecast、2026-12-10 の現行モデル以降）。2026-12-14
 """
 from __future__ import annotations
 
@@ -184,6 +185,7 @@ def race(race_id: int, top: int = Query(20, ge=1, le=120)):
         if not head:
             raise HTTPException(404, "race not found")
         prog = _q(conn, """SELECT pe.lane, pe.reg_no, pe.name, pe.grade, pe.nat_win, pe.loc_win, pe.motor_top2,
+                                  pe.nat_top2, pe.loc_top2, pe.boat_top2,
                                   be.exhibition, be.ex_st, be.ex_course
                            FROM program_entry pe LEFT JOIN before_entry be
                              ON be.race_id=pe.race_id AND be.lane=pe.lane
@@ -199,6 +201,15 @@ def race(race_id: int, top: int = Query(20, ge=1, le=120)):
             from ml.predict import predict_race
             ai = predict_race(conn, race_id, stage=stage)
             boats = (ai or {}).get("boats") or []
+            try:  # 2026-12-14 2連対・3連対の補正後確率（表示専用）
+                from ml.hitrate import place_calibrate
+                for kind in ("top2", "top3"):
+                    v = place_calibrate([b[f"{kind}_prob"] for b in boats], stage, kind)
+                    if v is not None:
+                        for b, x in zip(boats, v):
+                            b[f"{kind}_cal"] = round(float(x), 4)
+            except Exception:
+                pass
             if len(boats) == 6:
                 p = np.array([b["win_prob"] for b in sorted(boats, key=lambda b: b["lane"])])
                 combos, tri = trifecta_probs(p)
@@ -217,12 +228,13 @@ def race(race_id: int, top: int = Query(20, ge=1, le=120)):
                                   "ev": round(float(tri[k]) * o, 3) if (o and meta3["usable"]) else None})
         except Exception as e:
             err = str(e)
+        tenkai = _tenkai(conn, head[0]["jcd"], prog, ai)
         odds3 = latest_odds_board(conn, race_id)
         win = latest_odds_board(conn, race_id, "win")
         board_at = conn.execute("SELECT MAX(fetched_at) FROM odds_ts WHERE race_id=? AND bet_type='3t'", (race_id,)).fetchone()[0]
         return {
             "race": head[0], "stage": stage, "entries": prog,
-            "ai": ai, "ai_error": err, "candidates": cands,
+            "ai": ai, "ai_error": err, "candidates": cands, "tenkai": tenkai,
             "odds_3t": odds3, "odds_win": win, "odds_at": board_at, "odds_meta": meta3,
             "signals": _signals(conn, race_id),
             "result": _q(conn, "SELECT lane, rank FROM result WHERE race_id=? ORDER BY rank", (race_id,)),
@@ -235,7 +247,99 @@ def race(race_id: int, top: int = Query(20, ge=1, le=120)):
         conn.close()
 
 
+def _tenkai(conn, jcd: int, prog: list, ai: dict | None) -> dict | None:
+    """2026-12-14 UI第3段階: 決まり手（展開）の目安。表示専用。
+    今レース(K) = Σ_艇 AI1着確率 × この場で「その艇の進入コースが勝ったとき決まり手がKだった割合」（ml/kimarite）。
+    場平均(K) = この場の全レースで決まり手がKだった割合。結果の kimarite が取込済みのレースだけで数える。"""
+    try:
+        boats = {b["lane"]: b["win_prob"] for b in ((ai or {}).get("boats") or [])}
+        if len(boats) != 6:
+            return None
+        from ml.kimarite import KIMARITE_ORDER, venue_kimarite_rates
+        k = venue_kimarite_rates(conn, jcd)
+        if not k.get("n_races"):
+            return None
+        cond, vavg = k["cond"], k["venue_avg"]
+        race_k: dict[str, float] = {}
+        per_boat = []
+        for e in prog:
+            c = e.get("ex_course") or e["lane"]
+            p = boats.get(e["lane"], 0.0)
+            ks = cond.get(c) or cond.get(str(c)) or {}
+            row = {"lane": e["lane"], "course": c, "win_prob": p,
+                   "kim": {kk: round(p * v, 4) for kk, v in ks.items()}}
+            per_boat.append(row)
+            for kk, v in ks.items():
+                race_k[kk] = race_k.get(kk, 0.0) + p * v
+        venue_k: dict[str, float] = {}
+        for ks in vavg.values():
+            for kk, v in ks.items():
+                venue_k[kk] = venue_k.get(kk, 0.0) + v
+        order = [x for x in KIMARITE_ORDER if x in race_k or x in venue_k]
+        return {"n_races": k["n_races"], "order": order,
+                "race": {x: round(race_k.get(x, 0.0), 4) for x in order},
+                "venue": {x: round(venue_k.get(x, 0.0), 4) for x in order},
+                "boats": per_boat}
+    except Exception as e:  # noqa: BLE001  表示の補助なので失敗しても本体は返す
+        log.warning("tenkai failed: %s", e)
+        return None
+
+
 ROI_MIN_BETS = 300
+
+# 2026-12-14 UI第3段階: AI予想の前向き記録（forecast。run_alerts が締切30分前以内・結果が出る前に保存）
+# 現行の表示モデル（pre）に差し替えた 2026-12-10 11:42 JST より後に保存した予想だけを数える。
+AI_RECORD_SINCE = "2026-12-10T02:42:00"
+
+
+@router.get("/m/ai_record")
+def ai_record():
+    """AIの◎（1着確率1位）と本線3連単の前向き成績。読むだけ（突合は結果表から都度計算、forecast は更新しない）。
+    表示規律: 300レース未満は回収率を返さない。日別の回収率は出さない。"""
+    conn = connect()
+    try:
+        rows = _q(conn, """SELECT f.race_id, f.top1_lane, f.top1_prob, f.top_combo, f.top_combo_prob,
+                                  (SELECT CAST(res.rank AS INTEGER) FROM result res
+                                    WHERE res.race_id=f.race_id AND res.lane=f.top1_lane) AS top1_rank,
+                                  (SELECT p.combo FROM payout p WHERE p.race_id=f.race_id AND p.bet_type='3t' LIMIT 1) AS win_combo,
+                                  (SELECT p.amount FROM payout p WHERE p.race_id=f.race_id AND p.bet_type='3t' LIMIT 1) AS amount
+                           FROM forecast f
+                           WHERE f.stage='pre' AND f.made_at >= ?""", (AI_RECORD_SINCE,))
+        done = [r for r in rows if r["win_combo"]]
+        n = len(done)
+        out = {"since": "2026-12-10", "stage": "pre", "n": n, "pending": len(rows) - n,
+               "roi_min_bets": ROI_MIN_BETS}
+        if not n:
+            return out
+        ok = [r for r in done if r["top1_rank"] is not None]
+        out["honmei"] = {
+            "n": len(ok),
+            "pred_win": round(sum(r["top1_prob"] for r in ok) / len(ok), 4) if ok else None,
+            "win": round(sum(1 for r in ok if r["top1_rank"] == 1) / len(ok), 4) if ok else None,
+            "top2": round(sum(1 for r in ok if 1 <= r["top1_rank"] <= 2) / len(ok), 4) if ok else None,
+            "top3": round(sum(1 for r in ok if 1 <= r["top1_rank"] <= 3) / len(ok), 4) if ok else None,
+        }
+        hits = [r for r in done if r["top_combo"] == r["win_combo"]]
+        line = {"n": n, "hit": round(len(hits) / n, 4),
+                "pred_hit": round(sum(r["top_combo_prob"] or 0 for r in done) / n, 4)}
+        try:  # 本線1点の推定的中率（補正後）の平均
+            from ml.hitrate import calibrate
+            line["pred_hit_cal"] = round(float(calibrate([r["top_combo_prob"] or 0 for r in done], "pre").mean()), 4)
+        except Exception:
+            pass
+        if n >= ROI_MIN_BETS:
+            import numpy as np
+            ret = np.array([(r["amount"] or 0) if r["top_combo"] == r["win_combo"] else 0 for r in done], float)
+            line["roi"] = round(float(ret.sum() / (100 * n)), 4)
+            idx = np.random.default_rng(0).integers(0, n, (2000, n))  # レース単位ブートストラップ
+            b = ret[idx].sum(1) / (100 * n)
+            line["roi_ci95"] = [round(float(np.percentile(b, 2.5)), 4), round(float(np.percentile(b, 97.5)), 4)]
+        else:
+            line["roi"] = None
+        out["line"] = line
+        return out
+    finally:
+        conn.close()
 
 
 @router.get("/m/paper_win")
