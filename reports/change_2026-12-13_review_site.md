@@ -40,3 +40,9 @@
 
 ## ロールバック
 - `git revert <merge commit>` または各 `.bak_20261213review` を戻し、API を再起動。
+
+## 本番反映（2026-12-13）
+- 承認：saku（14:51 JST ごろ、司令塔経由）。実施：Claude。
+- 14:52 JST：対象13ファイルを `.bak_20261213review` に控え、run_api.sh ループと uvicorn を停止、master を b5cc499 に fast-forward、suimen_api.ps1 で再起動（14:52:34）。
+- 確認：待受 `127.0.0.1:8000`（`ss -ltn`）。WSL 外向きアドレスからは接続拒否。/・/pc・/m は localhost と Tailscale（https）の両方で 200、画面のコンソールエラーなし、/ からの POST は 200、ヘッダなし POST は 403。
+- 収集（collector.scheduler、08:01 起動）・run_paper・run_alerts は止めておらず、反映後もログが進んでいる（daily.log 14:53:17、paper.log 14:53:04）。
