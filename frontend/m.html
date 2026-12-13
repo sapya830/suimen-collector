@@ -175,10 +175,11 @@ function render(){
     html+=ms.map(raceCard).join('')||'<div class="empty">締切60分以内に信号の出たレースはありません</div>';
   }else if(state.tab==='paper'){
     var ps=rs.filter(function(r){return r.paper.length||r.paper_f.length||r.paper_win.length;});
-    var st=0,py=0,n=0;
-    ps.forEach(function(r){r.paper.forEach(function(x){if(x.hit!=null){n++;st+=100;py+=x.payout||0;}});});
+    var n=0;
+    ps.forEach(function(r){r.paper.forEach(function(x){if(x.hit!=null){n++;}});});
     html='<div class="note">paper記録（購入なし・前向き検証）のルールが締切58秒前に該当したレース。採用前の検証用で、参加推奨ではありません。判断は締切直前なので、それより前は表示されません。</div>';
-    if(n) html+='<div class="card">本日の3連単paper：精算'+n+'点 / 回収率 '+(py/st*100).toFixed(0)+'%</div>';
+    // 2026-12-13: 日次の回収率は出さない（小標本の途中数字で判断がぶれないように）。点数だけ。
+    if(n) html+='<div class="card">本日の3連単paper：精算'+n+'点</div>';
     html+=ps.slice().reverse().map(raceCard).join('')||'<div class="empty">本日はまだ該当なし</div>';
   }
   el.innerHTML=html;
@@ -224,10 +225,10 @@ async function renderWin(){
   el.querySelectorAll('#winDays button').forEach(function(b){b.classList.toggle('on',+b.dataset.d===days);b.onclick=function(){state.winDays=+b.dataset.d;renderWin();};});
   try{
     var d=await getJSON('/m/paper_win?days='+days),h='';
-    h+='<div class="note">単勝paper（購入なし・前向き記録）。L1W3＝1号艇3倍以上、XPOOL＝3連単逆算1着確率×単勝≥1.0（5・6号艇10倍以上除外）。各100円仮想。未精算 '+d.pending+'件。</div>';
+    h+='<div class="note">単勝paper（購入なし・前向き記録）。L1W3＝1号艇3倍以上、XPOOL＝3連単逆算1着確率×単勝≥1.0（5・6号艇10倍以上除外）。各100円仮想。未精算 '+d.pending+'件。回収率・収支・最大DDは、精算が'+(d.roi_min_bets||300)+'点に達したルールだけ表示します。</div>';
     h+='<div class="card"><table><tr><th>ルール</th><th>件数</th><th>的中率</th><th>回収率</th><th>収支</th><th>最大DD</th></tr>';
     if(!d.summary.length) h+='<tr><td colspan="6" class="empty">精算済みなし</td></tr>';
-    d.summary.forEach(function(a){h+='<tr><td>'+esc(a.rule)+'</td><td>'+a.n+'</td><td>'+pct(a.hit_rate)+'</td><td class="'+(a.roi>=1?'hit':'miss')+'">'+(a.roi*100).toFixed(1)+'%</td><td>'+(a.payout-a.stake).toLocaleString()+'</td><td>'+a.max_dd.toLocaleString()+'</td></tr>';});
+    d.summary.forEach(function(a){var ok=a.roi!=null;h+='<tr><td>'+esc(a.rule)+'</td><td>'+a.n+'</td><td>'+pct(a.hit_rate)+'</td><td class="'+(ok?(a.roi>=1?'hit':'miss'):'')+'">'+(ok?(a.roi*100).toFixed(1)+'%':'—')+'</td><td>'+(ok?(a.payout-a.stake).toLocaleString():'—')+'</td><td>'+(ok?a.max_dd.toLocaleString():'—')+'</td></tr>';});
     h+='</table></div><h2>明細（新しい順）</h2><div class="card"><table><tr><th>レース</th><th>ルール</th><th>艇</th><th>判断時</th><th>確定</th><th>払戻</th></tr>';
     d.bets.forEach(function(x){h+='<tr><td>'+esc(x.race_date.slice(5))+' '+esc(x.venue)+x.race_no+'R</td><td>'+esc(x.rule)+'</td><td>'+lane(x.lane)+'</td><td>'+odds(x.odds)+'</td><td>'+odds(x.final_odds)+'</td><td class="'+(x.hit===1?'hit':(x.hit===0?'miss':''))+'">'+(x.settled_at?(x.hit===-1?'返還':(x.payout||0)):'待ち')+'</td></tr>';});
     h+='</table></div>';
@@ -267,7 +268,10 @@ function renderRace(){
   h+='</table>';
   if(d.ai_error||(d.ai&&d.ai.error)) h+='<div class="err">AI: '+esc(d.ai_error||d.ai.error)+'</div>';
   var oa=d.odds_at?new Date(/[zZ]|[+-]\d\d:\d\d$/.test(d.odds_at)?d.odds_at:d.odds_at+'Z'):null;
-  h+='<div class="note">オッズ取得 '+(oa&&!isNaN(oa)?oa.toLocaleTimeString('ja-JP'):'なし')+'</div></div>';
+  h+='<div class="note">オッズ取得 '+(oa&&!isNaN(oa)?oa.toLocaleTimeString('ja-JP'):'なし')+'</div>';
+  if(d.odds_meta&&!d.odds_meta.usable&&!d.odds_meta.closed) h+='<div class="err">オッズが古いか欠けているため期待値は出していません（'+esc((d.odds_meta.reasons||[]).join('・'))+'）</div>';
+  if(d.ai&&d.ai.degraded) h+='<div class="err">AIは特徴量が一部欠けた状態の予測です（精度低下）: '+esc((d.ai.missing_features||[]).join(','))+'</div>';
+  h+='</div>';
 
   // paper判断
   var pp=[];

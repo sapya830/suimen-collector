@@ -16,21 +16,32 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from fastapi import FastAPI, HTTPException, Query  # noqa: E402
+from typing import Literal  # noqa: E402
+
+from fastapi import FastAPI, Header, HTTPException, Query  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 from fastapi.responses import FileResponse, HTMLResponse  # noqa: E402
-from collector.db import connect  # noqa: E402
+from api.common import board_meta, connect  # noqa: E402  busy_timeout 付き接続
 
 app = FastAPI(title="水面読みコレクター API", version="0.1")
 
-# 水面読み(ブラウザのHTML/JS)から直接fetchできるようCORSを許可。
-# 本番で公開する場合は allow_origins を実際のオリジンに絞ること。
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["GET"],
-    allow_headers=["*"],
-)
+# 2026-12-13 レビュー対応: CORS 全許可をやめた。画面は同じオリジン（/ /pc /m /lab）から読むので不要。
+# 別オリジンから使う場合だけ、環境変数 SUIMEN_CORS_ORIGINS にカンマ区切りで指定する。
+import os  # noqa: E402
+_CORS = [o.strip() for o in os.environ.get("SUIMEN_CORS_ORIGINS", "").split(",") if o.strip()]
+if _CORS:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=_CORS,
+        allow_methods=["GET", "POST"],
+        allow_headers=["X-Suimen"],
+    )
+
+
+def _require_header(x_suimen: str | None):
+    """副作用のある POST は独自ヘッダ必須。別サイトのフォーム送信等（ヘッダを付けられない）を弾く。"""
+    if x_suimen != "1":
+        raise HTTPException(403, "X-Suimen ヘッダが必要です")
 
 
 # スマホ用画面(/m)と軽量API。2026-12-10 追加（表示専用）
@@ -239,7 +250,7 @@ def _setsu_ex_rank_avg(jcd: int, race_date: str, current_race_id: int) -> dict[i
 
 
 @app.get("/races/{race_id}/predict")
-def race_predict(race_id: int, stage: str = "pre"):
+def race_predict(race_id: int, stage: Literal["pre", "post"] = "pre"):
     """AI予測: 1着確率(AI評価)・AI3連対率(top1/2/3)・AI展開予想(決まり手 今レース/場平均)。
 
     stage=pre(締切前) / post(展示後)。モデル未学習や決まり手未取込は
@@ -256,12 +267,25 @@ def race_predict(race_id: int, stage: str = "pre"):
 
 
 @app.get("/forecast/summary")
-def forecast_summary(days: int = 30):
-    """フォワード検証の集計: 直近N日の本命的中率・3連単的中率・回収率＋直近明細。"""
+def forecast_summary(days: int = Query(30, ge=1, le=365)):
+    """フォワード検証の集計: 直近N日の本命的中率・3連単的中率・回収率＋直近明細。読むだけ（突合しない）。"""
     from ml.forecast import summary
     conn = connect()
     try:
-        return summary(conn, days=days)
+        return summary(conn, days=days, match=False)
+    finally:
+        conn.close()
+
+
+@app.post("/forecast/summary")
+def forecast_summary_match(days: int = Query(30, ge=1, le=365),
+                           x_suimen: str | None = Header(None)):
+    """結果が出た未突合の予想を突合（DB 書き込み）してから集計を返す。2026-12-13 に GET から分離。"""
+    _require_header(x_suimen)
+    from ml.forecast import summary
+    conn = connect()
+    try:
+        return summary(conn, days=days, match=True)
     finally:
         conn.close()
 
@@ -271,7 +295,10 @@ def venue_tide(jcd: int, at: str | None = None):
     """会場コード指定で任意時刻(ISO, 省略時は現在時刻)の潮の状態を返す。"""
     from datetime import datetime as _dt
     from collector.tide import get_tide_state
-    when = _dt.fromisoformat(at) if at else _dt.now()
+    try:
+        when = _dt.fromisoformat(at) if at else _dt.now()
+    except ValueError:
+        raise HTTPException(400, "at は ISO 形式（例 2026-12-13T15:30）で指定してください")
     try:
         st = get_tide_state(jcd, when)
     except Exception as e:
@@ -295,7 +322,19 @@ def venue_characteristics(jcd: int):
 
 
 @app.get("/races/{race_id}/suimen")
-def race_for_suimen(race_id: int):
+def race_for_suimen_get(race_id: int):
+    """読むだけ（DB に書かない）。過去レースのバックテストもこちらを使う。"""
+    return race_for_suimen(race_id, fetch_before=False)
+
+
+@app.post("/races/{race_id}/suimen")
+def race_for_suimen_post(race_id: int, x_suimen: str | None = Header(None)):
+    """直前情報が未収集なら公式ページから取得・保存してから返す（DB 書き込みあり）。2026-12-13 に GET から分離。"""
+    _require_header(x_suimen)
+    return race_for_suimen(race_id, fetch_before=True)
+
+
+def race_for_suimen(race_id: int, fetch_before: bool = False):
     """水面読み向けアダプタ: モデル入力特徴量＋最新オッズを1発で返す。
 
     各艇: 得点率(勝率)/当日展示タイム/モーター2連率/コース別1着率/進入コース ほか。
@@ -317,6 +356,8 @@ def race_for_suimen(race_id: int):
         (race_id,))[0]["n"]
     # 2026-12-10: 展示前（当日・締切30分より前）は公式にまだ無いので取りに行かない。
     # 取りに行った直後(60秒以内)の同じレースも再取得しない（1回約9秒かかり、出走表表示が遅くなっていた）。
+    if not fetch_before:
+        has_before = -1
     if has_before == 0:
         try:
             from datetime import datetime as _dt2, timedelta as _td2
@@ -341,20 +382,15 @@ def race_for_suimen(race_id: int):
         except Exception:
             pass  # 取得不可(未公開・通信断)ならK確定値フォールバックに任せる
 
-    # 気象: 直前情報(before_info=締切前の実測)を優先、無ければ競走成績(race_condition)
+    # 気象: 直前情報(before_info=締切前の実測)のみ。
+    # 2026-12-13: 競走成績(race_condition=レース後の値)での補完をやめた（過去レース検証に未来情報が混ざるため）。
     bi = _rows("SELECT * FROM before_info WHERE race_id=?", (race_id,))
-    rc = _rows("SELECT * FROM race_condition WHERE race_id=?", (race_id,))
     if bi:
         b = bi[0]
         condition = {"source": "before", "weather": b["weather"],
                      "wind_dir": b["wind_dir"], "wind_speed_m": b["wind_speed_m"],
                      "wave_cm": b["wave_cm"], "temp_c": b["temp_c"],
                      "water_temp_c": b["water_temp_c"]}
-    elif rc:
-        c = rc[0]
-        condition = {"source": "result", "weather": c["weather"],
-                     "wind_dir": c["wind_dir"], "wind_speed_m": c["wind_speed_m"],
-                     "wave_cm": c["wave_cm"], "temp_c": None, "water_temp_c": None}
     else:
         condition = None
 
@@ -367,15 +403,12 @@ def race_for_suimen(race_id: int):
                   rcs.entries AS course_entries, rcs.firsts AS course_firsts,
                   rcs.top2_rate AS course_top2_rate, rcs.avg_st AS course_avg_st,
                   rcs.avg_start_order AS course_avg_start_order,
-                  be.exhibition AS ex_exhibition, be.tilt, be.ex_course, be.ex_st,
-                  res.exhibition AS res_exhibition, res.entry_course AS res_entry_course,
-                  res.start_timing AS res_start_timing, res.rank AS res_rank
+                  be.exhibition AS ex_exhibition, be.tilt, be.ex_course, be.ex_st
            FROM program_entry pe
            LEFT JOIN racer r ON r.reg_no = pe.reg_no
            LEFT JOIN racer_course_stats rcs
                   ON rcs.reg_no = pe.reg_no AND rcs.course = pe.lane
            LEFT JOIN before_entry be ON be.race_id = pe.race_id AND be.lane = pe.lane
-           LEFT JOIN result res ON res.race_id = pe.race_id AND res.lane = pe.lane
            WHERE pe.race_id=? ORDER BY pe.lane""", (race_id,))
 
     for b in boats:
@@ -403,25 +436,24 @@ def race_for_suimen(race_id: int):
             b["nige_count"] = _nige_counts().get(b["reg_no"], 0)
         except Exception:
             b["nige_count"] = None
-        # 展示タイム・進入: 直前情報(締切前の実測)を優先し、無ければ確定成績(K)にフォールバック。
-        # 過去日・終了レースは直前情報を収集していない期間があり得るため、
-        # レース確定後の公式データ(result)があればそちらで補完する。
-        exhibition = b["ex_exhibition"] if b["ex_exhibition"] is not None else b["res_exhibition"]
-        entry_course = b["ex_course"] or b["res_entry_course"] or b["lane"]
+        # 展示タイム・進入: 直前情報(締切前の実測)のみ。無ければ展示なし・枠なり。
+        # 2026-12-13: 確定成績(result)での補完をやめた（過去レース検証に未来情報が混ざるため）。
+        exhibition = b["ex_exhibition"]
+        entry_course = b["ex_course"] or b["lane"]
         b["exhibition"] = exhibition  # 後方互換(トップレベルにも保持)
         # 展示ST(ex_st)は直前情報の実測のみ。本番ST(res.start_timing)は結果情報のため
         # 「当日ST」欄には決して混入させない(過去レース検証時のリーク防止)。
         # モデルの主要入力（明示キー）
         b["features"] = {
             "tokuten_rate": b["nat_win"],          # 得点率(勝率) …学習は全国勝率
-            "exhibition": exhibition,               # 当日展示タイム(直前→確定成績の順で補完)
+            "exhibition": exhibition,               # 当日展示タイム(直前情報のみ)
             "motor_top2": b["motor_top2"],          # モーター2連率
             "nat_top3": b["nat_top3"],              # 全国3連対率(2〜3着予測で効く)
             "stability_rate": b["stability_rate"],  # 安定率(全国2連対率)
             "late_rate": b["late_rate"],            # 出遅率(出遅れ/出走)
             "nige_count": b["nige_count"],          # 逃げ回数(DB蓄積のK成績から)
             "course_first_rate": b["course_first_rate"],  # コース別1着率(本物)
-            "entry_course": entry_course,           # 進入(直前→確定成績→枠なりの順で補完)
+            "entry_course": entry_course,           # 進入(直前情報→枠なり)
         }
 
     # 展示順位: このレース内の展示タイム順位(1=最速)＋節間平均(同会場連続開催の平均順位)
@@ -465,4 +497,15 @@ def race_for_suimen(race_id: int):
         "boats": boats,
         "odds": {bt: _latest_odds(race_id, bt)
                  for bt in ("3t", "3f", "2t", "2f", "k", "win", "place")},
+        "odds_meta": _odds_meta(race_id, r0["race_date"], r0["close_at"]),
+        # 選手の勝率・コース別成績・逃げ回数は「今の値」（過去時点の値ではない）。過去レースに当てはめると未来情報を含む。
+        "asof_note": "選手成績・コース別成績・逃げ回数は現在の値。過去レースの検証では未来情報を含む参考値。",
     }
+
+
+def _odds_meta(race_id: int, race_date, close_at) -> dict:
+    conn = connect()
+    try:
+        return {bt: board_meta(conn, race_id, bt, race_date, close_at) for bt in ("3t", "win")}
+    finally:
+        conn.close()

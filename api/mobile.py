@@ -11,6 +11,8 @@ GET /m/hitrate?date=    各レースのAI上位N点の推定的中率（ml/hitra
 """
 from __future__ import annotations
 
+import logging
+import sqlite3
 import time
 from datetime import date as _date, datetime, timedelta
 from pathlib import Path
@@ -18,7 +20,9 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import FileResponse
 
-from collector.db import connect
+from api.common import board_meta, connect  # busy_timeout 付き接続（2026-12-13）
+
+log = logging.getLogger("uvicorn.error")
 
 router = APIRouter()
 M_HTML = Path(__file__).resolve().parent.parent / "frontend" / "m.html"
@@ -68,10 +72,15 @@ _threading.Thread(target=_warmup, name="mobile-warmup", daemon=True).start()
 
 
 def _q(conn, sql, params=()):
+    """テーブル未作成（paper_f 等）だけは「データなし」として空を返す。
+    それ以外の DB エラー（ロック・破損など）はログに残して 500 にする。2026-12-13: 以前はすべて握りつぶしていた。"""
     try:
         return [dict(r) for r in conn.execute(sql, params).fetchall()]
-    except Exception:  # paper_f 等のテーブル未作成時
-        return []
+    except sqlite3.OperationalError as e:
+        if "no such table" in str(e):
+            return []
+        log.error("DB error in /m: %s | %s", e, " ".join(sql.split())[:160])
+        raise HTTPException(500, f"DBエラー: {e}")
 
 
 @router.get("/m", include_in_schema=False)
@@ -164,7 +173,7 @@ def signals(ids: str = Query(..., description="race_id をカンマ区切り(最
 
 
 @router.get("/m/race/{race_id}")
-def race(race_id: int, top: int = 20):
+def race(race_id: int, top: int = Query(20, ge=1, le=120)):
     import numpy as np
     from ml.ev import latest_odds_board
     from ml.trifecta import trifecta_probs
@@ -183,6 +192,8 @@ def race(race_id: int, top: int = 20):
             prog = _q(conn, """SELECT lane, name, grade, nat_win, loc_win, motor_top2 FROM program_entry
                                WHERE race_id=? ORDER BY lane""", (race_id,))
         stage = "post" if any(p.get("exhibition") for p in prog) else "pre"
+        # 2026-12-13: 締切前で5分超前の板・点数が欠けた板では EV を出さない（画面で色付けしない）
+        meta3 = board_meta(conn, race_id, "3t", head[0]["race_date"], head[0]["close_at"])
         ai, cands, err = None, [], None
         try:
             from ml.predict import predict_race
@@ -203,7 +214,7 @@ def race(race_id: int, top: int = 20):
                     o = odds.get(c)
                     cands.append({"combo": c, "prob": round(float(tri[k]), 4), "odds": o,
                                   "p_cal": round(float(cal[k]), 4) if cal is not None else None,
-                                  "ev": round(float(tri[k]) * o, 3) if o else None})
+                                  "ev": round(float(tri[k]) * o, 3) if (o and meta3["usable"]) else None})
         except Exception as e:
             err = str(e)
         odds3 = latest_odds_board(conn, race_id)
@@ -212,7 +223,7 @@ def race(race_id: int, top: int = 20):
         return {
             "race": head[0], "stage": stage, "entries": prog,
             "ai": ai, "ai_error": err, "candidates": cands,
-            "odds_3t": odds3, "odds_win": win, "odds_at": board_at,
+            "odds_3t": odds3, "odds_win": win, "odds_at": board_at, "odds_meta": meta3,
             "signals": _signals(conn, race_id),
             "result": _q(conn, "SELECT lane, rank FROM result WHERE race_id=? ORDER BY rank", (race_id,)),
             "payout": _q(conn, "SELECT bet_type, combo, amount FROM payout WHERE race_id=?", (race_id,)),
@@ -224,8 +235,11 @@ def race(race_id: int, top: int = 20):
         conn.close()
 
 
+ROI_MIN_BETS = 300
+
+
 @router.get("/m/paper_win")
-def paper_win(days: int = 30):
+def paper_win(days: int = Query(30, ge=1, le=365)):
     since = (_date.today() - timedelta(days=days)).isoformat()
     conn = connect()
     try:
@@ -252,9 +266,15 @@ def paper_win(days: int = 30):
             a["peak"] = max(a["peak"], a["cum"])
             a["max_dd"] = max(a["max_dd"], a["peak"] - a["cum"])
         for a in agg.values():
-            a["roi"] = round(a["payout"] / a["stake"], 3) if a["stake"] else None
             a["hit_rate"] = round(a["hits"] / a["n"], 3) if a["n"] else None
-        return {"days": days, "summary": list(agg.values()),
+            # 2026-12-13（saku 承認）: 300点に届くまでは回収率・収支・最大DDを返さない（途中の数字で判断がぶれないように）
+            if a["n"] >= ROI_MIN_BETS:
+                a["roi"] = round(a["payout"] / a["stake"], 3) if a["stake"] else None
+            else:
+                a["roi"] = None
+                for k in ("payout", "stake", "cum", "peak", "max_dd"):
+                    a.pop(k, None)
+        return {"days": days, "roi_min_bets": ROI_MIN_BETS, "summary": list(agg.values()),
                 "pending": sum(1 for x in rows if x["settled_at"] is None), "bets": rows[:100]}
     finally:
         conn.close()

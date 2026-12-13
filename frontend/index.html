@@ -4868,7 +4868,7 @@ table.betting th,table.ai-table th,.record-table th{padding-top:9px;padding-bott
 
   <div class="record-panel">
     <h2>バックテスト ― 過去レースでモデル検証</h2>
-    <div class="sub">保存済みの過去レース(B/K投入済み)にモデルを一括適用し、3連単的中率・本命1着率・回収率を集計します。オッズ非使用・モデル確率上位N点買いの成績です。件数が多いほど時間がかかります。</div>
+    <div class="sub">保存済みの過去レース(B/K投入済み)にモデルを一括適用し、3連単的中率・本命1着率・回収率を集計します。オッズ非使用・モデル確率上位N点買いの成績です。件数が多いほど時間がかかります。<br><strong>参考値です：</strong>展示・進入・気象は締切前の直前情報だけを使います（無いレースは展示なし・枠なり）。ただし選手の勝率・コース別成績・逃げ回数は「今の値」なので、過去レースの成績には未来の情報が含まれます。</div>
     <div class="record-form">
       <div class="record-field"><label>開始日</label><input type="text" id="btDateFrom" placeholder="2026-07-01"></div>
       <div class="record-field"><label>終了日(任意)</label><input type="text" id="btDateTo" placeholder="2026-07-12"></div>
@@ -7339,7 +7339,7 @@ function openLanesPanel(){var b=document.getElementById('lanesToggle'),p=documen
     chipsEl.appendChild(b);
   }
   const defaultBase = (location.protocol==='http:'||location.protocol==='https:') ? location.origin : 'http://localhost:8000';
-  apiEl.value=localStorage.getItem('suimen:api')||defaultBase;
+  apiEl.value=(location.protocol==='http:'||location.protocol==='https:') ? location.origin : (localStorage.getItem('suimen:api')||defaultBase);
 
   function setNum(id,v){ if(v===null||v===undefined||isNaN(v))return false; const el=document.getElementById(id); if(el){el.value=v;return true;} return false; }
   function setStr(id,v){ if(v===null||v===undefined)return; const el=document.getElementById(id); if(el)el.value=v; }
@@ -7448,7 +7448,7 @@ function openLanesPanel(){var b=document.getElementById('lanesToggle'),p=documen
       const list=await listRes.json();
       const hit=list.find(x=>Number(x.race_no)===Number(rno));
       if(!hit) throw new Error('該当レースなし(その日のB番組表を投入済みか確認)');
-      const res=await fetch(`${base}/races/${hit.id}/suimen`);
+      const res=await fetch(`${base}/races/${hit.id}/suimen`,{method:'POST',headers:{'X-Suimen':'1'}});
       if(!res.ok) throw new Error('HTTP '+res.status);
       const d=await res.json();
 
@@ -7480,7 +7480,9 @@ function openLanesPanel(){var b=document.getElementById('lanesToggle'),p=documen
 
       // オッズ(3連単) → parsedOdds に直接反映(同じ "1-2-3" キー形式)
       let oddsN=0;
-      if(d.odds && d.odds['3t']){
+      const _om=(d.odds_meta||{})['3t'];
+      const _oddsOk=!_om||_om.usable||(_om.closed&&!_om.incomplete);
+      if(d.odds && d.odds['3t'] && _oddsOk){
         parsedOdds={};
         for(const k in d.odds['3t']){ const o=d.odds['3t'][k]; if(o!=null){ parsedOdds[k]=o; oddsN++; } }
       }
@@ -7495,6 +7497,8 @@ function openLanesPanel(){var b=document.getElementById('lanesToggle'),p=documen
       const warn=[];
       if(filledEx===0) warn.push('展示未発表(締切前は直前情報が出てから再取得)');
       if(filledCourse<6) warn.push('コース別1着率が一部欠損(走行歴なし→既定値)');
+      if(!_oddsOk) warn.push('オッズを期待値計算に使っていません：'+((_om&&_om.reasons)||[]).join('・'));
+      if(window.aiPredict&&window.aiPredict.degraded) warn.push('AI予測は特徴量が一部欠けた状態です(精度低下): '+(window.aiPredict.missing_features||[]).join(','));
       let msg=`${vname} ${d.race.race_no}R を反映`+(oddsN?` / オッズ${oddsN}点`:'');
       statusEl.innerHTML = msg + (warn.length?`<br><span class="paste-missing">⚠ ${warn.join(' / ')}</span>`:'');
       statusEl.className='paste-status '+(warn.length?'warn':'ok');
@@ -7581,7 +7585,7 @@ function openLanesPanel(){var b=document.getElementById('lanesToggle'),p=documen
       `<div class="stat-box"><div class="val">${(winHit/n*100).toFixed(1)}%</div><div class="lbl">本命1着率</div></div>`+
       `<div class="stat-box"><div class="val ${roi>=100?'pos':'neg'}">${roi.toFixed(1)}%</div><div class="lbl">回収率</div></div>`+
       `</div>`+
-      `<div class="bt-note">購入 ${spent.toLocaleString()}円 → 払戻 ${payout.toLocaleString()}円 / 除外 ${skipped}レース(結果未確定・データ欠損)。オッズ非使用・モデル確率上位${pointCount}点・予算${budget}円/レースでの成績です。</div>`+
+      `<div class="bt-note">購入 ${spent.toLocaleString()}円 → 払戻 ${payout.toLocaleString()}円 / 除外 ${skipped}レース(結果未確定・データ欠損)。オッズ非使用・モデル確率上位${pointCount}点・予算${budget}円/レースでの成績です。<b>選手成績が今の値のため未来情報を含む参考値</b>です。</div>`+
       `<div class="table-scroll"><table class="record-table"><thead><tr><th>場</th><th>数</th><th>的中</th><th>回収</th></tr></thead><tbody>${vrows}</tbody></table></div>`+__calibHtml;
     if(window.suimenCalib) window.suimenCalib.enabled=_calSave;
     const _ac=document.getElementById('btApplyCalib');
@@ -7651,7 +7655,7 @@ const _calT=document.getElementById('calibToggle');
     var st=document.getElementById('fcStats'), tb=document.getElementById('fcTable'), pe=document.getElementById('fcPending');
     st.innerHTML='読み込み中…';
     try{
-      var r=await fetch(base+'/forecast/summary?days='+daysEl.value);
+      var r=await fetch(base+'/forecast/summary?days='+daysEl.value,{method:'POST',headers:{'X-Suimen':'1'}});
       var d=await r.json();
       pe.textContent = d.pending? ('未突合 '+d.pending+'件(結果待ち)') : '';
       if(!d.n){ st.innerHTML='<div class="fc-empty">まだ記録がありません。締切前のアラート巡回(run_alerts --loop)が予想を自動記録します。</div>'; tb.innerHTML=''; return; }

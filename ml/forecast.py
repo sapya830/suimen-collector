@@ -142,9 +142,10 @@ def match_pending(conn) -> int:
     return n
 
 
-def summary(conn, days: int = 30, limit: int = 30) -> dict:
-    """直近N日の前向き成績を集計。突合も走らせる。"""
-    match_pending(conn)
+def summary(conn, days: int = 30, limit: int = 30, match: bool = True) -> dict:
+    """直近N日の前向き成績を集計。match=True なら突合も走らせる（API の GET は match=False、2026-12-13）。"""
+    if match:
+        match_pending(conn)
     since = (date.today() - timedelta(days=days)).isoformat()
     rows = conn.execute(
         """SELECT f.*, r.race_date, r.race_no, v.name AS venue

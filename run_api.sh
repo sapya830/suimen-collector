@@ -6,7 +6,8 @@ echo "=== api loop start: $(date) ===" >> api.log
 n=0
 while true; do
   if ! (exec 3<>/dev/tcp/127.0.0.1/8000) 2>/dev/null; then
-    ./.venv/bin/python3 -m uvicorn api.server:app --host 0.0.0.0 --port 8000 >> api.log 2>&1
+    # 2026-12-13: 0.0.0.0 → 127.0.0.1（外からは Windows 側の localhost 転送と Tailscale serve 経由だけにする）
+    ./.venv/bin/python3 -m uvicorn api.server:app --host "${SUIMEN_API_HOST:-127.0.0.1}" --port 8000 >> api.log 2>&1
     echo "=== api exited code=$? $(date) ===" >> api.log
     n=$((n+1))
   fi

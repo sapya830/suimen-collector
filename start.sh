@@ -71,7 +71,7 @@ cleanup() {
 trap cleanup INT TERM
 
 echo "[api] http://localhost:$PORT （LAN内は http://$(hostname -I 2>/dev/null | awk '{print $1}'):$PORT）"
-$PY -m uvicorn api.server:app --host 0.0.0.0 --port "$PORT" &
+$PY -m uvicorn api.server:app --host "${SUIMEN_API_HOST:-127.0.0.1}" --port "$PORT" &
 pids+=($!)
 
 if [ "${NO_SCHEDULER:-}" != "1" ]; then

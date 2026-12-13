@@ -51,7 +51,8 @@ def main() -> None:
         print(f"[batch] {date} の競走成績(K)を取込...")
         subprocess.run([PY, "run_batch.py", date, "K"])
 
-    api_cmd = [PY, "-m", "uvicorn", "api.server:app", "--host", "0.0.0.0", "--port", port]
+    # 2026-12-13: 0.0.0.0 → 127.0.0.1（レビュー対応。外からは Tailscale serve 経由）
+    api_cmd = [PY, "-m", "uvicorn", "api.server:app", "--host", os.environ.get("SUIMEN_API_HOST", "127.0.0.1"), "--port", port]
     api = None
     if os.environ.get("NO_API") == "1":
         # 2026-12-10: 表示用サーバーは run_api.sh が24時間動かす（SuimenApi）。ここでは起動しない

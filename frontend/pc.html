@@ -294,8 +294,10 @@ function renderHeader(d){
   const ccs=(d.entries||[]).filter(e=>e.ex_course!=null&&e.ex_course!=e.lane);
   if(ccs.length) tags.push('<span class="tag cc">進入変更 '+ccs.sort((a,b)=>a.ex_course-b.ex_course).map(e=>e.lane+'号艇→'+e.ex_course+'コース').join('、')+'</span>');
   ((d.signals||{}).signals||[]).forEach(s=>tags.push(`<span class="tag">${esc(s.type)}${s.combo?' '+esc(s.combo):''}</span>`));
+  if(d.ai&&d.ai.degraded) tags.push('<span class="tag">⚠ AIは特徴量が一部欠けた状態（精度低下）</span>');
   let line='';
   if(d.result&&d.result.length>=3){ const p=(d.payout||[]).find(x=>x.bet_type==='3t'); line=`結果 ${d.result.slice(0,3).map(x=>x.lane).join('-')}`+(p?`　3連単 ${p.amount.toLocaleString()}円`:''); }
+  else if(d.odds_meta&&!d.odds_meta.usable&&!d.odds_meta.closed){ line='オッズが古いか欠けているため、市場との比較と期待値は出していません（'+(d.odds_meta.reasons||[]).join('・')+'）'; }
   else if(a.hasOdds&&a.rows.length){ const top=a.rows.reduce((x,y)=>(y.ratio>x.ratio?y:x)); line=top.ratio>=1.33?`AIと市場の見立てが割れている艇：${top.lane}号艇（AI ${pct(top.win_prob)} ／ 市場 ${pct(top.mk)}）`:'AIと市場はほぼ同じ見立て（数字上の優位性なし）'; }
   else line=a.rows.length?'オッズ未取得':'AI予測なし';
   $('#verdict').innerHTML=tags.join('')+(line?'<span class="vline">'+esc(line)+'</span>':'');

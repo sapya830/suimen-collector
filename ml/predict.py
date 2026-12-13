@@ -39,13 +39,16 @@ def predict_win_probs(conn, race_id: int, stage: str = "pre",
         return None
     df = df.sort_values("lane").reset_index(drop=True)
     model, iso, feats = load_model(stage, models_dir)
-    for f in feats:                      # 学習時の列が無ければ NaN 埋め（LightGBMはOK）
-        if f not in df.columns:
-            df[f] = np.nan
+    missing = [f for f in feats if f not in df.columns]
+    for f in missing:                    # 学習時の列が無ければ NaN 埋め（LightGBMはOK）
+        df[f] = np.nan
     p = iso.predict(model.predict(df[feats]))
     p = np.clip(p, 1e-6, None)
     df["p"] = p / p.sum()
-    return df[["lane", "reg_no", "name", "p"]]
+    out = df[["lane", "reg_no", "name", "p"]].copy()
+    # 2026-12-13: 欠けた列を呼び出し側が分かるように残す（予測そのものは従来どおり）
+    out.attrs["missing_features"] = missing
+    return out
 
 
 def predict_race(conn, race_id: int, stage: str = "pre",
@@ -89,8 +92,11 @@ def predict_race(conn, race_id: int, stage: str = "pre",
             entry["kimarite"] = devs
         boats.append(entry)
 
+    missing = list(wp.attrs.get("missing_features", []))
     return {
         "race_id": race_id, "jcd": jcd, "stage": stage,
+        # 2026-12-13: 学習時の特徴量列が欠けて NaN で埋めた場合は degraded=True（画面に「精度低下」を出す）
+        "degraded": bool(missing), "missing_features": missing,
         "kimarite_available": bool(vk["n_races"]),
         "venue_kimarite_races": vk["n_races"],
         "boats": boats,
