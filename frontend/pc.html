@@ -134,20 +134,52 @@ a.rname{color:var(--navy);text-decoration:underline;text-decoration-color:var(--
 .pv .pvsec{margin:4px 0 8px}.pv .pvsec>b{display:block;color:var(--navy);font-size:12px;margin-bottom:2px}
 .pv ul{margin:0;padding-left:18px}.pv li{margin:1px 0}
 .toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);background:#14202b;color:#fff;padding:8px 14px;border-radius:8px;z-index:40}
+/* 2026-12-14 第2段階：1艇1枚のカード（スマホ幅だけ表示）と画面下の切り替えボタン */
+.mob{display:none}
+.nw{white-space:nowrap}
+.bcards{margin:2px 0 0}
+.bc{border:1px solid var(--sx-line);border-left-width:4px;border-radius:8px;padding:6px 8px;margin:6px 0;background:#fff}
+.bh{display:flex;align-items:center;gap:8px;min-height:26px}
+.bh .bn{font-weight:700;font-size:15px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bh .bk{font-size:11px;color:var(--sx-sub);white-space:nowrap}
+.bh .bx{margin-left:auto;white-space:nowrap;font-size:12px;border-radius:999px;padding:1px 8px;background:var(--sx-card-2);border:1px solid var(--sx-line)}
+.bh .bx.ccx{background:#fee2e2;color:#b91c1c;font-weight:700;border-color:#fca5a5}
+.bh .bw{position:relative;flex:1;min-width:0;height:24px;display:flex;align-items:center;padding-left:4px}
+.bh .bw span{font-weight:700}
+.bg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px 8px;margin-top:4px}
+.bg>div{display:flex;flex-direction:column;min-width:0}
+.bg>div>span{font-size:11px;color:var(--sx-sub);line-height:1.3}
+.bg>div>b{font-size:14px;font-weight:600;line-height:1.35}
+.bg>div>b.l3rd{font-weight:400;font-size:12px;display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+#bnav{position:fixed;left:0;right:0;bottom:0;z-index:35;background:#fff;border-top:1px solid var(--sx-line-2);box-shadow:0 -2px 8px rgba(11,37,69,.08);padding:0 4px env(safe-area-inset-bottom);grid-template-columns:repeat(4,1fr)}
+#bnav a,#bnav button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;height:56px;border:0;background:none;color:var(--sx-sub);font-size:11px;text-decoration:none;font-weight:600}
+#bnav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#bnav .on{color:var(--sx-navy)}
+#bnav .cnt{position:absolute;top:5px;left:calc(50% + 6px);min-width:18px;border-radius:9px;font-size:10px;line-height:16px;padding:0 4px;text-align:center}
+#bnav #hrCount2{background:#34d399;color:#06281c}
+#bnav #myCount2{background:#fbbf24;color:#111}
 /* スマホ幅（後ろに置いて上書き） */
 @media (max-width:700px){
+  .mob{display:block}
+  #bnav.mob{display:grid}
+  .dsk{display:none !important}
+  body{padding-bottom:calc(60px + env(safe-area-inset-bottom))}
+  #drawer,#hrDrawer{bottom:calc(57px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(72px + env(safe-area-inset-bottom))}
   #hrDrawer{width:100%}
   main{padding:8px;gap:0}
   .card{padding:10px 8px;margin-bottom:10px}
   th,td{padding:4px 3px;font-size:12px}
-  .card table{min-width:max-content}
-  .card th,.card td{white-space:nowrap}
+  .card th{white-space:normal;line-height:1.25}
+  .verdict .tag,.verdict .vline{white-space:normal}
+  #hrDrawer td.combo{white-space:normal}
+  .hrbar{min-width:64px}
   br.sm{display:inline}
   .bar{padding:6px 10px;gap:6px}
   .bar h1 span{display:none}
   .title{font-size:15px}
-  .bar.top{padding:5px 10px;gap:6px}
-  .bar.top h1{display:none}
+  .bar.top{padding:5px 10px;gap:6px;flex-wrap:nowrap}
+  .bar.top h1{font-size:15px;margin:0}
   .hb{padding:3px 8px}.hb .lbl,.hb .lbl2{display:none}
   .bar.race{grid-template-columns:1fr;padding:6px 10px}
   .bar.race .verdict{grid-column:1;grid-row:auto;justify-self:start;text-align:left;font-size:12px}
@@ -173,9 +205,9 @@ a.rname{color:var(--navy);text-decoration:underline;text-decoration-color:var(--
     <h1><span class="sx-mark"></span>水面読み</h1>
     <input type="date" id="date">
     <nav class="hnav">
-      <a class="hb" href="/lab">分析</a>
-      <button class="hb" id="hrBtn" title="AIの上位N点の推定的中率でレースを絞り込む">的中率<span class="lbl2">で絞る</span><b id="hrCount">–</b></button>
-      <button class="hb" id="myBtn"><span class="lbl2">マイ</span>買い目<b id="myCount">0</b></button>
+      <a class="hb dsk" href="/lab">分析</a>
+      <button class="hb dsk" id="hrBtn" title="AIの上位N点の推定的中率でレースを絞り込む">的中率<span class="lbl2">で絞る</span><b id="hrCount">–</b></button>
+      <button class="hb dsk" id="myBtn"><span class="lbl2">マイ</span>買い目<b id="myCount">0</b></button>
       <button class="hb" id="reload" title="最新の情報に更新" aria-label="更新">⟳<span class="lbl"> 更新</span></button>
       <button class="hb info" onclick="showNotice()" title="ご利用にあたって" aria-label="ご利用にあたって">ⓘ</button>
     </nav>
@@ -194,6 +226,12 @@ a.rname{color:var(--navy);text-decoration:underline;text-decoration-color:var(--
 <script src="/common.js"></script>
 <aside id="hrDrawer"><div class="dh"><b>的中率で絞る</b><span class="muted" style="color:var(--sx-on-navy-sub)" id="hrDate"></span><button class="btn sm" id="hrClose" style="margin-left:auto">閉じる</button></div><div class="db" id="hrBody"></div></aside>
 <aside id="drawer"><div class="dh"><b>マイ買い目</b><span class="muted" style="color:var(--sx-on-navy-sub)" id="myDate"></span><button class="btn sm" id="myClose" style="margin-left:auto">閉じる</button></div><div class="db" id="myBody"></div></aside>
+<nav id="bnav" class="mob" aria-label="画面の切り替え">
+  <button data-go="race" class="on"><svg viewBox="0 0 24 24"><path d="M3 17c2 0 2-1.5 4.5-1.5S9.5 17 12 17s2.5-1.5 4.5-1.5S19 17 21 17"/><path d="M6 13l3-7h6l3 7"/><path d="M12 6V3"/></svg>レース</button>
+  <button data-go="hr"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".8" fill="currentColor"/></svg>的中率で絞る<b class="cnt" id="hrCount2">–</b></button>
+  <button data-go="my"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>マイ買い目<b class="cnt" id="myCount2">0</b></button>
+  <a href="/lab"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>分析</a>
+</nav>
 
 <script>
 const $=s=>document.querySelector(s);
@@ -201,6 +239,8 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;',
 const pct=(x,d=1)=>x==null?'—':(x*100).toFixed(d)+'%';
 const num=(x,d=2)=>x==null||x===''?'—':Number(x).toFixed(d);
 const lane=n=>`<span class="lane l${n}">${n}</span>`;
+const kv=(k,v,c='')=>`<div><span>${k}</span><b class="${c}">${v}</b></div>`;  // カード内の「項目名／値」
+const bcBorder=n=>'border-left-color:'+(n==1?'var(--sx-line-2)':'var(--sx-l'+n+')');
 const st={date:null,board:null,jcd:null,raceId:null,race:null,firstLane:1,timer:null};
 async function getJSON(u){const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json();}
 function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
@@ -331,11 +371,16 @@ function renderMain(d){
   const col=(k,hi)=>{const v=d.entries.map(e=>e[k]).filter(x=>x!=null);return {max:Math.max(...v),min:Math.min(...v)};};
   const nw=col('nat_win'),lw=col('loc_win'),mt=col('motor_top2');
   const cls=(v,c,lowBest)=>v==null||c.max===c.min?'':(v===(lowBest?c.min:c.max)?'best':'');
+  const nameHTML=e=>e.reg_no?`<a class="rname" href="/lab#tab=racer&reg=${e.reg_no}&rj=${d.race&&d.race.jcd?d.race.jcd:''}" title="分析ページでこの選手の成績を見る">${esc(e.name)}</a>`:esc(e.name);
+  const entCards=`<div class="bcards mob">${d.entries.map(e=>{const rk=exRank(e.exhibition),cx=e.ex_course!=null&&e.ex_course!=e.lane;
+    return `<div class="bc" style="${bcBorder(e.lane)}"><div class="bh">${lane(e.lane)}<span class="bn">${nameHTML(e)}</span><span class="muted">${esc(e.grade||'')}</span><span class="bx ${cx?'ccx':''}">進入 ${e.ex_course||'—'}</span></div>
+    <div class="bg">${kv('全国勝率',num(e.nat_win),cls(e.nat_win,nw))}${kv('当地勝率',num(e.loc_win),cls(e.loc_win,lw))}${kv('モーター2連',num(e.motor_top2,1),cls(e.motor_top2,mt))}${kv('展示T',num(e.exhibition),rk===1?'best':'')}${kv('展示順',rk||'—')}${kv('展示ST',esc(e.ex_st||'—'))}</div></div>`;}).join('')}</div>`;
   const left=`
   <section class="card pv" id="pvCard">${pvHTML(d)}</section>
   <section class="card"><h2>出走表 <span class="note">${d.stage==='post'?'展示あり（展示後の予測）':'展示前'}</span></h2>
-  <table><thead><tr><th class="l">枠</th><th class="l">選手</th><th class="l hide-sm">級</th><th>全国<br class="sm">勝率</th><th class="hide-sm">当地勝率</th><th>モーター<br class="sm">2連</th><th>展示T</th><th class="hide-sm">展示順</th><th>展示<br class="sm">ST</th><th>進入</th></tr></thead><tbody>
-  ${d.entries.map(e=>{const rk=exRank(e.exhibition);return `<tr><td class="l">${lane(e.lane)}</td><td class="l">${e.reg_no?`<a class="rname" href="/lab#tab=racer&reg=${e.reg_no}&rj=${d.race&&d.race.jcd?d.race.jcd:''}" title="分析ページでこの選手の成績を見る">${esc(e.name)}</a>`:esc(e.name)}</td><td class="l hide-sm">${esc(e.grade||'')}</td>
+  ${entCards}
+  <table class="dsk"><thead><tr><th class="l">枠</th><th class="l">選手</th><th class="l hide-sm">級</th><th>全国<br class="sm">勝率</th><th class="hide-sm">当地勝率</th><th>モーター<br class="sm">2連</th><th>展示T</th><th class="hide-sm">展示順</th><th>展示<br class="sm">ST</th><th>進入</th></tr></thead><tbody>
+  ${d.entries.map(e=>{const rk=exRank(e.exhibition);return `<tr><td class="l">${lane(e.lane)}</td><td class="l">${nameHTML(e)}</td><td class="l hide-sm">${esc(e.grade||'')}</td>
     <td class="${cls(e.nat_win,nw)}">${num(e.nat_win)}</td><td class="hide-sm ${cls(e.loc_win,lw)}">${num(e.loc_win)}</td><td class="${cls(e.motor_top2,mt)}">${num(e.motor_top2,1)}</td>
     <td class="${rk===1?'best':''}">${num(e.exhibition)}</td><td class="hide-sm">${rk||'—'}</td><td>${esc(e.ex_st||'—')}</td><td class="${e.ex_course!=null&&e.ex_course!=e.lane?'ccx':''}">${e.ex_course||'—'}</td></tr>`;}).join('')}
   </tbody></table>
@@ -343,7 +388,9 @@ function renderMain(d){
   ${renderOdds(d)}`;
   const right=`
   <section class="card"><h2>AI評価 <span class="note">AIの1着確率と、3連単オッズから逆算した市場の見立て</span></h2>
-  ${a.rows.length?`<table><thead><tr><th class="l">枠</th><th>AI 1着</th><th>市場 1着</th><th>妙味比</th><th>AI 2着内</th><th class="hide-sm">AI 3着内</th></tr></thead><tbody>
+  ${a.rows.length?`<div class="bcards mob">${a.rows.map(b=>`<div class="bc" style="${bcBorder(b.lane)}"><div class="bh">${lane(b.lane)}<span class="bk">AI 1着</span><span class="bar-cell bw"><i style="width:${(b.win_prob*100).toFixed(0)}%"></i><span>${pct(b.win_prob)}</span></span><span class="bx"><span class="bk">妙味比</span> <b class="${b.ratio>=1.33?'ev-hi':(b.ratio!=null&&b.ratio<0.8?'ev-lo':'')}">${b.ratio==null?'—':b.ratio.toFixed(2)}</b></span></div>
+    <div class="bg">${kv('市場 1着',pct(b.mk))}${kv('AI 2着内',pct(b.top2_prob,0))}${kv('AI 3着内',pct(b.top3_prob,0))}</div></div>`).join('')}</div>
+  <table class="dsk"><thead><tr><th class="l">枠</th><th>AI 1着</th><th>市場 1着</th><th>妙味比</th><th>AI 2着内</th><th class="hide-sm">AI 3着内</th></tr></thead><tbody>
   ${a.rows.map(b=>`<tr><td class="l">${lane(b.lane)}</td><td class="bar-cell"><i style="width:${(b.win_prob*100).toFixed(0)}%"></i><span>${pct(b.win_prob)}</span></td><td>${pct(b.mk)}</td>
     <td class="${b.ratio>=1.33?'ev-hi':(b.ratio!=null&&b.ratio<0.8?'ev-lo':'')}">${b.ratio==null?'—':b.ratio.toFixed(2)}</td><td>${pct(b.top2_prob,0)}</td><td class="hide-sm">${pct(b.top3_prob,0)}</td></tr>`).join('')}
   </tbody></table>
@@ -400,7 +447,9 @@ function renderSecond(d){
   return `<section class="card" id="secCard"><h2>2着候補 <span class="note">1着を決めたとき、2着に来そうな艇</span></h2>
   <div class="otabs">${[1,2,3,4,5,6].map(n=>`<button data-l="${n}" class="l${n} ${n==L?'on':''}">${n}</button>`).join('')}</div>
   <div class="muted" style="margin:4px 0 6px">${L}号艇が1着になる確率：AI ${pct(p1)}${mk1&&inv?' ／ 市場 '+pct(mk1/inv):''}</div>
-  <table><thead><tr><th class="l">2着</th><th>AI</th><th class="hide-sm">市場</th><th>この場の実績</th><th class="l">3着の本線（AI）</th></tr></thead><tbody>
+  <div class="bcards mob">${rows.map((r,i)=>`<div class="bc" style="${bcBorder(r.j)}"><div class="bh">${lane(r.j)}${crs[r.j]!=r.j?`<span class="muted">（${crs[r.j]}コース）</span>`:''}<span class="bk">2着 AI</span><span class="bar-cell bw"><i style="width:${(r.ai/mx*100).toFixed(0)}%"></i><span class="${i===0?'best':''}">${pct(r.ai,0)}</span></span></div>
+    <div class="bg">${kv('市場',r.mk!=null?pct(r.mk,0):'—')}${kv('この場の実績',r.hv!=null?pct(r.hv,0):'—')}<div><span>3着の本線（AI）</span><b class="l3rd">${r.thirds.slice(0,2).map(t=>`${lane(t.k)}<span class="muted">${pct(t.p/(r.ai*p1||1),0)}</span>`).join(' ')}</b></div></div></div>`).join('')}</div>
+  <table class="dsk"><thead><tr><th class="l">2着</th><th>AI</th><th class="hide-sm">市場</th><th>この場の実績</th><th class="l">3着の本線（AI）</th></tr></thead><tbody>
   ${rows.map((r,i)=>`<tr><td class="l">${lane(r.j)}${crs[r.j]!=r.j?`<span class="muted">（${crs[r.j]}コース）</span>`:''}</td><td class="bar-cell"><i style="width:${(r.ai/mx*100).toFixed(0)}%"></i><span class="${i===0?'best':''}">${pct(r.ai,0)}</span></td><td class="hide-sm">${r.mk!=null?pct(r.mk,0):'—'}</td><td>${r.hv!=null?pct(r.hv,0):'—'}</td><td class="l">${r.thirds.slice(0,2).map(t=>`${lane(t.k)}<span class="muted">${pct(t.p/(r.ai*p1||1),0)}</span>`).join(' ')}</td></tr>`).join('')}
   </tbody></table>
   <div class="muted" style="margin-top:6px">AI・市場＝${L}号艇が1着だったとしたときの2着の割合（AIの3連単確率と、3連単オッズから計算）。この場の実績＝直近1年でこの場の${crs[L]}コースが1着だったレースで、その艇のコースが2着だった割合${hc?'（'+hc.n.toLocaleString()+'R）':''}${ha?'。全国では'+[...Object.entries(ha.rate)].sort((a,b)=>b[1]-a[1]).slice(0,2).map(([c,v])=>c+'コース'+pct(v,0)).join('・')+'が多い':''}。3着の数字は1・2着を決めたときの3着の割合。</div></section>`;
@@ -489,7 +538,7 @@ function saveTicket(src,combos,form,amounts){
   storeTickets(ts); toast('マイ買い目に保存しました（'+combos.length+'点'+(amounts?' / '+Object.values(amounts).reduce((a,b)=>a+b,0).toLocaleString()+'円':'')+'）');
   if($('#drawer').classList.contains('open')) renderMy();
 }
-function updateMyCount(){const n=loadTickets().filter(t=>t.date===st.date).length;$('#myCount').textContent=n;}
+function updateMyCount(){const n=loadTickets().filter(t=>t.date===st.date).length;$('#myCount').textContent=n;$('#myCount2').textContent=n;}
 function renderMy(){
   const ts=loadTickets().filter(t=>t.date===st.date); $('#myDate').textContent=st.date;
   let h='<div class="muted">マークシートに書く順（締切順）に並べています。</div>';
@@ -543,7 +592,7 @@ async function loadHR(force){
 function hrMap(){const m={};((st.hr&&st.hr.date===st.date&&st.hr.rows)||[]).forEach(r=>m[r.id]=r);return m;}
 function hrOf(r){return r&&r.cum&&r.cum.length>=hrc.n?r.cum[hrc.n-1]:null;}
 function hrPass(r){const v=hrOf(r);return v!=null&&v>=hrc.min/100;}
-function updateHRCount(){const t=nowHM();const n=((st.hr&&st.hr.rows)||[]).filter(r=>hrPass(r)&&(!isToday()||r.close_at>=t)).length;$('#hrCount').textContent=st.hr?n:'–';}
+function updateHRCount(){const t=nowHM();const n=((st.hr&&st.hr.rows)||[]).filter(r=>hrPass(r)&&(!isToday()||r.close_at>=t)).length;$('#hrCount').textContent=$('#hrCount2').textContent=st.hr?n:'–';}
 function renderHR(){
   const x=st.hr||{rows:[]}, rows=x.rows||[], t=nowHM();
   $('#hrDate').textContent=st.date;
@@ -560,9 +609,9 @@ function renderHR(){
   h+='</div>';
   if(!list.length) h+='<div class="muted">条件に合うレースがありません。的中率を下げるか、点数を増やしてください。</div>';
   else h+=`<table><thead><tr><th class="l">締切</th><th class="l">レース</th><th class="l">推定的中率</th><th class="l">AI上位${hrc.n}点</th><th>結果</th></tr></thead><tbody>${list.map(r=>{const v=hrOf(r),fin=!!r.result_3t,hit=fin&&r.ai_rank!=null&&r.ai_rank<=hrc.n;
-    const tops=r.top.slice(0,Math.min(hrc.n,3)).join(' ')+(hrc.n>3?` ほか${hrc.n-3}点`:'');
+    const tops=r.top.slice(0,Math.min(hrc.n,3)).map(c=>'<span class="nw">'+esc(c)+'</span>').join(' ')+(hrc.n>3?` <span class="nw">ほか${hrc.n-3}点</span>`:'');
     return `<tr class="go ${isToday()&&r.close_at<t&&!fin?'fin':''}" data-hr="${r.id}"><td class="l">${esc(r.close_at||'')}</td><td class="l">${esc(r.venue)} ${r.race_no}R${r.stage==='post'?' <span class="pill" title="展示を反映した予測">展示後</span>':''}</td>
-      <td class="l hrbar"><i style="width:${Math.min(100,v*100).toFixed(0)}%"></i><span>${pct(v,0)}</span></td><td class="l combo" style="font-size:12px">${esc(tops)}</td>
+      <td class="l hrbar"><i style="width:${Math.min(100,v*100).toFixed(0)}%"></i><span>${pct(v,0)}</span></td><td class="l combo" style="font-size:12px">${tops}</td>
       <td>${fin?`<span class="pill ${hit?'hit':'miss'}" title="${esc(r.result_3t)} ${r.payout_3t?r.payout_3t.toLocaleString()+'円':''}">${hit?'的中':'外れ'}</span>`:'—'}</td></tr>`;}).join('')}</tbody></table>`;
   h+=`<details style="margin-top:8px"><summary>推定的中率とは</summary><div class="muted">AIの評価が高い順にN点を全部買ったとき、そのどれかが当たる確率の推定です。AIの生の確率は高く出すぎるため、2026年10月の結果で補正し、11〜12月（約1万レース）で予測と実際の差がおおむね±3ポイントに収まることを確かめています。<br>的中率が高いレースほど配当は低くなり、検証期間ではどの絞り方でも回収率は約75〜90%でした（もうかる条件ではありません）。</div></details>`;
   $('#hrBody').innerHTML=h;
@@ -594,6 +643,16 @@ $('#main').addEventListener('change',e=>{const t=e.target;
   else if(t.id==='cfgBudget'){const b=parseInt(t.value,10);if(b>0){cfg.budget=b;saveCfg();}renderMain(st.race);}
 });
 
+/* 画面下の切り替えボタン（スマホ幅）。開いている引き出しに合わせて選択中を付け替える */
+function syncNav(){const k=$('#hrDrawer').classList.contains('open')?'hr':$('#drawer').classList.contains('open')?'my':'race';
+  document.querySelectorAll('#bnav [data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===k));}
+new MutationObserver(syncNav).observe($('#hrDrawer'),{attributes:true,attributeFilter:['class']});
+new MutationObserver(syncNav).observe($('#drawer'),{attributes:true,attributeFilter:['class']});
+$('#bnav').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;
+  if(b.dataset.go==='hr') $('#hrBtn').onclick();
+  else if(b.dataset.go==='my') $('#myBtn').onclick();
+  else{const was=$('#hrDrawer').classList.contains('open')||$('#drawer').classList.contains('open');$('#hrDrawer').classList.remove('open');$('#drawer').classList.remove('open');if(!was)window.scrollTo({top:0,behavior:'smooth'});}
+});
 $('#reload').onclick=async()=>{await loadBoard();await refreshRace();};
 $('#date').onchange=async e=>{st.date=e.target.value;updateMyCount();st.jcd=null;st.raceId=null;$('#races').innerHTML='';$('#main').innerHTML='<div class="empty" style="grid-column:1/-1">上の場を選んでください。</div>';await loadBoard();};
 (async()=>{
