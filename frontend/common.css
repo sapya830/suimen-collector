@@ -1,0 +1,108 @@
+/* 水面読み 共通スタイル（/m・/pc・/lab）。2026-12-13 UI刷新 第1段階。
+   各画面の <style> の後に読み込み、色・文字・角丸・部品の見た目をそろえる。
+   各画面の古い変数名（--acc / --navy / --good など）もここで同じ値に寄せる。 */
+
+/* ---- デザイントークン ---- */
+:root{
+  /* 基本色：深い濃紺＋金のアクセント */
+  --sx-navy:#0b2545; --sx-navy-2:#13315c; --sx-navy-3:#1d4373;
+  --sx-gold:#c8a24a; --sx-gold-hi:#e6c770; --sx-gold-ink:#7a5a10;
+  --sx-gold-grad:linear-gradient(90deg,#b8902f 0%,#e6c770 50%,#b8902f 100%);
+  --sx-bg:#f3f5f8; --sx-card:#ffffff; --sx-card-2:#f8fafc;
+  --sx-ink:#16212e; --sx-sub:#56636f; --sx-faint:#6b7785;   /* faint も白地で4.5:1以上 */
+  --sx-line:#dde3ea; --sx-line-2:#c8d1dc;
+  --sx-on-navy:#ffffff; --sx-on-navy-sub:#c3cfdd;
+  /* 状態色：良い／注意／異常／情報 */
+  --sx-good:#0a7a4b; --sx-good-bg:#e5f5ec; --sx-good-line:#a9dbbf;
+  --sx-warn:#8a5a00; --sx-warn-bg:#fff6dc; --sx-warn-line:#ecd28a;
+  --sx-bad:#b3261e;  --sx-bad-bg:#fdecea;  --sx-bad-line:#f2b8b2;
+  --sx-info:#13315c; --sx-info-bg:#eaf1fa; --sx-info-line:#bcd0ea;
+  /* 艇番色（3画面で同じ値） */
+  --sx-l1:#ffffff; --sx-l2:#1f1f1f; --sx-l3:#e53935; --sx-l4:#1e63d6; --sx-l5:#f4c300; --sx-l6:#2e9d4a;
+  /* 文字サイズ（5段階＋特大）・角丸・余白 */
+  --sx-fs-xs:11px; --sx-fs-s:12px; --sx-fs-m:13px; --sx-fs-l:15px; --sx-fs-xl:18px; --sx-fs-xxl:22px;
+  --sx-r-s:6px; --sx-r-m:10px; --sx-r-pill:999px;
+  --sx-tap:36px;
+  --sx-font:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Noto Sans JP","Meiryo",sans-serif;
+  --sx-shadow:0 1px 2px rgba(11,37,69,.06),0 2px 8px rgba(11,37,69,.05);
+
+  /* 各画面の旧変数をトークンへ寄せる（値の不統一をここで解消） */
+  --bg:var(--sx-bg); --card:var(--sx-card); --ink:var(--sx-ink); --sub:var(--sx-sub); --line:var(--sx-line);
+  --acc:var(--sx-navy); --navy:var(--sx-navy); --accent:var(--sx-info-bg);
+  --hit:var(--sx-good); --good:var(--sx-good); --miss:var(--sx-bad); --bad:var(--sx-bad); --warn:var(--sx-warn);
+  --l1:var(--sx-l1); --l2:var(--sx-l2); --l3:var(--sx-l3); --l4:var(--sx-l4); --l5:var(--sx-l5); --l6:var(--sx-l6);
+}
+
+body{font-family:var(--sx-font);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+
+/* ---- ヘッダー：濃紺のグラデーション＋下端に金の細線 ---- */
+header{background:linear-gradient(180deg,var(--sx-navy-2) 0%,var(--sx-navy) 100%) !important;border-bottom:2px solid var(--sx-gold);border-image:var(--sx-gold-grad) 1}
+header h1{letter-spacing:.04em}
+.sx-mark{display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--sx-gold-grad);margin-right:7px;transform:rotate(45deg);vertical-align:1px}
+
+/* ---- カード・見出し ---- */
+.card{border-color:var(--sx-line);border-radius:var(--sx-r-m);box-shadow:var(--sx-shadow)}
+.card h2,h2{font-size:var(--sx-fs-l);color:var(--sx-navy);letter-spacing:.02em}
+.card h2{border-left:3px solid var(--sx-gold);padding-left:8px}
+
+/* ---- 艇番バッジ（m は .ln1〜6、pc/lab は .l1〜6） ---- */
+.lane{border-radius:var(--sx-r-s);border-color:var(--sx-line-2);font-weight:800}
+.ln1,.l1{background:var(--sx-l1);color:#111}.ln2,.l2{background:var(--sx-l2);color:#fff}.ln3,.l3{background:var(--sx-l3);color:#fff}
+.ln4,.l4{background:var(--sx-l4);color:#fff}.ln5,.l5{background:var(--sx-l5);color:#111}.ln6,.l6{background:var(--sx-l6);color:#fff}
+
+/* ---- ボタン：主（紺地）／副（白地＋罫線）／小。タップ領域は最低36px ---- */
+.btn{min-height:var(--sx-tap);border-radius:var(--sx-r-s);border:1px solid var(--sx-line-2);background:#fff;color:var(--sx-navy);font-weight:600;cursor:pointer}
+.btn.pri,.btn.primary{background:var(--sx-navy);color:#fff;border-color:var(--sx-navy)}
+header .btn.primary{background:#fff;color:var(--sx-navy);border-color:#fff}
+.btn.sm{min-height:32px;font-size:var(--sx-fs-s)}
+.btn:hover{border-color:var(--sx-navy-3)}
+.seg button,.dimsel button,.otabs button,.races button,.venue,nav button,.tabs button,#fbtn,.hb{min-height:var(--sx-tap)}
+a.hb{display:inline-flex;align-items:center}
+.seg button.on,.dimsel button.on{background:var(--sx-navy);color:#fff;box-shadow:inset 0 -2px 0 var(--sx-gold)}
+.tabs button.on{border-bottom-color:var(--sx-gold) !important}
+nav:not(.tabs) button.on{color:var(--sx-navy);box-shadow:inset 0 2px 0 var(--sx-gold)}
+
+/* ---- ピル／バッジ／タグ ---- */
+.pill,.tag,.chip{border-radius:var(--sx-r-pill)}
+.sx-badge{display:inline-flex;align-items:center;gap:4px;border-radius:var(--sx-r-pill);padding:1px 9px;font-size:var(--sx-fs-s);font-weight:700;border:1px solid var(--sx-line);background:var(--sx-card-2);color:var(--sx-sub)}
+.sx-badge.gold{background:#fbf3dc;border-color:var(--sx-gold);color:var(--sx-gold-ink)}
+.sx-badge.navy{background:var(--sx-navy);border-color:var(--sx-navy);color:#fff}
+
+/* ---- 状態表示の格付け：情報（青）／注意（黄）／異常（赤） ---- */
+.sx-state{display:flex;gap:8px;align-items:flex-start;border-radius:var(--sx-r-s);padding:7px 10px;margin:6px 0;font-size:var(--sx-fs-m);line-height:1.45;border:1px solid}
+.sx-state::before{font-weight:800;flex:none}
+.sx-state.info{background:var(--sx-info-bg);border-color:var(--sx-info-line);color:var(--sx-info)}
+.sx-state.info::before{content:"i"; width:16px;height:16px;border-radius:50%;background:var(--sx-info);color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+.sx-state.warn{background:var(--sx-warn-bg);border-color:var(--sx-warn-line);color:var(--sx-warn)}
+.sx-state.warn::before{content:"!";width:16px;height:16px;border-radius:50%;background:#d9a400;color:#fff;font-size:11px;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+.sx-state.err{background:var(--sx-bad-bg);border-color:var(--sx-bad-line);color:var(--sx-bad)}
+.sx-state.err::before{content:"×";width:16px;height:16px;border-radius:50%;background:var(--sx-bad);color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}
+.sx-state .sx-retry{margin-left:auto;flex:none}
+.tag.sx-warn,.verdict .tag.sx-warn{background:var(--sx-warn-bg);color:var(--sx-warn);border:1px solid var(--sx-warn-line)}
+
+/* ---- 読み込み中：スケルトン ---- */
+.sx-skel{display:block;border-radius:var(--sx-r-m);background:linear-gradient(90deg,#e8edf3 0%,#f4f7fa 40%,#e8edf3 80%);background-size:200% 100%;animation:sx-shimmer 1.2s linear infinite}
+.sx-skel-card{height:64px;margin:0 0 8px}
+.sx-skel-card.tall{height:180px}
+.sx-skel-line{height:12px;margin:6px 0;border-radius:4px}
+.sx-skel-wrap{padding:4px 0}
+.sx-skel-cap{font-size:var(--sx-fs-s);color:var(--sx-sub);text-align:center;margin:4px 0 10px}
+@keyframes sx-shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.sx-skel{animation:none}}
+
+/* ---- フォーカス輪郭（キーボード操作時だけ金の輪郭） ---- */
+:focus-visible{outline:2px solid var(--sx-gold);outline-offset:2px;border-radius:4px}
+header :focus-visible{outline-color:var(--sx-gold-hi)}
+
+/* ---- 表：見出しの地色・薄字の読みやすさ ---- */
+th{background:var(--sx-card-2)}
+.muted,.note{color:var(--sx-sub)}
+.ev-lo,tr.few td,.races button.fin,#hrDrawer tr.fin td{color:var(--sx-faint) !important}
+.empty{color:var(--sx-sub)}
+
+/* 横スクロールできるカードは右端に影で手がかりを出す */
+.card{background-image:linear-gradient(to right,var(--sx-card) 30%,rgba(255,255,255,0)),linear-gradient(to left,var(--sx-card) 30%,rgba(255,255,255,0)),
+  linear-gradient(to right,rgba(11,37,69,.10),rgba(11,37,69,0)),linear-gradient(to left,rgba(11,37,69,.10),rgba(11,37,69,0));
+  background-position:left center,right center,left center,right center;background-repeat:no-repeat;
+  background-size:24px 100%,24px 100%,10px 100%,10px 100%;background-attachment:local,local,scroll,scroll}
+.tag.sx-err,.verdict .tag.sx-err{background:var(--sx-bad-bg);color:var(--sx-bad);border:1px solid var(--sx-bad-line)}

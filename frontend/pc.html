@@ -13,11 +13,11 @@
 
 <title>水面読み</title>
 <style>
-:root{--bg:#f4f6f9;--card:#fff;--ink:#1d2733;--sub:#5f6b7a;--line:#e3e8ef;--navy:#0b3d6e;--accent:#e8f1fb;--warn:#b45309;--good:#047857;--bad:#b91c1c;}
+:root{--bg:#f4f6f9;--card:#fff;--ink:#1d2733;--sub:#5f6b7a;--line:var(--sx-line);--navy:#0b3d6e;--accent:#e8f1fb;--warn:#b45309;--good:#047857;--bad:#b91c1c;}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif}
 .l1{background:#fff;color:#111}.l2{background:#222;color:#fff}.l3{background:#e53935;color:#fff}.l4{background:#1e63d6;color:#fff}.l5{background:#f5c400;color:#111}.l6{background:#2e9d4a;color:#fff}
-.lane{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:4px;font-weight:700;border:1px solid #c9d1db;font-size:13px}
+.lane{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:4px;font-weight:700;border:1px solid var(--sx-line-2);font-size:13px}
 header{position:sticky;top:0;z-index:10;background:var(--navy);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .bar{display:flex;align-items:center;gap:12px;padding:8px 16px;flex-wrap:wrap}
 .bar.top{padding:6px 16px;gap:10px;border-bottom:1px solid rgba(255,255,255,.12)}
@@ -29,32 +29,32 @@ header{position:sticky;top:0;z-index:10;background:var(--navy);color:#fff;box-sh
 .rhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .bar.race .series{grid-column:1;grid-row:2}
 .bar.race .verdict{grid-column:2;grid-row:1/3;justify-self:end;text-align:right;min-width:0}
-#oddsAt{color:#cbd5e1;font-size:12px}
+#oddsAt{color:var(--sx-on-navy-sub);font-size:12px}
 .bar h1{font-size:16px;margin:0 8px 0 0;white-space:nowrap}
 .bar input[type=date]{border:0;border-radius:6px;padding:4px 6px;font:inherit}
 .title{font-size:18px;font-weight:700;white-space:nowrap}
-.series{font-size:12px;color:#cbd5e1;line-height:1.3}
+.series{font-size:12px;color:var(--sx-on-navy-sub);line-height:1.3}
 .series b{color:#fff;font-size:13px;background:rgba(255,255,255,.15);border-radius:4px;padding:0 5px;margin-right:4px}
 .cd{font-variant-numeric:tabular-nums;background:rgba(255,255,255,.15);border-radius:6px;padding:2px 10px;white-space:nowrap}
-.cd.near{background:#fbbf24;color:#111}.cd.done{background:rgba(255,255,255,.08);color:#cbd5e1}
+.cd.near{background:#fbbf24;color:#111}.cd.done{background:rgba(255,255,255,.08);color:var(--sx-on-navy-sub)}
 .verdict{flex:1;min-width:240px;font-weight:600}
 .verdict .tag{display:inline-block;border-radius:999px;padding:1px 10px;margin-right:6px;font-size:12px;background:#fff;color:var(--navy)}
 .verdict .tag,.verdict .vline{white-space:nowrap}
 .verdict .tag.hot{background:#fbbf24;color:#111}
 button{font:inherit;cursor:pointer}
-.btn{border:1px solid #c9d1db;background:#fff;border-radius:6px;padding:4px 12px}
+.btn{border:1px solid var(--sx-line-2);background:#fff;border-radius:6px;padding:4px 12px}
 .btn.primary{background:#fff;color:var(--navy);border-color:#fff;font-weight:700}
 .btn.info{background:transparent;color:#fff;border-color:rgba(255,255,255,.5);border-radius:50%;width:28px;height:28px;padding:0;line-height:1}
 .venues{display:flex;gap:6px;overflow-x:auto;padding:6px 16px 8px;background:#0e4a83}
 .venue{flex:0 0 auto;border:0;border-radius:6px;padding:4px 10px;background:rgba(255,255,255,.12);color:#fff;text-align:left;line-height:1.25}
-.venue small{display:block;font-size:11px;color:#cbd5e1}
+.venue small{display:block;font-size:11px;color:var(--sx-on-navy-sub)}
 .venue.on{background:#fff;color:var(--navy)}.venue.on small{color:var(--sub)}
 .venue.done{opacity:.45}
 .races{display:flex;gap:4px;padding:6px 16px;background:#fff;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .races button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:2px 8px;min-width:46px;line-height:1.2}
 .races button small{display:block;font-size:10px;color:var(--sub)}
-.races button.on{background:var(--navy);color:#fff;border-color:var(--navy)}.races button.on small{color:#cbd5e1}
-.races button.fin{color:#9aa5b1}
+.races button.on{background:var(--navy);color:#fff;border-color:var(--navy)}.races button.on small{color:var(--sx-on-navy-sub)}
+.races button.fin{color:var(--sx-faint)}
 .races button .cc{display:inline-block;font-size:10px;font-weight:700;color:#fff;background:#dc2626;border-radius:4px;padding:0 3px;margin-left:3px;vertical-align:middle}
 .venue .cc{color:#fca5a5;font-weight:700}
 td.ccx{background:#fee2e2;color:#b91c1c;font-weight:700}
@@ -85,9 +85,9 @@ td.l,th.l{text-align:left}
 .pill{display:inline-block;border-radius:999px;padding:0 8px;font-size:12px;background:var(--accent);color:var(--navy)}
 .pill.hit{background:#d1fae5;color:var(--good)}.pill.miss{background:#fee2e2;color:var(--bad)}
 .combo{font-weight:700;letter-spacing:.5px}
-.ev-hi{color:var(--warn);font-weight:700}.ev-lo{color:#9aa5b1}
+.ev-hi{color:var(--warn);font-weight:700}.ev-lo{color:var(--sx-faint)}
 .otabs{display:flex;gap:4px;margin-bottom:6px}
-.otabs button{border:1px solid #c9d1db;border-radius:6px;padding:1px 12px;font-weight:700;opacity:.55}
+.otabs button{border:1px solid var(--sx-line-2);border-radius:6px;padding:1px 12px;font-weight:700;opacity:.55}
 .otabs button.on{opacity:1}
 .otabs button.on{outline:2px solid var(--navy);outline-offset:1px}
 .ogrid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
@@ -96,16 +96,16 @@ td.l,th.l{text-align:left}
 footer{text-align:center;color:var(--sub);font-size:12px;padding:8px 0 24px}
 footer a{color:var(--navy)}
 details summary{cursor:pointer;color:var(--navy);font-size:12px}
-.seg{display:inline-flex;border:1px solid #c9d1db;border-radius:8px;overflow:hidden;margin:2px 0}
-.seg button{border:0;background:#fff;padding:3px 12px;border-right:1px solid #e3e8ef}
+.seg{display:inline-flex;border:1px solid var(--sx-line-2);border-radius:8px;overflow:hidden;margin:2px 0}
+.seg button{border:0;background:#fff;padding:3px 12px;border-right:1px solid var(--sx-line)}
 .seg button:last-child{border-right:0}
 .seg button.on{background:var(--navy);color:#fff}
 .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .pick{display:flex;align-items:center;gap:4px;margin:3px 0}
 .pick .lb{width:32px;color:var(--sub);font-size:12px}
-.pick button{width:30px;height:28px;border-radius:6px;border:1px solid #c9d1db;font-weight:700;opacity:.35}
+.pick button{width:30px;height:28px;border-radius:6px;border:1px solid var(--sx-line-2);font-weight:700;opacity:.35}
 .pick button.on{opacity:1;outline:2px solid var(--navy);outline-offset:1px}
-input.num{width:80px;padding:3px 6px;border:1px solid #c9d1db;border-radius:6px;font:inherit}
+input.num{width:80px;padding:3px 6px;border:1px solid var(--sx-line-2);border-radius:6px;font:inherit}
 input.sm{width:52px}
 .btn.sm{padding:1px 8px;font-size:12px}
 .btn.pri{background:var(--navy);color:#fff;border-color:var(--navy)}
@@ -123,14 +123,14 @@ input.sm{width:52px}
 #hrDrawer .dh{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--navy);color:#fff}
 #hrDrawer .db{overflow:auto;padding:12px 14px;flex:1}
 #hrDrawer tr.go{cursor:pointer}#hrDrawer tr.go:hover{background:#f0f7ff}
-#hrDrawer tr.fin td{color:#9aa5b1}
+#hrDrawer tr.fin td{color:var(--sx-faint)}
 .hrbar{position:relative;min-width:90px}.hrbar i{position:absolute;left:0;top:22%;height:56%;background:#bbf7d0;border-radius:3px}.hrbar span{position:relative;font-weight:700}
 .races button.hr{box-shadow:inset 0 -3px 0 #10b981}
 .races button .hrm{display:inline-block;font-size:10px;font-weight:700;color:#fff;background:#059669;border-radius:4px;padding:0 3px;margin-left:3px;vertical-align:middle}
 .hrsum{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:6px 8px;margin:8px 0;font-size:13px}
 .ms{border:1px solid var(--line);border-radius:8px;padding:6px 8px;margin-top:6px}
 .ms .k{display:inline-block;color:var(--sub);font-size:12px;width:40px}
-a.rname{color:var(--navy);text-decoration:underline;text-decoration-color:#c9d1db;text-underline-offset:3px}
+a.rname{color:var(--navy);text-decoration:underline;text-decoration-color:var(--sx-line-2);text-underline-offset:3px}
 .pv .pvsec{margin:4px 0 8px}.pv .pvsec>b{display:block;color:var(--navy);font-size:12px;margin-bottom:2px}
 .pv ul{margin:0;padding-left:18px}.pv li{margin:1px 0}
 .toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%);background:#14202b;color:#fff;padding:8px 14px;border-radius:8px;z-index:40}
@@ -165,11 +165,12 @@ a.rname{color:var(--navy);text-decoration:underline;text-decoration-color:#c9d1d
   header{position:static}
 }
 </style>
+<link rel="stylesheet" href="/common.css">
 </head>
 <body>
 <header>
   <div class="bar top">
-    <h1>水面読み</h1>
+    <h1><span class="sx-mark"></span>水面読み</h1>
     <input type="date" id="date">
     <nav class="hnav">
       <a class="hb" href="/lab">分析</a>
@@ -190,8 +191,9 @@ a.rname{color:var(--navy);text-decoration:underline;text-decoration-color:#c9d1d
 <div class="races" id="races"></div>
 <main id="main"><div class="empty" style="grid-column:1/-1">上の場を選ぶと、次のレースを開きます。</div></main>
 <script src="/notice.js"></script>
-<aside id="hrDrawer"><div class="dh"><b>的中率で絞る</b><span class="muted" style="color:#cbd5e1" id="hrDate"></span><button class="btn sm" id="hrClose" style="margin-left:auto">閉じる</button></div><div class="db" id="hrBody"></div></aside>
-<aside id="drawer"><div class="dh"><b>マイ買い目</b><span class="muted" style="color:#cbd5e1" id="myDate"></span><button class="btn sm" id="myClose" style="margin-left:auto">閉じる</button></div><div class="db" id="myBody"></div></aside>
+<script src="/common.js"></script>
+<aside id="hrDrawer"><div class="dh"><b>的中率で絞る</b><span class="muted" style="color:var(--sx-on-navy-sub)" id="hrDate"></span><button class="btn sm" id="hrClose" style="margin-left:auto">閉じる</button></div><div class="db" id="hrBody"></div></aside>
+<aside id="drawer"><div class="dh"><b>マイ買い目</b><span class="muted" style="color:var(--sx-on-navy-sub)" id="myDate"></span><button class="btn sm" id="myClose" style="margin-left:auto">閉じる</button></div><div class="db" id="myBody"></div></aside>
 
 <script>
 const $=s=>document.querySelector(s);
@@ -248,7 +250,7 @@ function venueGroups(){
 function nextRace(v){const t=nowHM();return isToday()?(v.races.find(r=>r.close_at&&r.close_at>=t)||null):v.races[0];}
 function renderVenues(){
   const vs=venueGroups();
-  $('#venues').innerHTML=vs.map(v=>{const n=nextRace(v);return `<button class="venue ${v.jcd==st.jcd?'on':''} ${n?'':'done'}" data-j="${v.jcd}">${esc(v.venue)}<small>${n?n.race_no+'R '+n.close_at+((n.course_change||[]).length?' <span class="cc">進入変更</span>':''):'終了'}</small></button>`;}).join('')||'<span class="muted" style="color:#cbd5e1">この日の開催はありません</span>';
+  $('#venues').innerHTML=vs.map(v=>{const n=nextRace(v);return `<button class="venue ${v.jcd==st.jcd?'on':''} ${n?'':'done'}" data-j="${v.jcd}">${esc(v.venue)}<small>${n?n.race_no+'R '+n.close_at+((n.course_change||[]).length?' <span class="cc">進入変更</span>':''):'終了'}</small></button>`;}).join('')||'<span class="muted" style="color:var(--sx-on-navy-sub)">この日の開催はありません</span>';
   document.querySelectorAll('.venue').forEach(b=>b.onclick=()=>{st.jcd=+b.dataset.j;const v=venueGroups().find(x=>x.jcd==st.jcd);const n=nextRace(v)||v.races[v.races.length-1];renderVenues();openRace(n.id);});
 }
 function renderRaces(){
@@ -264,12 +266,12 @@ function renderRaces(){
 async function openRace(id){
   if(st.raceId!==id) st.pick={1:[],2:[],3:[]};
   st.raceId=id; renderRaces();
-  $('#main').innerHTML='<div class="empty" style="grid-column:1/-1">読み込み中…</div>';
+  $('#main').innerHTML='<div style="grid-column:1/-1">'+SX.skeleton(4,'AIの計算に数秒かかることがあります')+'</div>';
   await refreshRace();
 }
 async function refreshRace(){
   if(!st.raceId) return;
-  try{ st.race=await getJSON('/m/race/'+st.raceId+'?top=120'); }catch(e){ $('#main').innerHTML='<div class="empty" style="grid-column:1/-1">取得できませんでした（'+esc(e.message)+'）</div>'; return; }
+  try{ st.race=await getJSON('/m/race/'+st.raceId+'?top=120'); }catch(e){ $('#main').innerHTML='<div style="grid-column:1/-1">'+SX.fail('取得できませんでした（'+e.message+'）',refreshRace)+'</div>'; return; }
   const d=st.race; st.jcd=d.race.jcd;
   if(!st.firstLane) st.firstLane=1;
   renderHeader(d); renderMain(d);
@@ -294,10 +296,10 @@ function renderHeader(d){
   const ccs=(d.entries||[]).filter(e=>e.ex_course!=null&&e.ex_course!=e.lane);
   if(ccs.length) tags.push('<span class="tag cc">進入変更 '+ccs.sort((a,b)=>a.ex_course-b.ex_course).map(e=>e.lane+'号艇→'+e.ex_course+'コース').join('、')+'</span>');
   ((d.signals||{}).signals||[]).forEach(s=>tags.push(`<span class="tag">${esc(s.type)}${s.combo?' '+esc(s.combo):''}</span>`));
-  if(d.ai&&d.ai.degraded) tags.push('<span class="tag">⚠ AIは特徴量が一部欠けた状態（精度低下）</span>');
+  if(d.ai&&d.ai.degraded) tags.push('<span class="tag sx-err">× AIは特徴量が一部欠けた状態（精度低下）</span>');
   let line='';
   if(d.result&&d.result.length>=3){ const p=(d.payout||[]).find(x=>x.bet_type==='3t'); line=`結果 ${d.result.slice(0,3).map(x=>x.lane).join('-')}`+(p?`　3連単 ${p.amount.toLocaleString()}円`:''); }
-  else if(d.odds_meta&&!d.odds_meta.usable&&!d.odds_meta.closed){ line='オッズが古いか欠けているため、市場との比較と期待値は出していません（'+(d.odds_meta.reasons||[]).join('・')+'）'; }
+  else if(d.odds_meta&&!d.odds_meta.usable&&!d.odds_meta.closed){ tags.push('<span class="tag sx-warn" title="'+esc((d.odds_meta.reasons||[]).join('・'))+'">! オッズ待ち：'+esc((d.odds_meta.reasons||[]).join('・'))+'</span>'); line='市場との比較と期待値は、次のオッズ取得まで出しません'; }
   else if(a.hasOdds&&a.rows.length){ const top=a.rows.reduce((x,y)=>(y.ratio>x.ratio?y:x)); line=top.ratio>=1.33?`AIと市場の見立てが割れている艇：${top.lane}号艇（AI ${pct(top.win_prob)} ／ 市場 ${pct(top.mk)}）`:'AIと市場はほぼ同じ見立て（数字上の優位性なし）'; }
   else line=a.rows.length?'オッズ未取得':'AI予測なし';
   $('#verdict').innerHTML=tags.join('')+(line?'<span class="vline">'+esc(line)+'</span>':'');

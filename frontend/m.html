@@ -66,10 +66,11 @@ h2{font-size:15px;margin:12px 2px 6px}
 .seg button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 .bar{height:6px;background:#e7ecf2;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
 </style>
+<link rel="stylesheet" href="/common.css">
 </head>
 <body>
 <header>
-  <h1>水面読み</h1>
+  <h1><span class="sx-mark"></span>水面読み</h1>
   <input id="date" type="date">
   <button id="reload">更新</button>
 </header>
@@ -89,6 +90,7 @@ h2{font-size:15px;margin:12px 2px 6px}
   <button data-tab="manshu"><b>万</b>万舟率</button>
 </nav>
 
+<script src="/common.js"></script>
 <script>
 (function(){
 'use strict';
@@ -129,7 +131,7 @@ function cdText(m,r){
 async function loadBoard(){
   try{
     state.board=await getJSON('/m/board?date='+$('#date').value);
-  }catch(e){ $('#main').innerHTML='<div class="card err">取得失敗: '+esc(e.message)+'<br>APIに接続できているか確認してください（'+esc(BASE)+'）</div>'; return; }
+  }catch(e){ $('#main').innerHTML=SX.fail('取得できませんでした（'+e.message+'）。APIに接続できているか確認してください（'+BASE+'）',loadBoard); return; }
   render();
   loadSignals();
 }
@@ -161,7 +163,7 @@ function render(){
   if(state.tab==='win'){ return renderWin(); }
   if(state.tab==='my'){ return renderMy(); }
   if(state.tab==='manshu'){ return renderManshu(); }
-  if(!b){el.innerHTML='<div class="empty">読み込み中…</div>';return;}
+  if(!b){el.innerHTML=SX.skeleton(5);return;}
   var rs=b.races.slice(),html='';
   if(state.tab==='list'){
     var up=rs.filter(function(r){var m=minsTo(r.close_at);return !r.result_3t&&(m==null||m>=-2);});
@@ -193,7 +195,7 @@ async function renderManshu(){
   var el=$('#main'),dim=state.msDim||'today',per=state.msPer||'last365';
   var seg=function(id,list,cur){return '<div class="seg" id="'+id+'" style="flex-wrap:wrap">'+list.map(function(x){return '<button data-v="'+x[0]+'"'+(x[0]===cur?' class="on"':'')+' style="flex:1 0 22%">'+x[1]+'</button>';}).join('')+'</div>';};
   var noPer=(dim==='year');
-  el.innerHTML=seg('msDim',MS_DIMS,dim)+(noPer?'':seg('msPer',MS_PER,per))+'<div id="msBody" class="empty">読み込み中…</div>';
+  el.innerHTML=seg('msDim',MS_DIMS,dim)+(noPer?'':seg('msPer',MS_PER,per))+'<div id="msBody">'+SX.skeleton(3)+'</div>';
   el.querySelectorAll('#msDim button').forEach(function(b){b.onclick=function(){state.msDim=b.dataset.v;renderManshu();};});
   el.querySelectorAll('#msPer button').forEach(function(b){b.onclick=function(){state.msPer=b.dataset.v;renderManshu();};});
   try{
@@ -214,7 +216,7 @@ async function renderManshu(){
       h+='</table></div>';
     }
     $('#msBody').className='';$('#msBody').innerHTML=h;
-  }catch(e){$('#msBody').innerHTML='<div class="err">取得失敗: '+esc(e.message)+'</div>';}
+  }catch(e){$('#msBody').innerHTML=SX.fail('取得できませんでした（'+e.message+'）',renderManshu);}
 }
 
 /* ---------- 単勝paper ---------- */
@@ -233,15 +235,15 @@ async function renderWin(){
     d.bets.forEach(function(x){h+='<tr><td>'+esc(x.race_date.slice(5))+' '+esc(x.venue)+x.race_no+'R</td><td>'+esc(x.rule)+'</td><td>'+lane(x.lane)+'</td><td>'+odds(x.odds)+'</td><td>'+odds(x.final_odds)+'</td><td class="'+(x.hit===1?'hit':(x.hit===0?'miss':''))+'">'+(x.settled_at?(x.hit===-1?'返還':(x.payout||0)):'待ち')+'</td></tr>';});
     h+='</table></div>';
     $('#winBody').className='';$('#winBody').innerHTML=h;
-  }catch(e){$('#winBody').innerHTML='<div class="err">取得失敗: '+esc(e.message)+'</div>';}
+  }catch(e){$('#winBody').innerHTML=SX.fail('取得できませんでした（'+e.message+'）',renderWin);}
 }
 
 /* ---------- レース詳細 ---------- */
 async function openRace(id){
   $('#sheet').style.display='block';document.body.style.overflow='hidden';
-  $('#sheetBody').innerHTML='<div class="empty">読み込み中…（AI計算に数秒かかることがあります）</div>';
+  $('#sheetBody').innerHTML=SX.skeleton(3,'AIの計算に数秒かかることがあります',true);
   state.pick={1:[],2:[],3:[]};
-  try{ state.race=await getJSON('/m/race/'+id+'?top=120'); }catch(e){ $('#sheetBody').innerHTML='<div class="card err">取得失敗: '+esc(e.message)+'</div>'; return; }
+  try{ state.race=await getJSON('/m/race/'+id+'?top=120'); }catch(e){ $('#sheetBody').innerHTML=SX.fail('取得できませんでした（'+e.message+'）',function(){openRace(id);}); return; }
   history.pushState({race:id},'');
   renderRace();
 }
@@ -266,11 +268,11 @@ function renderRace(){
     h+='<tr><td>'+lane(e.lane)+' '+esc(e.name||'')+'</td><td>'+esc(e.grade||'')+'</td><td>'+(e.nat_win!=null?Number(e.nat_win).toFixed(2):'-')+'</td><td>'+(e.exhibition!=null?Number(e.exhibition).toFixed(2):'-')+'</td><td>'+odds(w)+'</td><td>'+pct(b.win_prob)+'<div class="bar"><i style="width:'+((b.win_prob||0)*100)+'%"></i></div></td></tr>';
   });
   h+='</table>';
-  if(d.ai_error||(d.ai&&d.ai.error)) h+='<div class="err">AI: '+esc(d.ai_error||d.ai.error)+'</div>';
+  if(d.ai_error||(d.ai&&d.ai.error)) h+=SX.state('err','AI: '+esc(d.ai_error||d.ai.error));
   var oa=d.odds_at?new Date(/[zZ]|[+-]\d\d:\d\d$/.test(d.odds_at)?d.odds_at:d.odds_at+'Z'):null;
   h+='<div class="note">オッズ取得 '+(oa&&!isNaN(oa)?oa.toLocaleTimeString('ja-JP'):'なし')+'</div>';
-  if(d.odds_meta&&!d.odds_meta.usable&&!d.odds_meta.closed) h+='<div class="err">オッズが古いか欠けているため期待値は出していません（'+esc((d.odds_meta.reasons||[]).join('・'))+'）</div>';
-  if(d.ai&&d.ai.degraded) h+='<div class="err">AIは特徴量が一部欠けた状態の予測です（精度低下）: '+esc((d.ai.missing_features||[]).join(','))+'</div>';
+  if(d.odds_meta&&!d.odds_meta.usable&&!d.odds_meta.closed) h+=SX.state('warn','オッズが古いか欠けているため期待値は出していません（'+esc((d.odds_meta.reasons||[]).join('・'))+'）。次の取得で戻ります。');
+  if(d.ai&&d.ai.degraded) h+=SX.state('err','AIは特徴量が一部欠けた状態の予測です（精度低下）: '+esc((d.ai.missing_features||[]).join(',')));
   h+='</div>';
 
   // paper判断

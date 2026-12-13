@@ -580,3 +580,15 @@ def manshu_rno(jcd: int, period: str = "last365"):
 def notice_js():
     """ご利用にあたって（/pc・/lab 共通の初回同意）。2026-12-10"""
     return FileResponse(str(_FRONT / "notice.js"), media_type="application/javascript", headers=_NO_CACHE)
+
+
+@router.get("/common.css", include_in_schema=False)
+def common_css():
+    """/m・/pc・/lab 共通のデザイントークンと部品。2026-12-13 UI刷新 第1段階"""
+    return FileResponse(str(_FRONT / "common.css"), media_type="text/css", headers=_NO_CACHE)
+
+
+@router.get("/common.js", include_in_schema=False)
+def common_js():
+    """/m・/pc・/lab 共通の表示部品（状態表示・スケルトン・再試行）。2026-12-13"""
+    return FileResponse(str(_FRONT / "common.js"), media_type="application/javascript", headers=_NO_CACHE)

@@ -13,18 +13,18 @@
 
 <title>水面読み 分析</title>
 <style>
-:root{--bg:#f4f6f9;--card:#fff;--ink:#1d2733;--sub:#5f6b7a;--line:#e3e8ef;--navy:#0b3d6e;--accent:#e8f1fb;--good:#047857;--bad:#b91c1c;--warn:#b45309}
+:root{--bg:#f4f6f9;--card:#fff;--ink:#1d2733;--sub:#5f6b7a;--line:var(--sx-line);--navy:#0b3d6e;--accent:#e8f1fb;--good:#047857;--bad:#b91c1c;--warn:#b45309}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif}
 button,select,input{font:inherit;color:inherit}
 header{position:sticky;top:0;z-index:10;background:var(--navy);color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .bar{display:flex;align-items:center;gap:10px;padding:8px 16px;flex-wrap:wrap}
 .bar h1{font-size:16px;margin:0;white-space:nowrap}
-.bar h1 small{font-weight:400;color:#cbd5e1;font-size:12px;margin-left:6px}
-.bar a{color:#cbd5e1;font-size:12px}
+.bar h1 small{font-weight:400;color:var(--sx-on-navy-sub);font-size:12px;margin-left:6px}
+.bar a{color:var(--sx-on-navy-sub);font-size:12px}
 .bar .info{margin-left:auto;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:50%;width:26px;height:26px;padding:0;font-size:14px;line-height:1}
 .tabs{display:flex;gap:2px;padding:0 12px;overflow-x:auto}
-.tabs button{border:0;background:transparent;color:#cbd5e1;padding:8px 14px;border-bottom:3px solid transparent;white-space:nowrap;font-weight:700}
+.tabs button{border:0;background:transparent;color:var(--sx-on-navy-sub);padding:8px 14px;border-bottom:3px solid transparent;white-space:nowrap;font-weight:700}
 .tabs button.on{color:#fff;border-bottom-color:#fbbf24}
 #fsum{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:8px 16px;background:#fff;border-bottom:1px solid var(--line)}
 #fsum .chip{background:var(--accent);color:var(--navy);border-radius:999px;padding:1px 10px;font-size:12px}
@@ -35,16 +35,16 @@ header{position:sticky;top:0;z-index:10;background:var(--navy);color:#fff;box-sh
 #fpanel.open{display:block}
 .frow{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}
 .frow>label{width:72px;color:var(--sub);font-size:12px;flex:none}
-.seg{display:inline-flex;flex-wrap:wrap;border:1px solid #c9d1db;border-radius:8px;overflow:hidden}
-.seg button{border:0;background:#fff;padding:4px 11px;border-right:1px solid #e3e8ef}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--sx-line-2);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:4px 11px;border-right:1px solid var(--sx-line)}
 .seg button:last-child{border-right:0}
 .seg button.on{background:var(--navy);color:#fff}
 .best{font-weight:700;color:var(--good)}
 .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
-.btn{border:1px solid #c9d1db;background:#fff;border-radius:6px;padding:3px 10px;font:inherit;cursor:pointer}
+.btn{border:1px solid var(--sx-line-2);background:#fff;border-radius:6px;padding:3px 10px;font:inherit;cursor:pointer}
 .mspick{cursor:pointer}.mspick:hover td{background:#f1f5f9}.mspick.on td{background:#e8f1fb}
 .msbar{height:6px;background:#e5e7eb;border-radius:3px;min-width:60px}.msbar i{display:block;height:100%;background:var(--navy);border-radius:3px}
-select{border:1px solid #c9d1db;border-radius:8px;padding:4px 8px;background:#fff;max-width:100%}
+select{border:1px solid var(--sx-line-2);border-radius:8px;padding:4px 8px;background:#fff;max-width:100%}
 main{max-width:1200px;margin:0 auto;padding:14px 16px 40px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:14px;overflow-x:auto}
 .card h2{font-size:14px;margin:0 0 8px;color:var(--navy)}
@@ -59,7 +59,7 @@ th,td{padding:5px 7px;border-bottom:1px solid var(--line);text-align:right;white
 th{color:var(--sub);font-weight:600;font-size:12px;background:#f8fafc;position:sticky;top:0}
 th.sort{cursor:pointer}th.sort.on{color:var(--navy)}
 th.l,td.l{text-align:left}
-tr.few td{color:#9aa5b1}
+tr.few td{color:var(--sx-faint)}
 .hb{display:flex;align-items:center;gap:6px;min-width:120px}
 .hb i{display:block;height:10px;background:var(--navy);border-radius:3px}
 .hb span{min-width:44px;text-align:right}
@@ -68,19 +68,19 @@ tr.few td{color:#9aa5b1}
 .legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin-top:6px}
 .legend b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:3px;vertical-align:-1px}
 .k1{background:#0b3d6e}.k2{background:#3b82f6}.k3{background:#e53935}.k4{background:#f59e0b}.k5{background:#10b981}.k6{background:#a3a3a3}
-.lane{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:4px;font-weight:700;border:1px solid #c9d1db;font-size:13px}
+.lane{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:4px;font-weight:700;border:1px solid var(--sx-line-2);font-size:13px}
 .l1{background:#fff;color:#111}.l2{background:#222;color:#fff}.l3{background:#e53935;color:#fff}.l4{background:#1e63d6;color:#fff}.l5{background:#f5c400;color:#111}.l6{background:#2e9d4a;color:#fff}
 .muted{color:var(--sub);font-size:12px}
 .up{color:var(--good);font-weight:700}.down{color:var(--bad);font-weight:700}
 .warn{background:#fffbeb;border:1px solid #fde68a;color:#92400e;border-radius:8px;padding:6px 10px;font-size:12px;margin:6px 0}
 .dimsel{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.dimsel button{border:1px solid #c9d1db;background:#fff;border-radius:999px;padding:3px 12px}
+.dimsel button{border:1px solid var(--sx-line-2);background:#fff;border-radius:999px;padding:3px 12px}
 .dimsel button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
-.dimsel button.on .muted{color:#cbd5e1}
+.dimsel button.on .muted{color:var(--sx-on-navy-sub)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .grid2>div{min-width:0}
 .search{display:flex;gap:8px}
-.search input{flex:1;border:1px solid #c9d1db;border-radius:8px;padding:8px 10px;font-size:16px}
+.search input{flex:1;border:1px solid var(--sx-line-2);border-radius:8px;padding:8px 10px;font-size:16px}
 .search button{border:0;background:var(--navy);color:#fff;border-radius:8px;padding:0 16px;font-weight:700}
 .rlist button{display:flex;width:100%;justify-content:space-between;border:0;border-bottom:1px solid var(--line);background:#fff;padding:8px 4px;text-align:left}
 .rlist button:hover{background:#f8fafc}
@@ -101,10 +101,11 @@ tr.few td{color:#9aa5b1}
   #fsum{position:sticky;top:0;z-index:9}
 }
 </style>
+<link rel="stylesheet" href="/common.css">
 </head>
 <body>
 <header>
-  <div class="bar"><h1>水面読み 分析<small>過去データから戦略を考えるページ</small></h1><button class="info" onclick="showNotice()" title="ご利用にあたって" aria-label="ご利用にあたって">ⓘ</button><a href="/pc" onclick="if(/\/pc(\?|#|$)/.test(document.referrer.replace(location.origin,''))){history.back();return false;}">レース画面へ</a></div>
+  <div class="bar"><h1><span class="sx-mark"></span>水面読み 分析<small>過去データから戦略を考えるページ</small></h1><button class="info" onclick="showNotice()" title="ご利用にあたって" aria-label="ご利用にあたって">ⓘ</button><a href="/pc" onclick="if(/\/pc(\?|#|$)/.test(document.referrer.replace(location.origin,''))){history.back();return false;}">レース画面へ</a></div>
   <nav class="tabs" id="tabs">
     <button data-t="course" class="on">概況・コース</button>
     <button data-t="compare">条件で比べる</button>
@@ -115,8 +116,9 @@ tr.few td{color:#9aa5b1}
 </header>
 <div id="fsum"></div>
 <div id="fpanel"></div>
-<main id="main"><div class="loading">読み込み中…</div></main>
+<main id="main"><div class="sx-skel-wrap" aria-busy="true"><span class="sx-skel sx-skel-card"></span><span class="sx-skel sx-skel-card"></span><span class="sx-skel sx-skel-card tall"></span></div></main>
 <script src="/notice.js"></script>
+<script src="/common.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -338,7 +340,7 @@ async function msaiTodayHTML(){
     return `<div class="card"><h2>AI万舟率 高い順（これからのレース） <span class="note">全体平均 ${msaiPct(d.base)}</span></h2>
     <table><thead><tr><th class="l">レース</th><th class="l">締切</th><th>AI万舟率</th><th></th><th class="l">根拠</th></tr></thead><tbody>${up.map(r=>`<tr><td class="l"><a href="/pc#race=${r.id}">${esc(r.venue)} ${r.race_no}R ›</a></td><td class="l">${esc(r.close_at||'')}</td><td class="${d.base&&r.p>=d.base*1.3?'best':''}">${msaiPct(r.p)}</td><td><div class="msbar"><i style="width:${Math.min(100,r.p/0.4*100)}%"></i></div></td><td class="l muted">${r.stage==='post'?'展示込み':'出走表のみ'}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">これからのレースはありません</td></tr>'}</tbody></table>${chk}
     <div class="muted" style="margin-top:4px">選手の勝率の差・1号艇の強さ・場・展示などから予測。レース名を押すとレース画面で開きます。</div></div>`;
-  }catch(e){return '<div class="card down">AI万舟率の取得に失敗: '+esc(e.message)+'</div>';}
+  }catch(e){return SX.state('err','AI万舟率の取得に失敗しました（'+esc(e.message)+'）');}
 }
 async function msRnoHTML(jcd,per){
   try{
@@ -346,7 +348,7 @@ async function msRnoHTML(jcd,per){
     return `<div class="card" style="border-color:var(--navy)"><div class="row"><b>${esc(d.venue||'')} のレース別 万舟率</b><span class="muted">この場の平均 ${d.rate!=null?d.rate.toFixed(1)+'%':'—'}（${(d.n||0).toLocaleString()}R）</span><button class="btn" id="msVclose" style="margin-left:auto">閉じる</button></div>
     <table><thead><tr><th class="l">R</th><th>件数</th><th>万舟率</th><th></th><th>平均払戻</th><th>最高払戻</th></tr></thead><tbody>${d.rows.map(r=>`<tr class="${r.n<50?'muted':''}"><td class="l">${r.race_no}R</td><td>${r.n.toLocaleString()}</td><td class="${d.rate!=null&&r.rate>d.rate?'best':''}">${r.rate.toFixed(1)}%</td><td><div class="msbar"><i style="width:${Math.min(100,r.rate/mx*100)}%;${d.rate!=null&&r.rate>d.rate?'':'opacity:.4'}"></i></div></td><td>${r.avg_payout?Math.round(r.avg_payout).toLocaleString()+'円':'—'}</td><td>${r.max_payout?r.max_payout.toLocaleString()+'円':'—'}</td></tr>`).join('')}</tbody></table>
     <div class="muted" style="margin-top:4px">濃い色＝この場の平均より高いR。期間は上の切り替えに連動。件数が少ないRは偶然の差が大きいです。</div></div>`;
-  }catch(e){return '<div class="card down">レース別の取得に失敗: '+esc(e.message)+'</div>';}
+  }catch(e){return SX.state('err','レース別の取得に失敗しました（'+esc(e.message)+'）');}
 }
 async function renderManshu(){
   const dim=F.msdim, noPer=dim==='year', per=noPer?'all':F.msper;
@@ -377,12 +379,12 @@ async function render(){
     const noF=F.tab==='manshu'; $('#fsum').style.display=noF?'none':''; $('#fpanel').style.display=noF?'none':'';
     const h=await ({course:renderCourse,compare:renderCompare,combos:renderCombos,racer:renderRacer,manshu:renderManshu}[F.tab]||renderCourse)();
     if(my!==seq) return; m.innerHTML=h;
-  }catch(e){ if(my===seq) m.innerHTML='<div class="card down">読み込みに失敗しました：'+esc(e.message)+'</div>'; }
+  }catch(e){ if(my===seq) m.innerHTML=SX.fail('読み込みに失敗しました（'+e.message+'）',function(){location.reload();}); }
   m.style.opacity='';
 }
 (async function(){
   readHash();
-  try{META=await getJSON('/lab/api/meta');}catch(e){$('#main').innerHTML='<div class="card down">'+esc(e.message)+'</div>';return;}
+  try{META=await getJSON('/lab/api/meta');}catch(e){$('#main').innerHTML=SX.fail('読み込みに失敗しました（'+e.message+'）',function(){location.reload();});return;}
   renderFilters(); render();
 })();
 window.addEventListener('hashchange',()=>{const before=JSON.stringify(F);readHash();if(JSON.stringify(F)!==before){renderFilters();render();}});
