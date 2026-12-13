@@ -45,3 +45,6 @@ alerts_paper_state.json
 data/series_cache.json
 analysis/opendata/fill_logs/
 analysis/wf/raceresult_sample_*.html
+
+# COMBO-Q8 の固定モデル（本番フォルダのみ。ハッシュは reports/seal_combo_q8_2026-12-13.md）
+ml/models/combo_q8/
