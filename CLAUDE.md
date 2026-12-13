@@ -45,6 +45,7 @@
   `/m`（スマホ旧版）と `/`（suimen-yomi.html）は残っているが新機能は足さない。
 - `frontend/index.html` 旧SPA（suimen-yomi.html）の元ソース。新機能は足さない
 - `prod/` 本番用固定コードの骨組み（設定読込・EV閾値/1日上限/連敗停止の判定・判断ログ `prod/live.db`）。購入処理なし・`enabled:false`・自動実行に未接続。詳細は `prod/README.md`
+- `.claude/` Claude の道具（`skills/` 手順、`agents/` 作業者、`hooks/guard.py`＋`settings.json` で DB・アーカイブ・封印文書の編集を止める）。更新手順と記録は `ops/claude/`
 - `analysis/` 検証スクリプト（`wf_*.py` ウォークフォワード、結果は `analysis/wf/`。アーカイブ系は `analysis/archive/`）
 - ルートの `run_*.py` 各種バッチ、`start.py` 収集＋API 一発起動
 
