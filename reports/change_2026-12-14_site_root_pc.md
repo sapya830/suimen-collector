@@ -1,8 +1,8 @@
 # 変更記録 2026-12-14 サイト整理（/pc をルートに、/pc 以外の画面を非表示）
 
 - 依頼: saku（2026-12-14 11:49 JST）「/pc以外のサイトは非表示。影響が少なければ /pc を https://win-t50kedenbeh.tail3da332.ts.net（ルート）に」
-- 状態: 作業ブランチ `claude/project-thread-dvywhf` で実装・localhost:8012 で確認済み。**本番反映は承認待ち**
-- 承認者・承認日時: （未）
+- 状態: 作業ブランチ `claude/project-thread-dvywhf` で実装・localhost:8012 で確認 → 本番反映済み（2026-12-14 12:0x JST、master a9d073b ＋本記録）
+- 承認者・承認日時: saku、2026-12-14 12:04 JST（プロジェクトチャット「サイト整理の本番反映を承認します」。/lab は残す案のまま）
 - 収集・paper・モデル・購入ルールには触れていない
 
 ## 変更内容
@@ -35,3 +35,9 @@
 
 ## ロールバック
 - タグ `site-before-rootpc-20261214`（= master 0045960）に該当5ファイルを戻すか `.bak_20261214r` を戻し、`analysis/restart_api.sh`。
+
+## 本番反映結果（2026-12-14）
+- `.bak_20261214r` を5ファイル分作成 → master に fast-forward（0045960→a9d073b）→ `analysis/restart_api.sh`
+- 8000: `/` 200（/pc と同一内容）、`/pc` 200、`/lab` 200、`/m` 302→`/`、`/docs` `/redoc` `/openapi.json` 404、`/m/board` `/m/ai_record` `/m/manshu_ai` `/m/hitrate` `/lab/api/meta` 200
+- Tailscale `https://win-t50kedenbeh.tail3da332.ts.net/` 200（/pc の画面）、`/m` 302→ルート
+- 収集・paper・alerts のプロセス（3本）は再起動の前後で稼働したまま
