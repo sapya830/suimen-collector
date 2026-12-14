@@ -44,6 +44,6 @@
 - 展開：Σ AI1着確率×場の「コース別1着時の決まり手割合」。場平均の合計も正しい。
 - 横はみ出し：本番・修正版とも 390px で scrollWidth=390。JS エラーなし（Service Worker 取得失敗はブラウザ枠の制約）。
 
-## 作業ブランチの修正（未反映、承認待ち）
+## 作業ブランチの修正（2026-12-14 10:02 JST 本番反映済み、change_2026-12-14_ui_review_fix.md）
 - ブランチ `claude/project-thread-ady31f`。api/mobile.py 1行（ボート2連の除外）、frontend/pc.html 2行（市場1着・妙味比の停止、注記の置換）。
 - 反映には API 再起動（`bash analysis/restart_api.sh`）が要る。戻し方は `git revert`、または `.bak_20261214r` から戻す。
