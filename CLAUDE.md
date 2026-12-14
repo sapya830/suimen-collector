@@ -42,7 +42,7 @@
   `ml/predict.py` は呼ぶたびにモデルを読むので、ファイル差し替えは稼働中のAPI・通知に即反映される。2026-12-10 pre/post を学び直し版に差し替え済み（`reports/change_2026-12-10_post_model.md`、旧版は `.bak_20261210`）。
 - AI万舟率（表示専用）: `ml/models_manshu/manshu_{pre,post}`、特徴 `ml/manshu_feats.py`（学習と本番で共通）、推論 `ml/manshu_ai.py`、`GET /m/manshu_ai`。
 - `api/server.py` FastAPI（`localhost:8000`、外出先は Tailscale serve 経由）。2026-12-10から収集とは別に24時間稼働（`run_api.sh`、タスク `SuimenApi` が10分ごとに死活確認）。再起動は `analysis/restart_api.sh`。画面は `/pc`（直前用、**今後の画面改修はここを基準**。`frontend/pc.html` + `api/mobile.py`）と `/lab`（分析用、`frontend/lab.html` + `api/lab.py`）。
-  `/m`（スマホ旧版）と `/`（suimen-yomi.html）は残っているが新機能は足さない。
+  2026-12-14 から `/` は /pc と同じ画面（Tailscale のルート）。`/m` は `/` へ転送、旧PC版 suimen-yomi.html と /docs 等は非公開（`reports/change_2026-12-14_site_root_pc.md`）。/pc が使う `/m/...` `/lab/api/...` の API は残す。
 - `frontend/index.html` 旧SPA（suimen-yomi.html）の元ソース。新機能は足さない
 - `prod/` 本番用固定コードの骨組み（設定読込・EV閾値/1日上限/連敗停止の判定・判断ログ `prod/live.db`）。購入処理なし・`enabled:false`・自動実行に未接続。詳細は `prod/README.md`
 - `.claude/` Claude の道具。`settings.json`＋`hooks/guard.js` が DB・アーカイブ・封印文書（prereg/seal）・`alert_config.json` の編集と削除を止め、`ml/paper_*.py`・`run_paper*.py`・`ml/models/**`・`prod/**` の編集と master への push は毎回確認になる（テスト `node .claude/hooks/test_guard.js`）。スキルは `skills/`（backtest-verify・collect-race-data・paper-record・site-check・claude-maint）。週1点検 `/claude-maint`、手順 `ops/claude/update_routine.md`、記録 `reports/claude_maint/`
