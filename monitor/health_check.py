@@ -5,7 +5,7 @@
   1. 収集   : start.py プロセス / odds_ts の最終取得時刻
   2. アラート: run_alerts プロセス（重複も検出）/ alerts_state.json 更新 / 今日の「アラート巡回開始」
   3. paper  : run_paper プロセス / 今日の paper_*_decisions 件数と最終時刻
-  4. /m画面 : http://127.0.0.1:8000/m と /m/board の応答
+  4. 画面   : http://127.0.0.1:8000/ （=/pc）と /m/board の応答（2026-12-14 /m 廃止に伴い / に変更）
 
 使い方（WSL内）:
   ./.venv/bin/python3 -u monitor/health_check.py            # 結果を表示するだけ
@@ -120,14 +120,14 @@ def main():
         res.append(("paper", "SKIP", f"開催時間外 今日{n}件"))
     con.close()
 
-    # 4. /m 画面
-    s1, _ = http_ok("/m")
+    # 4. 画面（/ は /pc と同じ画面。/m は 2026-12-14 から / へ転送）
+    s1, _ = http_ok("/")
     s2, body = http_ok("/m/board")
     if in_session:
         ok = s1 == 200 and s2 == 200
-        res.append(("/m画面", "OK" if ok else "NG", f"/m={s1} /m/board={s2}"))
+        res.append(("画面", "OK" if ok else "NG", f"/={s1} /m/board={s2}"))
     else:
-        res.append(("/m画面", "SKIP", f"開催時間外 /m={s1}"))
+        res.append(("画面", "SKIP", f"開催時間外 /={s1}"))
 
     ng = [r for r in res if r[1] == "NG"]
     line = f"{t:%Y-%m-%d %H:%M} " + " | ".join(f"{k}:{s}" for k, s, _ in res)

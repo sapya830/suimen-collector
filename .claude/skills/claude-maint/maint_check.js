@@ -110,7 +110,7 @@ const cmpVer = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').
   // 5. 回帰確認（読み取りのみ）
   add('## 5. 代表タスクの回帰確認（読み取りのみ）');
   const rows = [];
-  for (const p of ['/pc', '/lab', '/m']) { const r = await get('http://127.0.0.1:8000' + p); rows.push([`API ${p}`, r.code === 200 ? 'OK' : 'NG', String(r.code)]); }
+  for (const p of ['/', '/pc', '/lab']) { const r = await get('http://127.0.0.1:8000' + p); rows.push([`API ${p}`, r.code === 200 ? 'OK' : 'NG', String(r.code)]); }
   const g = spawnSync('node', [path.join(ROOT, '.claude', 'hooks', 'test_guard.js')], { encoding: 'utf8', timeout: 60000 });
   rows.push(['ガード hook テスト', g.status === 0 ? 'OK' : 'NG', (g.stdout || g.stderr || '').trim().split('\n').pop()]);
   const files = ['run_paper.py', 'run_alerts.py', 'start.py', 'collector/scheduler.py', 'api/server.py', 'ml/predict.py', 'ml/paper_rule.py', 'ml/paper_win.py', 'ml/paper_tmq150.py', 'monitor/health_check.py'];

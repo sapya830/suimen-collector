@@ -23,9 +23,10 @@ from fastapi.middleware.cors import CORSMiddleware  # noqa: E402
 from fastapi.responses import FileResponse, HTMLResponse  # noqa: E402
 from api.common import board_meta, connect  # noqa: E402  busy_timeout 付き接続
 
-app = FastAPI(title="水面読みコレクター API", version="0.1")
+# 2026-12-14 サイト整理: 自動生成の API 説明ページ（/docs /redoc /openapi.json）は出さない。
+app = FastAPI(title="水面読みコレクター API", version="0.1", docs_url=None, redoc_url=None, openapi_url=None)
 
-# 2026-12-13 レビュー対応: CORS 全許可をやめた。画面は同じオリジン（/ /pc /m /lab）から読むので不要。
+# 2026-12-13 レビュー対応: CORS 全許可をやめた。画面は同じオリジン（/ /pc /lab）から読むので不要。
 # 別オリジンから使う場合だけ、環境変数 SUIMEN_CORS_ORIGINS にカンマ区切りで指定する。
 import os  # noqa: E402
 _CORS = [o.strip() for o in os.environ.get("SUIMEN_CORS_ORIGINS", "").split(",") if o.strip()]
@@ -59,25 +60,12 @@ def _rows(sql, params=()):
         conn.close()
 
 
-# 水面読み本体を同一オリジンで配信（file:// のorigin=null問題とCORSを完全回避）。
-# suimen-yomi.html をこのプロジェクト直下に置けば http://localhost:8000/ で開ける。
-# 別の場所に置く場合は環境変数 SUIMEN_HTML でフルパスを指定。
-import os  # noqa: E402
-HTML_PATH = os.environ.get("SUIMEN_HTML", str(ROOT / "suimen-yomi.html"))
-
-
-@app.get("/", response_class=HTMLResponse)
+# 2026-12-14 サイト整理: ルート（/）は /pc と同じ画面を出す。旧PC版（suimen-yomi.html）は配信しない。
+# /pc も従来どおり同じ画面を返す（ブックマーク・ホーム画面アプリ・/lab からの戻りリンク用）。
+@app.get("/", include_in_schema=False)
 def index():
-    no_cache = {"Cache-Control": "no-store, no-cache, must-revalidate", "Pragma": "no-cache"}
-    if os.path.exists(HTML_PATH):
-        return FileResponse(HTML_PATH, media_type="text/html; charset=utf-8", headers=no_cache)
-    return HTMLResponse(
-        "<meta charset='utf-8'><p style='font-family:sans-serif'>"
-        "suimen-yomi.html が見つかりません。<br>"
-        f"このファイルをプロジェクト直下（{ROOT}）に置くか、"
-        "環境変数 SUIMEN_HTML にフルパスを設定してください。</p>",
-        status_code=404, headers=no_cache,
-    )
+    from api.mobile import pc_page
+    return pc_page()
 
 
 @app.get("/races")

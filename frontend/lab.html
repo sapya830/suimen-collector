@@ -105,7 +105,7 @@ tr.few td{color:var(--sx-faint)}
 </head>
 <body>
 <header>
-  <div class="bar"><h1><span class="sx-mark"></span>水面読み 分析<small>過去データから戦略を考えるページ</small></h1><button class="info" onclick="showNotice()" title="ご利用にあたって" aria-label="ご利用にあたって">ⓘ</button><a href="/pc" onclick="if(/\/pc(\?|#|$)/.test(document.referrer.replace(location.origin,''))){history.back();return false;}">レース画面へ</a></div>
+  <div class="bar"><h1><span class="sx-mark"></span>水面読み 分析<small>過去データから戦略を考えるページ</small></h1><button class="info" onclick="showNotice()" title="ご利用にあたって" aria-label="ご利用にあたって">ⓘ</button><a href="/" onclick="if(/^\/(pc)?(\?|#|$)/.test(document.referrer.replace(location.origin,''))){history.back();return false;}">レース画面へ</a></div>
   <nav class="tabs" id="tabs">
     <button data-t="course" class="on">概況・コース</button>
     <button data-t="compare">条件で比べる</button>
@@ -338,7 +338,7 @@ async function msaiTodayHTML(){
     if(done.length>=20){ const s=done.slice().sort((a,b)=>b.p-a.p), k=Math.max(1,Math.round(s.length/4)), rate=a=>a.filter(r=>r.payout3t>=10000).length/a.length;
       chk=`<div class="muted" style="margin-top:4px">今日の答え合わせ（${done.length}R）：AI上位1/4の万舟率 ${(rate(s.slice(0,k))*100).toFixed(0)}% ／ 下位1/4 ${(rate(s.slice(-k))*100).toFixed(0)}%</div>`; }
     return `<div class="card"><h2>AI万舟率 高い順（これからのレース） <span class="note">全体平均 ${msaiPct(d.base)}</span></h2>
-    <table><thead><tr><th class="l">レース</th><th class="l">締切</th><th>AI万舟率</th><th></th><th class="l">根拠</th></tr></thead><tbody>${up.map(r=>`<tr><td class="l"><a href="/pc#race=${r.id}">${esc(r.venue)} ${r.race_no}R ›</a></td><td class="l">${esc(r.close_at||'')}</td><td class="${d.base&&r.p>=d.base*1.3?'best':''}">${msaiPct(r.p)}</td><td><div class="msbar"><i style="width:${Math.min(100,r.p/0.4*100)}%"></i></div></td><td class="l muted">${r.stage==='post'?'展示込み':'出走表のみ'}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">これからのレースはありません</td></tr>'}</tbody></table>${chk}
+    <table><thead><tr><th class="l">レース</th><th class="l">締切</th><th>AI万舟率</th><th></th><th class="l">根拠</th></tr></thead><tbody>${up.map(r=>`<tr><td class="l"><a href="/#race=${r.id}">${esc(r.venue)} ${r.race_no}R ›</a></td><td class="l">${esc(r.close_at||'')}</td><td class="${d.base&&r.p>=d.base*1.3?'best':''}">${msaiPct(r.p)}</td><td><div class="msbar"><i style="width:${Math.min(100,r.p/0.4*100)}%"></i></div></td><td class="l muted">${r.stage==='post'?'展示込み':'出走表のみ'}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">これからのレースはありません</td></tr>'}</tbody></table>${chk}
     <div class="muted" style="margin-top:4px">選手の勝率の差・1号艇の強さ・場・展示などから予測。レース名を押すとレース画面で開きます。</div></div>`;
   }catch(e){return SX.state('err','AI万舟率の取得に失敗しました（'+esc(e.message)+'）');}
 }

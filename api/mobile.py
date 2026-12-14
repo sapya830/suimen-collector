@@ -86,9 +86,9 @@ def _q(conn, sql, params=()):
 
 @router.get("/m", include_in_schema=False)
 def mobile_page():
-    if not M_HTML.exists():
-        raise HTTPException(404, "frontend/m.html がありません")
-    return FileResponse(str(M_HTML), media_type="text/html; charset=utf-8", headers=_NO_CACHE)
+    """2026-12-14 サイト整理: /m（スマホ旧版）は出さず、ルート（/pc と同じ画面）へ転送する。"""
+    from fastapi.responses import RedirectResponse
+    return RedirectResponse("/", status_code=302, headers=_NO_CACHE)
 
 
 @router.get("/pc", include_in_schema=False)
@@ -456,12 +456,9 @@ _MANIFEST = {
               {"src": "/m/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}],
 }
 # 画面(/m)だけを「ネット優先・つながらない時は前回の画面」でキャッシュ。APIデータはキャッシュしない。
-_SW = """const C='suimen-m-v1';
-self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.add('/m')).catch(()=>{}));});
-self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url);
-  if(e.request.method!=='GET'||u.origin!==location.origin||u.pathname!=='/m') return;
-  e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put('/m',cp));return r;}).catch(()=>caches.match('/m')));});
+# 2026-12-14 サイト整理: /m は出さないので、入っている /m 用の Service Worker は自分を消してキャッシュも消す。
+_SW = """self.addEventListener('install',e=>self.skipWaiting());
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>!k.startsWith('suimen-pc-')).map(k=>caches.delete(k)))).then(()=>self.registration.unregister()));});
 """
 
 
@@ -559,12 +556,12 @@ def series(jcd: int, date: str):
 # /m のアプリとは別物（id・名前が別）。/pc と /lab の画面だけ「ネット優先・つながらない時は前回の画面」。
 _PC_MANIFEST = {
     "id": "/pc", "name": "水面読み", "short_name": "水面読みPC", "lang": "ja",
-    "start_url": "/pc", "scope": "/", "display": "standalone",
+    "start_url": "/", "scope": "/", "display": "standalone",
     "background_color": "#f4f6f9", "theme_color": "#0b3d6e",
     "icons": [{"src": "/m/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
               {"src": "/m/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}],
 }
-_PC_SW = """const C='suimen-pc-v1',PAGES=['/pc','/lab'];
+_PC_SW = """const C='suimen-pc-v2',PAGES=['/','/pc','/lab'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(PAGES)).catch(()=>{}));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('suimen-pc-')&&k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);
