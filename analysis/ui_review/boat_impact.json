@@ -1,0 +1,32 @@
+{
+ "pre": {
+  "n_races": 923,
+  "logloss_asis": 1.1498,
+  "logloss_nan": 1.1525,
+  "diff_asis_minus_nan": -0.0027,
+  "diff_ci95": [
+   -0.0069,
+   0.0012
+  ],
+  "top1_hit_asis": 0.6067,
+  "top1_hit_nan": 0.61,
+  "top1_changed": 0.0141,
+  "mean_abs_dp": 0.006,
+  "max_abs_dp": 0.0667
+ },
+ "post": {
+  "n_races": 923,
+  "logloss_asis": 1.1431,
+  "logloss_nan": 1.1416,
+  "diff_asis_minus_nan": 0.0015,
+  "diff_ci95": [
+   -0.0014,
+   0.0044
+  ],
+  "top1_hit_asis": 0.6089,
+  "top1_hit_nan": 0.6078,
+  "top1_changed": 0.0076,
+  "mean_abs_dp": 0.0046,
+  "max_abs_dp": 0.0461
+ }
+}
