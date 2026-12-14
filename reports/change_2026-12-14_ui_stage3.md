@@ -1,6 +1,6 @@
-# 変更記録（案）：/pc にAI予想の見せ方を加える（UI 第3段階）
+# 変更記録：/pc にAI予想の見せ方を加える（UI 第3段階）
 
-- 状態：**作業ブランチ `claude/project-thread-pkxph6` で実装・localhost 確認済み。本番（master・稼働中 API）には未反映。反映は saku の承認後。**
+- 状態：**本番反映済み（2026-12-14 09:30 JST、saku 承認 09:28 JST）。** 実装ブランチ `claude/project-thread-pkxph6`
 - 依頼・決定：saku（2026-12-14 08:28 JST、「UI第3段階」の決定メッセージ）
 - 実施：Claude
 - 触れていないもの：収集（collector/）、paper（ml/paper_*.py・run_paper*.py）、run_alerts.py、表示・paper 用のモデル（ml/models/**）、購入ルール、prod/。購入・投票の導線は入れていない。
@@ -66,3 +66,9 @@
 - 戻し方（どちらか）：
   1. `git checkout site-before-stage3-20261214 -- frontend/pc.html api/mobile.py api/lab.py ml/hitrate.py` → コミット → `bash analysis/restart_api.sh`（`ml/models_hitrate/place_*.json` は残っても旧コードは読まない）
   2. `.bak_20261214s3` を元の名前に上書きコピー → `ml/hitrate.py` は `git checkout site-before-stage3-20261214 -- ml/hitrate.py` → API 再起動
+
+## 本番反映（2026-12-14 09:30 JST）
+- 承認：saku（2026-12-14 09:28 JST、プロジェクトチャットで「本番反映を承認します」）。実施：Claude。
+- master を 13e7b3d → b9ed71a に早送り（origin にプッシュ）。確認用 API（8011）を停止後、`analysis/restart_api.sh` で uvicorn を停止 → run_api.sh（pid 4363）が 09:30:40 に起動し直し（127.0.0.1:8000）。
+- 確認：`/pc` `/lab` `/common.css` `/m/ai_record` が 200。`/m/race` に `tenkai`・`top2_cal`/`top3_cal`・`nat_top2` 等、`/lab/api/preview` に `boats` が入る。本番 /pc を 390px・1440px で表示し横はみ出し 0、JS エラー 0（favicon の 404 のみ）。`/m/ai_record`：629R、◎1着率 62.2%、本線1点 回収率 96.0%（95%CI 69〜127%）。
+- 収集（start.py 08:00 起動）・run_alerts・run_paper は止めておらず、反映後も daily.log 09:31、alerts.log 09:29、paper.log 09:26 と進んでいる。
