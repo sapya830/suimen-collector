@@ -72,14 +72,27 @@ class BVenue:
     races: list[BRace] = field(default_factory=list)
 
 
+# 数値8列（全国勝率,全国2率,当地勝率,当地2率,ﾓｰﾀｰNo,ﾓｰﾀｰ2率,ﾎﾞｰﾄNo,ﾎﾞｰﾄ2率）。
+# 固定幅のため3桁の No は直前の2率と空白なしで続く（例 "26.24165 33.97" = ﾓｰﾀｰ2率26.24・ﾎﾞｰﾄNo165・ﾎﾞｰﾄ2率33.97）。
+# 率は必ず小数2桁なので、空白に頼らず小数2桁で区切る。2026-12-14（芦屋・福岡で 2025-07 以降ずれていた）
+_NUMS = re.compile(
+    r"^\s*(\d+\.\d{2})\s*(\d+\.\d{2})\s*(\d+\.\d{2})\s*(\d+\.\d{2})"
+    r"\s*(\d{1,3})\s*(\d+\.\d{2})\s*(\d{1,3})\s*(\d+\.\d{2})(.*)$"
+)
+
+
 def _parse_entry(line: str) -> BEntry | None:
     m = ENTRY.match(line)
     if not m:
         return None
     lane, reg, name, age, branch, weight, grade, tail = m.groups()
     toks = tail.split()
-    # 先頭8トークン = 全国勝率,全国2率,当地勝率,当地2率,ﾓｰﾀｰNo,ﾓｰﾀｰ2率,ﾎﾞｰﾄNo,ﾎﾞｰﾄ2率
-    nums = toks[:8] + [None] * (8 - len(toks[:8]))
+    mn = _NUMS.match(z2h(tail))
+    if mn:
+        nums = list(mn.groups()[:8])
+    else:  # 想定外の形は従来どおり空白で分ける
+        nums = toks[:8] + [None] * (8 - len(toks[:8]))
+    # 早見は従来の取り方のまま（モデル入力を変えないため。早見の取り違えは別件で報告、2026-12-14）
     hayami = toks[-1] if len(toks) > 8 else None
     return BEntry(
         lane=int(lane), reg_no=int(reg), name=clean_name(name),

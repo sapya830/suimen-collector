@@ -44,7 +44,7 @@ def log(*a):
 
 
 def build_month(conn, ym):
-    fp = OUT / f"feat_{ym}.parquet"
+    fp = OUT / f"feat_{ym}_mb.parquet"  # _mb: 列ずれ行を欠損扱いにした版（古いキャッシュを使わない）
     if fp.exists():
         return
     ids = [r[0] for r in conn.execute(
@@ -52,7 +52,8 @@ def build_month(conn, ym):
     parts = []
     for i in range(0, len(ids), 3000):
         df = build_features(conn, stage=STAGE, require_result=True, only_full6=True,
-                            require_before=(STAGE == "post"), race_ids=ids[i:i + 3000])
+                            require_before=(STAGE == "post"), race_ids=ids[i:i + 3000],
+                            mask_broken_boat=True)  # 2026-12-14 承認: 出走表の列ずれ行を欠損扱い
         if not df.empty:
             parts.append(df)
     if parts:
@@ -67,7 +68,7 @@ def build_month(conn, ym):
 
 
 def load(months):
-    fs = [OUT / f"feat_{m}.parquet" for m in months if (OUT / f"feat_{m}.parquet").exists()]
+    fs = [OUT / f"feat_{m}_mb.parquet" for m in months if (OUT / f"feat_{m}_mb.parquet").exists()]
     parts = []
     for f in fs:  # メモリ節約: 月ごとに float64→float32、文字列列は落とす
         d = pd.read_parquet(f)

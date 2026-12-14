@@ -163,6 +163,29 @@ def _add_relative(df: pd.DataFrame, cols: list[str], higher_better: bool) -> pd.
 
 
 # --- メイン ----------------------------------------------------------------
+def _mask_broken_boat(df: pd.DataFrame) -> None:
+    """出走表の列ずれで壊れた行を欠損扱いにする（学び直し用。2026-12-14 承認 saku）。
+    旧パーサは3桁の番号や10以上の勝率・100.00 が直前の値と空白なしで続くと列がずれた
+    （芦屋・福岡は 2025-07 以降ほぼ全行）。目印は boat_no か motor_no が NULL、または boat_top2>100。
+      ・boat_top2 は欠損に
+      ・motor_no が取れている行（艇番が motor_top2 に連結した形）は motor_top2 を小数2桁に丸める
+      ・motor_no が取れていない行（勝率10以上・100.00 などもっと前でずれた形）は nat_top2〜motor_top2 も欠損に
+    推論（predict・paper）は既定 False のまま。パーサ修正後の行は目印に当たらない。"""
+    need = ("boat_no", "boat_top2", "motor_no", "motor_top2")
+    if any(c not in df.columns for c in need):
+        return
+    bad = df["boat_no"].isna() | df["motor_no"].isna() | (df["boat_top2"] > 100)
+    if not bad.any():
+        return
+    df.loc[bad, "boat_top2"] = np.nan
+    glued = bad & df["motor_no"].notna()
+    df.loc[glued, "motor_top2"] = df.loc[glued, "motor_top2"].round(2)
+    early = bad & df["motor_no"].isna()
+    for c in ("nat_top2", "loc_win", "loc_top2", "motor_top2"):
+        if c in df.columns:
+            df.loc[early, c] = np.nan
+
+
 def build_features(
     conn: sqlite3.Connection,
     stage: Stage = "pre",
@@ -170,6 +193,7 @@ def build_features(
     only_full6: bool = True,
     require_before: bool = False,
     race_ids: list[int] | None = None,
+    mask_broken_boat: bool = False,
 ) -> pd.DataFrame:
     """特徴量テーブルを DataFrame で返す。
 
@@ -193,6 +217,8 @@ def build_features(
     for c in _NUMERIC_DB_COLS:
         if c in df.columns and df[c].dtype == object:
             df[c] = pd.to_numeric(df[c], errors="coerce")
+    if mask_broken_boat:
+        _mask_broken_boat(df)
 
     # --- ターゲット --------------------------------------------------------
     rank_num = pd.to_numeric(df["_rank"], errors="coerce")  # '01'..'06'→1..6, F/L→NaN
