@@ -341,7 +341,7 @@ function marketWin(odds){
 }
 function analyze(d){
   const boats=((d.ai||{}).boats||[]).slice().sort((a,b)=>a.lane-b.lane);
-  const m=marketWin(d.odds_3t);
+  const om=d.odds_meta, m=(om&&!om.usable&&!om.closed)?null:marketWin(d.odds_3t);  // 古い・欠けた板では市場1着・妙味比を出さない（見出しの「出しません」と揃える）
   const rows=boats.map(b=>{const mk=m?m[b.lane]:null;const ratio=mk?b.win_prob/mk:null;return {...b,mk,ratio,ev:ratio!=null?ratio*0.75:null};});
   return {rows,hasOdds:!!m};
 }
@@ -444,7 +444,7 @@ function verifyHTML(d){const V=VERIFY[d.stage==='post'?'post':'pre'];
   <table class="vt"><thead><tr><th class="l">印</th><th>AI 1着</th><th>実際</th><th>市場</th><th>AI 2連対</th><th>実際</th><th>AI 3連対</th><th>実際</th></tr></thead><tbody>
   ${V.marks.map((m,i)=>`<tr><td class="l"><span class="mk m${i+1}">${MARKS[i]}</span></td>${m.map((v,j)=>`<td class="${j===1||j===4||j===6?'':'muted'}">${v.toFixed(0)}%</td>`).join('')}</tr>`).join('')}
   </tbody></table>
-  <div class="muted">${V.period}（${V.n.toLocaleString()}R、${d.stage==='post'?'展示後':'展示前'}の予測。AIの学習・補正に使っていない期間）。AIの1着確率は実際とほぼ一致し、◎は市場（オッズ逆算）より実際に近い値でした。表のAI 2連対・3連対は補正前の値で、◎で高め・下位の艇で低めに出ていたため、画面の2連対・3連対は補正後の値を出しています（11/1〜25で補正、11/26〜12/9の${V.pn.toLocaleString()}Rで確認：補正後 ◎の2連対 ${V.p2[0]}%・実際 ${V.p2[1]}%、3連対 ${V.p3[0]}%・実際 ${V.p3[1]}%、印ごとの差はおおむね3ポイント以内）。</div></details>`;}
+  <div class="muted">${V.period}（${V.n.toLocaleString()}R、${d.stage==='post'?'展示後':'展示前'}の予測。AIの学習・補正に使っていない期間）。この期間ではAIの1着確率は実際とほぼ一致しました（12/10以降の前向き記録は下の「AIの成績」）。市場は3連単オッズからの逆算で、本命を低めに出すくせがあり、取得時刻でも変わります（市場の列はオッズのあるレースだけ）。◎の市場値が実際より低いことは、◎を買うと得をするという意味ではありません。表のAI 2連対・3連対は補正前の値で、◎で高め・下位の艇で低めに出ていたため、画面の2連対・3連対は補正後の値を出しています（11/1〜25で補正、11/26〜12/9の${V.pn.toLocaleString()}Rで確認：補正後 ◎の2連対 ${V.p2[0]}%・実際 ${V.p2[1]}%、3連対 ${V.p3[0]}%・実際 ${V.p3[1]}%、印ごとの差はおおむね3ポイント以内）。</div></details>`;}
 function courseStats(d){const p=st.pv[d.race.id],m={};((p&&p.boats)||[]).forEach(b=>{if(b.cs)m[b.lane]=b.cs;});return m;}
 function csNote(d){const p=st.pv[d.race.id];if(!p||!p.boats)return '読み込み中';const md=x=>x?(+x.slice(5,7))+'/'+(+x.slice(8,10)):'';
   return (p.since2?p.since2.slice(0,4)+'/'+md(p.since2):'')+'〜'+md(p.as_of)+(d.race.race_date<=p.as_of?'。このレース以降の成績も含む':'');}

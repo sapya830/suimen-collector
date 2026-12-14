@@ -185,7 +185,8 @@ def race(race_id: int, top: int = Query(20, ge=1, le=120)):
         if not head:
             raise HTTPException(404, "race not found")
         prog = _q(conn, """SELECT pe.lane, pe.reg_no, pe.name, pe.grade, pe.nat_win, pe.loc_win, pe.motor_top2,
-                                  pe.nat_top2, pe.loc_top2, pe.boat_top2,
+                                  pe.nat_top2, pe.loc_top2,
+                                  CASE WHEN pe.boat_no IS NULL OR pe.boat_top2 > 100 THEN NULL ELSE pe.boat_top2 END AS boat_top2,  -- 芦屋・福岡は出走表の列ずれでボート番号が取れず値が壊れる（2026-12-14 レビュー）
                                   be.exhibition, be.ex_st, be.ex_course
                            FROM program_entry pe LEFT JOIN before_entry be
                              ON be.race_id=pe.race_id AND be.lane=pe.lane
