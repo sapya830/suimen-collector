@@ -92,8 +92,13 @@ def _parse_entry(line: str) -> BEntry | None:
         nums = list(mn.groups()[:8])
     else:  # 想定外の形は従来どおり空白で分ける
         nums = toks[:8] + [None] * (8 - len(toks[:8]))
-    # 早見は従来の取り方のまま（モデル入力を変えないため。早見の取り違えは別件で報告、2026-12-14）
-    hayami = toks[-1] if len(toks) > 8 else None
+    # 早見は行末の固定2桁（1行79バイト、今節成績は65〜76バイト目、早見は77〜78バイト目）。
+    # 旧コードは最後のトークンを取っていたため、早見が空欄だと今節成績（例 12211）を早見にしていた。
+    # 名前以降は半角なので、行末2文字＝行末2バイト。2026-12-14 承認 saku
+    if len(line.encode("cp932", errors="replace")) >= 78:
+        hayami = line[-2:].strip() or None
+    else:  # 行末が切られた行は早見なしとみなす
+        hayami = None
     return BEntry(
         lane=int(lane), reg_no=int(reg), name=clean_name(name),
         age=to_int(age), branch=clean_name(branch), weight=to_int(weight),
