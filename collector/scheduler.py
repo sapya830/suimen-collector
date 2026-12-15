@@ -11,6 +11,8 @@
   T-2分 〜T-0分 : 10秒間隔（2026-12-08追加: 締切直前のオッズ変化を細かく記録）
   T-3分以降は3連単に加えて単勝・複勝も取得（2026-12-09追加）
   T-4.5〜2.5分に2連単/2連複を1回、手が空いた巡でのみ取得（2026-12-11追加）
+  → T-3.5〜2.5分に必ず1回（2026-12-13）→ 締切2分前以内の取得の直後に優先、巡回中も判定（2026-12-16）
+  T-330〜255秒に、締切420秒前より後の3連単が無ければ3連単を1枚（2026-12-16、t3' の確保）
   締切後       : 確定オッズを1回取得して打ち切り
 """
 from __future__ import annotations
@@ -52,6 +54,21 @@ PRE_2TF_FROM_MIN = 3.5
 PRE_2TF_UNTIL_MIN = 2.5
 FINAL_BET_TYPES = DEFAULT_BET_TYPES
 
+# 2026-12-16 収集修正（saku 承認 2026-12-16 00:00 JST、reports/change_2026-12-16_collect_fix_cq.md）。
+# どちらも False にすると 2026-12-13 版の動きに戻る（次回の起動から）。
+# 修正1: 2連単/2連複の締切前1回取得を「締切2分前以内の取得の直後・ほかの場より前」に行い、
+#        ほかの場を1ページ取るたびに対象を判定し直す（巡回1回が60秒を超えても窓を取り逃がさない）。
+#        窓は変えない（締切210〜150秒前）。失敗または15通りそろわない時だけ、締切165秒前より前なら1回取り直す。
+PRE2TF_INTERLEAVE = True
+PRE2TF_RETRY_UNTIL_SEC = 165
+# 修正2: 締切330〜255秒前のレースで、締切420秒前より後に取った3連単が無ければ3連単を1枚取る（t3' の確保）。
+#        順番は修正1と同じ位置（2連複の後、ほかの場より前）。失敗時だけ締切255秒前より前なら1回取り直す。
+T3P_GUARD = True
+T3P_FROM_SEC = 330
+T3P_UNTIL_SEC = 255
+T3P_NEED_AFTER_SEC = 420
+PRIORITY_MAX_TRIES = 2
+
 # 締切からこの分数以内なら「直近確定」として優先的に確定オッズを取る。
 # それより古いものはバックログとして、ライブ作業がない巡でのみ1件ずつ消化する。
 FRESH_FINAL_MIN = 6
@@ -89,6 +106,10 @@ class Target:
     result_done: bool = False
     last_result_try: float = 0.0
     pre2tf_done: bool = False
+    pre2tf_tries: int = 0
+    t3p_done: bool = False
+    t3p_tries: int = 0
+    last_3t: datetime | None = None   # 3連単を最後に取り終えた時刻（ローカル時刻）
 
 
 def load_targets(conn, d: date) -> list[Target]:
@@ -173,6 +194,7 @@ def run(d: date | None = None, once: bool = False, verbose: bool = True) -> None
                 _t0 = time.monotonic()
                 res = snapshot_race(conn, t.race_id, t.jcd, t.rno, t.hd, bet_types=bts)
                 t.last_poll = time.monotonic()
+                t.last_3t = datetime.now()
                 if extra:
                     t.last_extra = t.last_poll
                 did = True
@@ -180,8 +202,96 @@ def run(d: date | None = None, once: bool = False, verbose: bool = True) -> None
                     print(f"[poll] {datetime.now():%H:%M:%S} {t.jcd:02d} {t.rno}R  T{mins:+.1f}min  {res}  {t.last_poll - _t0:.1f}s", flush=True)
             return did
 
+        # ---- 2026-12-16 優先枠（修正1: 2連複、修正2: t3'）。締切2分前以内の取得の直後と、ほかの場を1ページ取るたびに判定 ----
+        def secs_left(t):
+            return (t.close_dt - datetime.now()).total_seconds()
+
+        def pre2tf_due(t):
+            if t.pre2tf_done or t.pre2tf_tries >= PRIORITY_MAX_TRIES or t.finalized:
+                return False
+            s = secs_left(t)
+            lo = PRE_2TF_UNTIL_MIN * 60 if t.pre2tf_tries == 0 else PRE2TF_RETRY_UNTIL_SEC
+            return lo < s <= PRE_2TF_FROM_MIN * 60
+
+        def t3p_due(t):
+            if t.t3p_done or t.t3p_tries >= PRIORITY_MAX_TRIES or t.finalized:
+                return False
+            s = secs_left(t)
+            if not (T3P_UNTIL_SEC < s <= T3P_FROM_SEC):
+                return False
+            if t.last_3t is not None and (t.close_dt - t.last_3t).total_seconds() <= T3P_NEED_AFTER_SEC:
+                t.t3p_done = True      # 締切420秒前より後の3連単が既にある
+                return False
+            return True
+
+        def priority_soon(extra_sec) -> bool:
+            """長い取得（確定オッズ約60秒・結果ページ）を始めると、まだ取っていない2連複・t3' の窓を
+            丸ごと通り過ぎるおそれがあるか（2026-12-16）。スイッチが両方 False なら常に False。"""
+            for t in pending:
+                s = secs_left(t)
+                if PRE2TF_INTERLEAVE and not t.pre2tf_done and t.pre2tf_tries < PRIORITY_MAX_TRIES \
+                   and PRE_2TF_UNTIL_MIN * 60 < s <= PRE_2TF_FROM_MIN * 60 + extra_sec:
+                    return True
+                if T3P_GUARD and not t.t3p_done and t.t3p_tries < PRIORITY_MAX_TRIES \
+                   and T3P_UNTIL_SEC < s <= T3P_FROM_SEC + extra_sec \
+                   and (t.last_3t is None or (t.close_dt - t.last_3t).total_seconds() > T3P_NEED_AFTER_SEC):
+                    return True
+            return False
+
+        def priority_step() -> bool:
+            did = False
+            if PRE2TF_INTERLEAVE:
+                try:
+                    c2 = sorted([t for t in pending if pre2tf_due(t)], key=lambda t: t.close_dt)
+                    for t in c2[:1]:
+                        t.pre2tf_tries += 1
+                        did = True
+                        s0 = secs_left(t)
+                        try:
+                            _t0 = time.monotonic()
+                            res = snapshot_race(conn, t.race_id, t.jcd, t.rno, t.hd, bet_types=PRE_2TF_BET_TYPES)
+                            ok = res.get("2f", 0) >= 15
+                            if ok or t.pre2tf_tries >= PRIORITY_MAX_TRIES:
+                                t.pre2tf_done = True
+                            if verbose:
+                                print(f"[pre2tf] {datetime.now():%H:%M:%S} {t.jcd:02d} {t.rno}R  T{s0 / 60:+.1f}min  {res}  {time.monotonic() - _t0:.1f}s  try{t.pre2tf_tries}{'' if ok else ' 15通りそろわず'}", flush=True)
+                        except Exception as e:
+                            if t.pre2tf_tries >= PRIORITY_MAX_TRIES:
+                                t.pre2tf_done = True
+                            if verbose:
+                                print(f"[pre2tf] {datetime.now():%H:%M:%S} {t.jcd:02d} {t.rno}R  skip try{t.pre2tf_tries} ({e})", flush=True)
+                except Exception as e:
+                    if verbose:
+                        print(f"[pre2tf] {datetime.now():%H:%M:%S} 判定エラー ({e})", flush=True)
+            if T3P_GUARD:
+                try:
+                    c3 = sorted([t for t in pending if t3p_due(t)], key=lambda t: t.close_dt)
+                    for t in c3[:1]:
+                        t.t3p_tries += 1
+                        did = True
+                        s0 = secs_left(t)
+                        try:
+                            _t0 = time.monotonic()
+                            res = snapshot_race(conn, t.race_id, t.jcd, t.rno, t.hd, bet_types=POLL_BET_TYPES)
+                            t.last_poll = time.monotonic()
+                            t.last_3t = datetime.now()
+                            t.t3p_done = True
+                            if verbose:
+                                print(f"[t3p] {datetime.now():%H:%M:%S} {t.jcd:02d} {t.rno}R  T{s0 / 60:+.1f}min  {res}  {time.monotonic() - _t0:.1f}s  try{t.t3p_tries}", flush=True)
+                        except Exception as e:
+                            if t.t3p_tries >= PRIORITY_MAX_TRIES:
+                                t.t3p_done = True
+                            if verbose:
+                                print(f"[t3p] {datetime.now():%H:%M:%S} {t.jcd:02d} {t.rno}R  skip try{t.t3p_tries} ({e})", flush=True)
+                except Exception as e:
+                    if verbose:
+                        print(f"[t3p] {datetime.now():%H:%M:%S} 判定エラー ({e})", flush=True)
+            return did
+
         for t in urgent:
             did_work |= work(t)
+        if PRE2TF_INTERLEAVE or T3P_GUARD:
+            did_work |= priority_step()
         budget = 1 if urgent else len(others)
         for t in others:
             if budget <= 0:
@@ -189,9 +299,12 @@ def run(d: date | None = None, once: bool = False, verbose: bool = True) -> None
             if work(t):
                 did_work = True
                 budget -= 1
+                if PRE2TF_INTERLEAVE or T3P_GUARD:
+                    priority_step()
 
         # ---- フェーズ1b: 2連単/2連複の締切前1回取得（2026-12-11、12-13 に「空き巡だけ」をやめ必ず1回へ）。1巡1件 ----
-        if True:
+        # 2026-12-16: PRE2TF_INTERLEAVE=True のときは上の優先枠で取るので、ここは使わない。
+        if not PRE2TF_INTERLEAVE:
             c2 = [t for t in live if not t.pre2tf_done and PRE_2TF_UNTIL_MIN < mins_of(t) <= PRE_2TF_FROM_MIN]
             for t in c2[:1]:
                 t.pre2tf_done = True
@@ -207,7 +320,7 @@ def run(d: date | None = None, once: bool = False, verbose: bool = True) -> None
 
         # ---- フェーズ2: 直近確定(締切1〜6分後)の確定オッズ。新しい順（urgent中は後回し） ----
         # 確定取得は約60秒かかるので、締切3.5分以内のレースがある間は始めない
-        if not any(-1 <= mins_of(t) <= 3.5 for t in live):
+        if not any(-1 <= mins_of(t) <= 3.5 for t in live) and not priority_soon(70):
             fresh = sorted([t for t in pending if -FRESH_FINAL_MIN <= mins_of(t) < -1],
                            key=lambda t: t.close_dt, reverse=True)
             for t in fresh[:1]:
@@ -218,7 +331,7 @@ def run(d: date | None = None, once: bool = False, verbose: bool = True) -> None
                     print(f"[final] {datetime.now():%H:%M:%S} {t.jcd:02d} {t.rno}R", flush=True)
 
         # ---- フェーズ2b: 結果ページ（締切4〜40分後、未取得）。新しい順に1件。締切3.5分以内のレースがある間は休む ----
-        if not any(-1 <= mins_of(t) <= 3.5 for t in live):
+        if not any(-1 <= mins_of(t) <= 3.5 for t in live) and not priority_soon(30):
             cands = sorted([t for t in targets if not t.result_done
                             and -RESULT_UNTIL_MIN <= mins_of(t) <= -RESULT_FROM_MIN
                             and time.monotonic() - t.last_result_try >= RESULT_RETRY_SEC],
@@ -246,7 +359,7 @@ def run(d: date | None = None, once: bool = False, verbose: bool = True) -> None
         # ---- フェーズ3: バックログ(起動前に締切済みの古いレース)。 ----
         # 確定オッズは変化しないので急がない。ライブ作業がなかった巡にだけ
         # 新しい順に1件消化し、ライブの取得間隔を絶対にブロックしない。
-        if not did_work and not any(-1 <= mins_of(t) <= 3.5 for t in live):
+        if not did_work and not any(-1 <= mins_of(t) <= 3.5 for t in live) and not priority_soon(70):
             backlog = sorted([t for t in pending if mins_of(t) < -FRESH_FINAL_MIN],
                              key=lambda t: t.close_dt, reverse=True)
             if backlog:
